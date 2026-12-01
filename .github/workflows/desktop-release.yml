@@ -151,7 +151,8 @@ jobs:
   macos:
     name: Package and test (macOS)
     needs: build
-    runs-on: macos-latest
+    # not macos-latest (the macOS 26 image), which twice got no runner on 2026-12-01
+    runs-on: macos-15
     defaults:
       run:
         working-directory: desktop
