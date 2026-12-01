@@ -1,0 +1,209 @@
+/* Logbook : the developer's field notebook. Its colours are its tokens
+   (skin.json, with the notebook's own: lb-rule, lb-margin, lb-tape, lb-wash); this sheet changes only shapes, lines
+   and ornaments, all under .skin-logbook. Every panel is a ruled page with a red margin and a watercolour bloom in a
+   corner, framed in ink; the tall ones are punched for the rings; the window that is open is taped down at two
+   corners, a card with a paper clip; the control that is on is swiped with the highlighter. No panel's own ::before
+   or ::after is taken: the ornaments are background layers. */
+.skin-logbook {
+  --lb-ruled:
+    repeating-linear-gradient(
+        transparent 0 21px,
+        color-mix(in srgb, var(--lb-rule) 55%, transparent) 21px 22px
+      )
+      0 6px / 100% 100%,
+    linear-gradient(color-mix(in srgb, var(--lb-margin) 55%, transparent), color-mix(in srgb, var(--lb-margin) 55%, transparent))
+      left 7px top 0 / 1px 100% no-repeat;
+  --lb-bloom: radial-gradient(
+      55% 45% at 92% 96%,
+      color-mix(in srgb, var(--lb-wash) 32%, transparent) 0%,
+      color-mix(in srgb, var(--lb-wash) 12%, transparent) 60%,
+      transparent 100%
+    );
+  --lb-page: radial-gradient(120% 90% at 30% 20%, var(--surface) 55%, var(--surface-2) 100%);
+  --lb-tape-on: color-mix(in srgb, var(--lb-tape) 78%, transparent);
+  /* two strips of tape across opposite corners */
+  --lb-tapes:
+    linear-gradient(135deg, transparent 33%, var(--lb-tape-on) 33% 58%, transparent 58%) top left / 38px 38px no-repeat
+      border-box,
+    linear-gradient(135deg, transparent 42%, var(--lb-tape-on) 42% 67%, transparent 67%) bottom right / 38px 38px
+      no-repeat border-box;
+  /* a steel paper clip */
+  --lb-clip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='44' viewBox='0 0 16 44'%3E%3Cpath d='M5 16V34A3 3 0 0 0 11 34V8A5 5 0 0 0 1 8V36A7 7 0 0 0 15 36V12' fill='none' stroke='%23858b92' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E")
+    right 40px top 2px / 14px 38px no-repeat;
+}
+
+.skin-logbook .paper,
+.skin-logbook #board,
+.skin-logbook #controlRoom,
+.skin-logbook .mm-phase,
+.skin-logbook #loading .ld-card {
+  border: 1.5px solid var(--line);
+  border-radius: 4px 6px 3px 5px;
+  background: var(--lb-bloom), var(--lb-ruled), var(--lb-page);
+  box-shadow:
+    1px 2px 0 color-mix(in srgb, var(--line) 30%, transparent),
+    0 10px 20px color-mix(in srgb, var(--x-000000) 22%, transparent);
+}
+
+/* the tall pages are punched for the rings */
+.skin-logbook #opsDesk,
+.skin-logbook #cr-tools,
+.skin-logbook #cr-ledger {
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--backdrop) 75%, transparent) 0 2.6px, transparent 3.2px) left 1px
+      top 10px / 8px 18px repeat-y,
+    var(--lb-bloom),
+    var(--lb-ruled),
+    var(--lb-page);
+}
+
+/* the window that is open: taped down, a card with a paper clip */
+.skin-logbook .paper.pop,
+.skin-logbook .paper.modal,
+.skin-logbook #morning {
+  background: var(--lb-tapes), var(--lb-bloom), var(--lb-ruled), var(--lb-page);
+}
+
+.skin-logbook #cr-card,
+.skin-logbook #cr-why {
+  background:
+    var(--lb-clip),
+    var(--lb-tapes),
+    var(--lb-bloom),
+    radial-gradient(120% 90% at 30% 20%, var(--surface-hi) 40%, var(--surface-2) 100%);
+}
+
+.skin-logbook #cr-main,
+.skin-logbook #minimap {
+  border: 1.5px solid var(--line);
+  border-radius: 3px;
+  box-shadow: 1px 2px 0 color-mix(in srgb, var(--line) 30%, transparent);
+}
+
+.skin-logbook .mm-phase:hover {
+  transform: rotate(-0.6deg) translateY(-2px);
+}
+
+/* inked keys, drawn by hand; the one that is on swiped with the highlighter */
+.skin-logbook button {
+  border: 1.5px solid var(--line);
+  border-radius: 7px 5px 8px 6px / 6px 8px 5px 7px;
+  background: var(--surface-hi);
+  box-shadow: 1px 1.5px 0 color-mix(in srgb, var(--line) 45%, transparent);
+}
+
+.skin-logbook button:hover {
+  background: var(--surface-bright);
+}
+
+.skin-logbook button.on {
+  background:
+    linear-gradient(
+      176deg,
+      transparent 14%,
+      color-mix(in srgb, var(--highlight) 90%, transparent) 16% 86%,
+      transparent 88%
+    ),
+    var(--surface-hi);
+}
+
+.skin-logbook .switch span.on {
+  background: linear-gradient(176deg, transparent 12%, var(--highlight) 14% 86%, transparent 88%);
+}
+
+.skin-logbook .pills button:first-child,
+.skin-logbook #storm .seg2 button:first-child {
+  border-radius: 8px 0 0 7px / 7px 0 0 8px;
+}
+
+.skin-logbook .pills button:last-child,
+.skin-logbook #storm .seg2 button:last-child {
+  border-radius: 0 7px 8px 0 / 0 8px 7px 0;
+}
+
+.skin-logbook h2,
+.skin-logbook h3 {
+  letter-spacing: 0.01em;
+}
+
+.skin-logbook #tip {
+  border-radius: 3px 5px 3px 4px;
+  background: var(--surface-hi);
+  box-shadow: 1px 2px 0 color-mix(in srgb, var(--line) 25%, transparent);
+}
+
+.skin-logbook input[type='checkbox'],
+.skin-logbook input[type='range'] {
+  accent-color: var(--accent);
+}
+
+/* the scrollbars: a pencil in a ruled groove: the eraser and its band at one end, the sharpened point at the other;
+   held, its paint darkens (--lb-paint) */
+.skin-logbook ::-webkit-scrollbar-track {
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+.skin-logbook ::-webkit-scrollbar-track:vertical {
+  border-width: 0 4px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--lb-rule) 80%, transparent), color-mix(in srgb, var(--lb-rule) 80%, transparent))
+      center / 1px 100% no-repeat,
+    var(--scroll-track);
+  background-clip: padding-box;
+}
+
+.skin-logbook ::-webkit-scrollbar-track:horizontal {
+  border-width: 4px 0;
+  background:
+    linear-gradient(color-mix(in srgb, var(--lb-rule) 80%, transparent), color-mix(in srgb, var(--lb-rule) 80%, transparent))
+      center / 100% 1px no-repeat,
+    var(--scroll-track);
+  background-clip: padding-box;
+}
+
+.skin-logbook ::-webkit-scrollbar-thumb {
+  --lb-paint: var(--highlight);
+  min-height: 40px;
+  min-width: 40px;
+  border: 3px solid transparent;
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+.skin-logbook ::-webkit-scrollbar-thumb:vertical {
+  background:
+    /* the eraser, its metal band */
+    linear-gradient(var(--x-e98d63) 0 6px, var(--x-a0a0a0) 6px 9px, transparent 9px) top / 100% 100% no-repeat
+      padding-box,
+    /* the point: bare wood, then the lead */
+    linear-gradient(to top right, transparent 50%, var(--x-f1dfbf) 50%) bottom left / 50% 10px no-repeat padding-box,
+    linear-gradient(to top left, transparent 50%, var(--x-f1dfbf) 50%) bottom right / 50% 10px no-repeat padding-box,
+    linear-gradient(var(--ink-2), var(--ink-2)) bottom center / 2px 3px no-repeat padding-box,
+    /* the painted, faceted body */
+    linear-gradient(
+        90deg,
+        var(--highlight-2),
+        var(--lb-paint) 35%,
+        var(--x-ffe08a) 50%,
+        var(--lb-paint) 65%,
+        var(--highlight-2)
+      )
+      top / 100% calc(100% - 10px) no-repeat padding-box;
+}
+
+.skin-logbook ::-webkit-scrollbar-thumb:horizontal {
+  background:
+    linear-gradient(90deg, var(--x-e98d63) 0 6px, var(--x-a0a0a0) 6px 9px, transparent 9px) left / 100% 100%
+      no-repeat padding-box,
+    linear-gradient(to bottom left, transparent 50%, var(--x-f1dfbf) 50%) top right / 10px 50% no-repeat padding-box,
+    linear-gradient(to top left, transparent 50%, var(--x-f1dfbf) 50%) bottom right / 10px 50% no-repeat padding-box,
+    linear-gradient(var(--ink-2), var(--ink-2)) right center / 3px 2px no-repeat padding-box,
+    linear-gradient(var(--highlight-2), var(--lb-paint) 35%, var(--x-ffe08a) 50%, var(--lb-paint) 65%, var(--highlight-2))
+      left / calc(100% - 10px) 100% no-repeat padding-box;
+}
+
+.skin-logbook ::-webkit-scrollbar-thumb:hover,
+.skin-logbook ::-webkit-scrollbar-thumb:active {
+  --lb-paint: var(--highlight-2);
+}

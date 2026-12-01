@@ -1,0 +1,83 @@
+{
+  "id": "om-study",
+  "name": "An O&M strategy over a thousand winters",
+  "about": "A headless study: the first winter of a six-turbine farm, a thousand seeds, under one O&M strategy (the Ops desk's standing orders: minors bundled three to a visit or a week, the farm stopped below zero, a trip reset twice before a team goes), each run's report card to a CSV. `node tools/oog.ts study om-study` (worker threads).",
+  "kind": "study",
+  "study": {
+    "scenario": "operate-winter",
+    "rings": 1,
+    "seeds": {
+      "from": 1,
+      "count": 1000
+    },
+    "variants": [
+      {
+        "id": "bundle-and-curtail",
+        "about": "Minors bundled (three, or a week), stop below zero, two remote resets.",
+        "commands": [
+          {
+            "type": "setDeskOrder",
+            "payload": {
+              "key": "bundleCount",
+              "value": 3
+            }
+          },
+          {
+            "type": "setDeskOrder",
+            "payload": {
+              "key": "bundleDays",
+              "value": 7
+            }
+          },
+          {
+            "type": "setDeskOrder",
+            "payload": {
+              "key": "curtail",
+              "value": true
+            }
+          },
+          {
+            "type": "setDeskOrder",
+            "payload": {
+              "key": "resets",
+              "value": 2
+            }
+          }
+        ]
+      }
+    ],
+    "measure": [
+      {
+        "name": "revenue",
+        "query": "reportCard",
+        "pointer": "/revenue"
+      },
+      {
+        "name": "cost",
+        "query": "reportCard",
+        "pointer": "/cost"
+      },
+      {
+        "name": "net",
+        "query": "reportCard",
+        "pointer": "/net"
+      },
+      {
+        "name": "availability",
+        "query": "reportCard",
+        "pointer": "/availability/time"
+      },
+      {
+        "name": "availabilityEnergy",
+        "query": "reportCard",
+        "pointer": "/availability/energy"
+      },
+      {
+        "name": "capacityFactor",
+        "query": "reportCard",
+        "pointer": "/capacityFactor"
+      }
+    ],
+    "out": "studies/om-study.csv"
+  }
+}

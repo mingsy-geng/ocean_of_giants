@@ -1,0 +1,408 @@
+/* Instrument : the control desk of an offshore wind game, at sea
+   (panels as sailcloth-woven plates bolted at the corners, like a turbine's flanges: the bolts and the weave are the frame's
+   background, in skin.json). Its colours and its frames' and
+   buttons' shapes are its tokens (skin.json); this sheet keeps the rules tokens can't say, all under .skin-instrument:
+   1. The sun is only for the action to take, and it is the one chunky key: raised on a dark edge, it lifts under the
+      pointer and sinks when pressed. A tab, tool, lens, speed or scale that is *selected* takes a teal underline on a
+      lifted face, so "where I am" and "what to do next" no longer share one colour.
+   2. Three weights of control: the action (the sun, raised), the control (a small key on a dark edge), the utility
+      (bare text).
+   3. Standing orders are settings, so they are rows with a chevron, not buttons.
+   4. Titles in paper's Fraunces, softened; text and numbers in Barlow, a signage face, tabular with a plain zero.
+   5. Things move: a window rises into place as it opens, gauges are lit tanks, named keys are keycaps. */
+
+.skin-instrument {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.skin-instrument h1,
+.skin-instrument h2,
+.skin-instrument h3 {
+  font-weight: 650;
+  font-variation-settings: 'SOFT' 100, 'WONK' 0;
+  letter-spacing: 0;
+}
+
+/* every key answers the pointer */
+.skin-instrument button {
+  transition:
+    background-color 0.12s ease,
+    box-shadow 0.12s ease,
+    transform 0.08s ease,
+    color 0.12s ease;
+}
+
+.skin-instrument small {
+  font-size: 11.5px;
+}
+
+/* ---- 1. selected is not primary: the cyan underline ---- */
+.skin-instrument #cr-nav button[data-card].on,
+.skin-instrument #cr-tools button.on,
+.skin-instrument #cr-lenses button.on,
+.skin-instrument #chartPanel .lenses button.on,
+.skin-instrument #opsDesk .tabs button.on,
+.skin-instrument .pills button.on,
+.skin-instrument .modes button.on,
+.skin-instrument #help p button.on,
+.skin-instrument .seg button.on,
+.skin-instrument .seg2 button.on {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-hi));
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+  border-width: 1px;
+  transform: none;
+  font-weight: 600;
+}
+
+.skin-instrument .switch {
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.skin-instrument .switch span.on,
+.skin-instrument #board .scale span.on {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-hi));
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--accent);
+  font-weight: 600;
+}
+
+/* segmented bars: one bar of joined keys */
+.skin-instrument .pills button {
+  margin-left: -1px;
+  font-weight: 500;
+}
+.skin-instrument .pills button:first-child {
+  border-radius: 6px 0 0 6px;
+  margin-left: 0;
+}
+.skin-instrument .pills button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+.skin-instrument .pills button.held {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--highlight) 45%, transparent) 0 4px,
+    transparent 4px 8px
+  );
+}
+
+/* ---- 2. three weights of control ---- */
+/* the action: the sun, raised on its dark edge (paper's pressed key, kept for this one), lifting under the pointer */
+.skin-instrument button.on {
+  font-weight: 700;
+  border: 1.5px solid #b5850f;
+}
+.skin-instrument :where(button.on):hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffe07e, #ffd04f 55%, var(--highlight));
+  transform: translateY(-1px);
+  box-shadow:
+    0 4px 0 #9a6e12,
+    0 6px 20px color-mix(in srgb, var(--highlight) 40%, transparent);
+}
+.skin-instrument :where(button.on):active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #9a6e12;
+}
+.skin-instrument button.on:disabled {
+  background: transparent;
+  color: color-mix(in srgb, var(--highlight) 75%, transparent);
+  border: 1.5px dashed color-mix(in srgb, var(--highlight) 50%, transparent);
+  box-shadow: none;
+  opacity: 0.85;
+}
+
+/* the Chart Room's bar: the rooms are tabs, the month is the action, the rest are utilities set apart */
+.skin-instrument #cr-nav {
+  gap: 2px;
+}
+.skin-instrument #cr-nav button[data-card]:not(.on):not(.hot) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--ink-2);
+}
+.skin-instrument #cr-nav button[data-card]:not(.on):not(.hot):hover {
+  background: var(--button-bg-hover);
+  color: var(--ink);
+}
+.skin-instrument #cr-nav button.hot {
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+  border-color: color-mix(in srgb, var(--warn) 70%, transparent);
+  color: var(--warn);
+  font-weight: 600;
+}
+.skin-instrument #cr-nav button[data-next] {
+  margin-left: 10px;
+  padding: 3px 14px;
+}
+.skin-instrument #cr-nav button[data-save] {
+  margin-left: 14px;
+  padding-left: 14px;
+  border-left: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  border-radius: 0;
+}
+.skin-instrument #cr-nav button[data-save],
+.skin-instrument #cr-nav button[data-music],
+.skin-instrument #cr-nav button[data-skins],
+.skin-instrument #cr-nav button[data-tutorial],
+.skin-instrument #cr-nav button[data-card='help'],
+.skin-instrument #cr-nav button[data-menu] {
+  background: transparent;
+  border-top-color: transparent;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  box-shadow: none;
+  color: var(--ink-muted);
+}
+.skin-instrument #cr-nav button[data-music],
+.skin-instrument #cr-nav button[data-skins],
+.skin-instrument #cr-nav button[data-tutorial],
+.skin-instrument #cr-nav button[data-card='help'],
+.skin-instrument #cr-nav button[data-menu] {
+  border-left-color: transparent;
+}
+.skin-instrument #cr-nav button[data-save]:hover,
+.skin-instrument #cr-nav button[data-music]:hover,
+.skin-instrument #cr-nav button[data-skins]:hover,
+.skin-instrument #cr-nav button[data-tutorial]:hover,
+.skin-instrument #cr-nav button[data-card='help']:hover,
+.skin-instrument #cr-nav button[data-menu]:hover {
+  color: var(--ink);
+}
+
+/* the toolbox: a list of tools, the chosen one marked, not a stack of buttons */
+.skin-instrument #cr-tools {
+  gap: 1px;
+}
+.skin-instrument #cr-tools > button:not(.on) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.skin-instrument #cr-tools > button:not(.on):hover {
+  background: var(--button-bg-hover);
+}
+.skin-instrument #cr-tools button.on {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* lenses: chips, quiet until chosen */
+.skin-instrument #cr-lenses button:not(.on),
+.skin-instrument #chartPanel .lenses button:not(.on) {
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+}
+
+/* the dock and the boards' small keys: utilities, bare until hovered */
+.skin-instrument #board .bhelp,
+.skin-instrument #board .foldb {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--ink-muted);
+}
+
+/* ---- 3. standing orders are rows ---- */
+.skin-instrument #opsDesk .ord {
+  margin: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  padding: 2px 0 3px;
+}
+.skin-instrument #opsDesk .ord button {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  border-radius: 4px;
+  padding: 2px 18px 2px 4px;
+  position: relative;
+  font-weight: 400;
+}
+.skin-instrument #opsDesk .ord button::after {
+  content: '›';
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-52%);
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.skin-instrument #opsDesk .ord button:hover {
+  background: var(--button-bg-hover);
+}
+.skin-instrument #opsDesk .ord button:hover::after {
+  color: var(--accent);
+}
+.skin-instrument #opsDesk .ord .did {
+  font-size: 11px;
+  color: var(--ink-muted);
+  padding-left: 4px;
+}
+.skin-instrument #opsDesk .sec {
+  margin-top: 10px;
+  font: 650 13.5px var(--font-display);
+  font-variation-settings: 'SOFT' 100, 'WONK' 0;
+  color: var(--ink);
+}
+
+/* ---- frames: one sea-ink family, the chart framed like a window ---- */
+.skin-instrument #cr-main {
+  border: 1.5px solid color-mix(in srgb, var(--accent) 22%, color-mix(in srgb, var(--ink) 10%, transparent));
+  border-radius: 14px;
+}
+.skin-instrument #cr-hint {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--ink-2);
+}
+.skin-instrument #cr-strip .months i.yr {
+  border-left-color: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+/* the open window: lifted a step, its rim lit teal */
+.skin-instrument .paper.pop,
+.skin-instrument .paper.modal,
+.skin-instrument #cr-card {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 12%, transparent),
+    0 4px 0 color-mix(in srgb, var(--backdrop) 90%, transparent),
+    0 20px 50px color-mix(in srgb, var(--backdrop) 70%, transparent);
+}
+
+/* ---- the briefing: a reading measure ---- */
+.skin-instrument #help {
+  line-height: 1.55;
+}
+.skin-instrument #help li + li {
+  margin-top: 5px;
+}
+.skin-instrument #help .cta {
+  background: linear-gradient(transparent, var(--surface) 30%);
+}
+
+/* keys named in text: keycaps */
+.skin-instrument kbd,
+.skin-instrument #help kbd,
+.skin-instrument .k {
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: 4px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 12%, var(--surface-hi)), var(--surface-hi));
+  box-shadow: 0 1.5px 0 color-mix(in srgb, var(--backdrop) 90%, transparent);
+  color: var(--ink);
+}
+
+/* checkboxes and sliders take the sea's cyan */
+.skin-instrument input[type='checkbox'],
+.skin-instrument input[type='range'] {
+  accent-color: var(--accent);
+}
+
+/* the menu's foot, legible on the art */
+.skin-instrument .mm-foot {
+  color: var(--ink-2);
+}
+.skin-instrument #opsDesk .sec small {
+  font: 400 11px var(--font-body);
+  color: var(--ink-muted);
+}
+
+/* the menu's phases: framed like every other window, lifting with a teal rim */
+.skin-instrument .mm-phase {
+  border: 1.5px solid color-mix(in srgb, var(--accent) 22%, color-mix(in srgb, var(--ink) 10%, transparent));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent),
+    0 4px 0 color-mix(in srgb, var(--backdrop) 85%, transparent),
+    0 16px 38px color-mix(in srgb, var(--backdrop) 60%, transparent);
+}
+.skin-instrument .mm-phase:hover {
+  border-color: var(--accent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 12%, transparent),
+    0 4px 0 color-mix(in srgb, var(--backdrop) 85%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent),
+    0 18px 40px color-mix(in srgb, var(--backdrop) 60%, transparent);
+}
+.skin-instrument .mm-art {
+  border-bottom: 1.5px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* ---- 5. things move ---- */
+/* a window rises into place as it opens (translate and scale, so a window's own transform, its centring, is kept) */
+@keyframes skin-instrument-rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.985;
+  }
+}
+.skin-instrument .paper.pop,
+.skin-instrument .paper.modal,
+.skin-instrument #cr-card,
+.skin-instrument .mm-phase {
+  animation: skin-instrument-rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skin-instrument .paper.pop,
+  .skin-instrument .paper.modal,
+  .skin-instrument #cr-card,
+  .skin-instrument .mm-phase,
+  .skin-instrument button {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* gauges are lit tanks: a sunk channel, a glossy fill */
+.skin-instrument .kit-gauge-bar {
+  height: 8px;
+  border: none;
+  border-radius: 6px;
+  background: var(--surface-2);
+  box-shadow:
+    inset 0 1px 2px color-mix(in srgb, var(--backdrop) 90%, transparent),
+    0 1px 0 color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.skin-instrument .kit-gauge-bar i {
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--accent-2), var(--accent));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 40%, transparent);
+}
+.skin-instrument .kit-gauge.ok .kit-gauge-bar i {
+  background: linear-gradient(180deg, var(--good-2), var(--good));
+}
+.skin-instrument .kit-gauge.mid .kit-gauge-bar i {
+  background: linear-gradient(180deg, var(--highlight), var(--warn));
+}
+.skin-instrument .kit-gauge.no .kit-gauge-bar i {
+  background: linear-gradient(180deg, var(--bad-2), var(--bad));
+}
+
+/* the big numbers: a touch heavier, as on a scoreboard */
+.skin-instrument .clock b,
+.skin-instrument .goal b {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* a one-line strip is a label, not a plate: no bolts */
+.skin-instrument #radio {
+  background:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--ink) 3%, transparent) 0 1px, transparent 1px 4px),
+    color-mix(in srgb, var(--surface) 94%, transparent);
+}
+
+/* ---- 6. icons ---- */
+/* the slots' pictures (skin.json's icons): painted where the icon carries a meaning, a chunky tinted stroke for the
+   utilities; sized up where a control is mostly its icon */
+.skin-instrument .round .kit-icon {
+  --icon-size: 20px;
+}
+.skin-instrument .round.big .kit-icon {
+  --icon-size: 24px;
+}
+.skin-instrument #chartPanel .lenses .kit-icon {
+  --icon-size: 18px;
+}

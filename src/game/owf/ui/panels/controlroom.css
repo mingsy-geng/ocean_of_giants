@@ -1,0 +1,192 @@
+/* ---- the Control Room, in the board's place ---- */
+#hud.mode-operate #board,
+#hud.mode-operate #fold {
+  display: none !important;
+}
+#controlRoom {
+  left: 10px;
+  right: 252px;
+  bottom: 9px;
+  padding: 6px 10px 6px;
+  font-size: 11.5px;
+  background: var(--board);
+  border-radius: 12px;
+}
+#controlRoom .hd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#controlRoom .hd h3 {
+  margin: 0;
+}
+#controlRoom .hd h3 small {
+  font: 400 11.5px var(--font-body);
+  color: var(--sepia);
+  margin-left: 6px;
+}
+#controlRoom .hd .sp {
+  margin-left: auto;
+}
+#controlRoom .tot b.no {
+  color: var(--red-2);
+}
+#controlRoom .tot b.neg {
+  color: var(--x-4f6a80);
+}
+#controlRoom .foldb {
+  padding: 2px 8px;
+}
+#controlRoom.folded .body {
+  display: none;
+}
+#controlRoom .body {
+  display: grid;
+  grid-template-columns: 200px 580px 300px 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+#controlRoom .ch {
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+#controlRoom .ch small {
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 4px;
+}
+#controlRoom svg {
+  display: block;
+  width: 100%;
+}
+#controlRoom svg .cell {
+  stroke: var(--line);
+  stroke-width: 0.8;
+  cursor: pointer;
+}
+#controlRoom svg .cell.fault {
+  stroke: var(--red-2);
+  stroke-width: 1.6;
+}
+#controlRoom svg .bang {
+  font: 700 11px var(--display);
+  fill: var(--surface-bright);
+  pointer-events: none;
+}
+#controlRoom .key {
+  font-size: 10px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  align-items: center;
+}
+#controlRoom .key i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--line);
+  margin-right: 2px;
+  vertical-align: -1px;
+}
+#controlRoom .key i.dot {
+  border-radius: 50%;
+  background: var(--ink);
+}
+#controlRoom svg .night {
+  fill: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+#controlRoom svg .band {
+  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+#controlRoom svg .med {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 1.6;
+}
+#controlRoom svg .lim {
+  stroke: var(--red-2);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+#controlRoom svg .lab,
+#controlRoom svg .tick {
+  font-size: 9.5px;
+  fill: var(--ink-2);
+}
+#controlRoom svg .tick {
+  font-weight: 700;
+}
+#controlRoom svg .tick.h {
+  font-weight: 400;
+  fill: var(--muted);
+}
+#controlRoom svg .midnight {
+  stroke: color-mix(in srgb, var(--ink) 25%, transparent);
+  stroke-width: 1;
+}
+#controlRoom svg .now {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+#controlRoom svg .win.go {
+  fill: var(--green-2);
+}
+#controlRoom svg .win.maybe {
+  fill: var(--sun-2);
+}
+#controlRoom svg .pos {
+  fill: var(--teal);
+}
+#controlRoom svg .neg {
+  fill: var(--red);
+}
+#controlRoom svg .exp {
+  opacity: 0.4;
+}
+#controlRoom svg .zero {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+#controlRoom svg .strike {
+  stroke: var(--green-2);
+  stroke-dasharray: 5 3;
+}
+#controlRoom svg .auction {
+  stroke: var(--sepia);
+  stroke-dasharray: 2 2;
+}
+#controlRoom table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+#controlRoom th {
+  text-align: right;
+  color: var(--sepia);
+}
+#controlRoom td {
+  padding: 2px 3px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+}
+#controlRoom td.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* a warning on a turbine: an amber ring (dashed: derated) */
+#controlRoom .farm .warnring {
+  stroke: var(--x-d9901a);
+  stroke-width: 2.2;
+  pointer-events: none;
+}
+#controlRoom .farm .warnring.der {
+  stroke-dasharray: 3 2;
+}
+#controlRoom .key i.wr {
+  border: 2px solid var(--x-d9901a);
+  border-radius: 2px;
+  background: transparent;
+}
+#controlRoom .key > span {
+  white-space: nowrap; /* (a swatch stays with its word) */
+}

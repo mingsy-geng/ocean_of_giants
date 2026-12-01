@@ -1,0 +1,73 @@
+{
+  "_about": "The summer campaign: the farm built and exporting, from 06:00 on 1 April to 1 October. Every turbine's annual service, the blades, the contractors and the migration nights, with the winter's backlog still open and the blades a winter more eroded. 1 April of Year 1 is a Wednesday (as in the year's scenario, 182 days on).",
+  "id": "operate-summer",
+  "name": "The summer campaign",
+  "map": "north-sea-east",
+  "startHour": 6,
+  "weatherDays": 184,
+  "farm": {
+    "layout": "hexRings",
+    "rings": 3,
+    "maxRings": 3,
+    "centre": "oss",
+    "jackets": {
+      "deepest": 2
+    },
+    "buildYaw": -1.5707963267948966
+  },
+  "stations": [
+    {
+      "id": "oss",
+      "name": "OSS",
+      "at": "oss"
+    },
+    {
+      "id": "rcs",
+      "name": "RCS",
+      "at": "rcs"
+    }
+  ],
+  "exports": [
+    {
+      "id": "export1",
+      "points": [
+        "landfall",
+        "hddExit",
+        "rcs"
+      ],
+      "shoreEnd": true
+    },
+    {
+      "id": "export2",
+      "points": [
+        "rcs",
+        "oss"
+      ]
+    }
+  ],
+  "wind": {
+    "from": 240,
+    "stability": "neutral"
+  },
+  "phases": [
+    "operate"
+  ],
+  "calendar": {
+    "month": 4,
+    "day": 1,
+    "weekday": 2,
+    "lat": 50.9,
+    "lon": -5.4
+  },
+  "climate": "year",
+  "days": 183,
+  "backlog": {
+    "inside": 6,
+    "outside": 4,
+    "small": 2
+  },
+  "blades": [
+    0.9,
+    3.0
+  ]
+}

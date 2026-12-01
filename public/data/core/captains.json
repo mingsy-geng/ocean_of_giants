@@ -1,0 +1,470 @@
+{
+  "_events": "select: clicked / card opened (random, not repeating); go: you send it; weather: you try to send it outside its limits; stop: its step aborts or pauses; resume: work starts again after a weather wait; annoyed: after 4+ quick clicks",
+  "captains": {
+    "wtiv": {
+      "name": "Captain Ingrid Vos",
+      "vessel": "Sea Giant",
+      "lines": {
+        "select": [
+          "Sea Giant. Standing by, skipper.",
+          "Vos here. Legs are ready when you are.",
+          "Deck's loaded. Just say the word."
+        ],
+        "go": [
+          "Understood. We go.",
+          "Legs going down. Here we go."
+        ],
+        "weather": [
+          "Too much wind at the hook. We wait."
+        ],
+        "stop": [
+          "Abort the lift! Wind's over the limit."
+        ],
+        "resume": [
+          "Wind's dropped. Back to work.",
+          "There's our window. Lifting again."
+        ],
+        "annoyed": [
+          "Skipper, I've been doing this for thirty years.",
+          "Every time you click, a blade gets nervous."
+        ]
+      }
+    },
+    "fiv": {
+      "name": "Captain Dmitri Kovač",
+      "vessel": "Anvil",
+      "lines": {
+        "select": [
+          "Anvil here! Piles on deck, hammer's warm.",
+          "Kovač. What do you need hammered?",
+          "Big pile, big hammer. Simple."
+        ],
+        "go": [
+          "Upending now. Stand clear!",
+          "Hammer on! Bubble curtain up!"
+        ],
+        "weather": [
+          "Swell's too big for the gripper. We wait."
+        ],
+        "stop": [
+          "Let go! The gripper can't hold it in this sea."
+        ],
+        "resume": [
+          "Sea's calm again! Hammer on!",
+          "Finally! Back to banging piles."
+        ],
+        "annoyed": [
+          "Bang, bang, bang. That's all I hear all day.",
+          "Keep clicking and I drive you into the seabed too."
+        ]
+      }
+    },
+    "tpj": {
+      "name": "Captain Amara Okafor",
+      "vessel": "Heron",
+      "lines": {
+        "select": [
+          "Heron. Transition pieces aboard.",
+          "Okafor. Bolts torqued, ready for the next.",
+          "One monopile, one TP. Like clockwork."
+        ],
+        "go": [
+          "Copy. Jacking up.",
+          "Lifting the transition piece now."
+        ],
+        "weather": [
+          "Waves too high to jack. Holding."
+        ],
+        "stop": [
+          "Stop the lift. We'll try again."
+        ],
+        "resume": [
+          "Waves are down. Resuming the lift.",
+          "Weather's cleared. Back on schedule."
+        ],
+        "annoyed": [
+          "I do have two hundred bolts to check.",
+          "Yes, still here. Still precise."
+        ]
+      }
+    },
+    "clv": {
+      "name": "Captain Tomás Ferreira",
+      "vessel": "Spindle",
+      "lines": {
+        "select": [
+          "Spindle. The cable's on the carousel.",
+          "Ferreira. Slow and steady lays the cable.",
+          "Two kilometres to the next one. No hurry."
+        ],
+        "go": [
+          "Paying out. Nice and gentle.",
+          "Pulling in the end now."
+        ],
+        "weather": [
+          "Too rough to hold the cable. We wait for the sea to settle."
+        ],
+        "stop": [
+          "Securing the end. We'll wait it out."
+        ],
+        "resume": [
+          "The sea has settled. Paying out again.",
+          "You see? Patience. Back to laying."
+        ],
+        "annoyed": [
+          "My carousel turns slower than your clicking.",
+          "Patience, my friend. The cable teaches patience."
+        ]
+      }
+    },
+    "tsv": {
+      "name": "Captain Siobhan MacLeod",
+      "vessel": "Mole",
+      "lines": {
+        "select": [
+          "Mole here. Ready to bury something.",
+          "MacLeod. The trencher's itching to dig.",
+          "Show me a cable and I'll make it disappear."
+        ],
+        "go": [
+          "Launching the trencher!",
+          "Jetting down. Going under."
+        ],
+        "weather": [
+          "Too lumpy to launch. Kettle's on, we wait."
+        ],
+        "stop": [
+          "Parking the trencher. Back when it calms."
+        ],
+        "resume": [
+          "Kettle's off, trencher's in!",
+          "Calm enough. Back to digging."
+        ],
+        "annoyed": [
+          "Keep poking and I'll bury you a metre deep.",
+          "It's a mole, not a woodpecker."
+        ]
+      }
+    },
+    "sscv": {
+      "name": "Captain Hendrik Brandt",
+      "vessel": "Atlas",
+      "lines": {
+        "select": [
+          "Atlas. Twenty thousand tonnes at your service.",
+          "Brandt. The cranes are ready.",
+          "Jacket or topside. We lift both."
+        ],
+        "go": [
+          "Commencing the lift.",
+          "Taking the weight. Slowly."
+        ],
+        "weather": [
+          "Wind at the hook exceeds our limits. The lift is postponed."
+        ],
+        "stop": [
+          "Set it down. We abort."
+        ],
+        "resume": [
+          "Conditions are within limits. We resume.",
+          "The weather permits. Continuing the lift."
+        ],
+        "annoyed": [
+          "Precision requires silence.",
+          "I lift substations. Clicking does not impress me."
+        ]
+      }
+    },
+    "eclv": {
+      "name": "Captain Mei Lin Tan",
+      "vessel": "Lodestar",
+      "lines": {
+        "select": [
+          "Lodestar! Sixty kilometres of cable and counting.",
+          "Tan here. Next stop, the shore.",
+          "Export cable, reporting for duty!"
+        ],
+        "go": [
+          "Pulling ashore now!",
+          "Laying and ploughing. Slow ahead."
+        ],
+        "weather": [
+          "Too much swell in the shallows. We wait."
+        ],
+        "stop": [
+          "Holding position. The cable's safe."
+        ],
+        "resume": [
+          "Swell's dropped! Back to laying!",
+          "We're moving again. Next stop, the shore!"
+        ],
+        "annoyed": [
+          "I'm literally connecting you to the grid here.",
+          "Click me once more and I'll route you to shore."
+        ]
+      }
+    },
+    "sov": {
+      "name": "Captain Rosa Delgado",
+      "vessel": "Beacon",
+      "lines": {
+        "select": [
+          "Beacon here. Sixty technicians, all fed.",
+          "Delgado. The gangway's ready, the coffee's hot.",
+          "Who needs commissioning today?"
+        ],
+        "go": [
+          "Gangway out. Mind your step.",
+          "Technicians crossing now."
+        ],
+        "weather": [
+          "Waves too high for the gangway. Nobody crosses."
+        ],
+        "stop": [
+          "Gangway up! Everyone back aboard."
+        ],
+        "resume": [
+          "Waves are down. Gangway out again.",
+          "Calmer now. Technicians, off you go."
+        ],
+        "annoyed": [
+          "Mijo, I have sixty people to feed.",
+          "Yes, yes, I heard you the first time."
+        ]
+      }
+    },
+    "crew": {
+      "name": "Foreman Gareth Pryce",
+      "vessel": "Landfall crew",
+      "lines": {
+        "select": [
+          "Pryce, at the landfall. Muddy but ready.",
+          "The joint bay's open. Send us the cable.",
+          "Onshore team, standing by."
+        ],
+        "go": [
+          "Jointing now. Mind the mud.",
+          "Right, boys, let's get it joined."
+        ],
+        "weather": [
+          "Rain doesn't stop us, boyo."
+        ],
+        "stop": [
+          "Hold it right there, lads!"
+        ],
+        "resume": [
+          "Weather's cleared, lads. Back to it.",
+          "Right, the rain's off. Jointing again."
+        ],
+        "annoyed": [
+          "Mind, I'm up to my knees in mud here.",
+          "The whole grid's waiting on this joint, you know."
+        ]
+      }
+    },
+    "survey": {
+      "name": "Captain Astrid Haugen",
+      "vessel": "Sounder",
+      "lines": {
+        "select": [
+          "Sounder. Echo sounder is warm.",
+          "Haugen here. Show me a blank on the chart.",
+          "Every metre mapped, or it did not happen."
+        ],
+        "go": [
+          "Running the lines now.",
+          "Swath is on. Mowing the seabed."
+        ],
+        "weather": [
+          "Too much motion. The data would be rubbish."
+        ],
+        "stop": [
+          "That line is spoiled. We run it again when it settles."
+        ],
+        "resume": [
+          "Sea is down. Back on the lines.",
+          "Calm enough for clean data. Going."
+        ],
+        "annoyed": [
+          "I measure the seabed, not your patience.",
+          "You are clicking faster than my ping rate."
+        ]
+      }
+    },
+    "ctv1": {
+      "name": "Skipper Jory Tremayne",
+      "vessel": "Swift",
+      "lines": {
+        "select": [
+          "Swift, ready to go.",
+          "Tremayne here. Techs are kitted up.",
+          "Twenty-four knots whenever you like."
+        ],
+        "go": [
+          "Casting off. Hold onto your coffee.",
+          "Full throttle to the turbine."
+        ],
+        "weather": [
+          "Too lumpy for a transfer. We wait."
+        ],
+        "stop": [
+          "Abort the transfer! The bow is bucking."
+        ],
+        "resume": [
+          "The swell has dropped. Back out there.",
+          "Window is open. Techs, grab your bags."
+        ],
+        "annoyed": [
+          "I am a boat, not a taxi rank.",
+          "Keep clicking and I will drop you at the wrong turbine."
+        ]
+      }
+    },
+    "ctv2": {
+      "name": "Skipper Kerensa Pascoe",
+      "vessel": "Tern",
+      "lines": {
+        "select": [
+          "Tern here. Fuelled and fendered.",
+          "Pascoe. Where are we off to?",
+          "Crew is aboard. Point me at a turbine."
+        ],
+        "go": [
+          "Off we go! Mind the spray.",
+          "Pushing on to the tower."
+        ],
+        "weather": [
+          "Not in this chop. We sit tight."
+        ],
+        "stop": [
+          "The bow is slipping. We back off."
+        ],
+        "resume": [
+          "That is better. Away we go again.",
+          "Flat enough now. Heading out."
+        ],
+        "annoyed": [
+          "My lot are going green from all this.",
+          "I heard you the first time, honest."
+        ]
+      }
+    },
+    "ahts": {
+      "name": "Captain Marek Nowak",
+      "vessel": "Bulldog",
+      "lines": {
+        "select": [
+          "Bulldog. What needs pulling?",
+          "Nowak. The hose is on the drum.",
+          "Tug is ready. Say the word."
+        ],
+        "go": [
+          "Paying out the hose.",
+          "Compressors on. Let it boil."
+        ],
+        "weather": [
+          "No hose in this weather. We wait."
+        ],
+        "stop": [
+          "Securing the hose end. Too rough."
+        ],
+        "resume": [
+          "Better. Back to the ring.",
+          "Sea is down. Laying hose again."
+        ],
+        "annoyed": [
+          "Bulldog bites, you know.",
+          "I tow ships. I can tow you."
+        ]
+      }
+    },
+    "fpv": {
+      "name": "Captain Pieter Claes",
+      "vessel": "Rockfall",
+      "lines": {
+        "select": [
+          "Rockfall. Holds are full of rock.",
+          "Claes here. Rocks, tidy and on time.",
+          "Point me at a bare pile."
+        ],
+        "go": [
+          "Fall pipe going down.",
+          "Rock is running. Steady as she goes."
+        ],
+        "weather": [
+          "Too much swell for the pipe. We wait."
+        ],
+        "stop": [
+          "Pipe coming up. The sea is too big."
+        ],
+        "resume": [
+          "Calm again. Rocks away.",
+          "Back on station. Dropping rock."
+        ],
+        "annoyed": [
+          "I could bury you in four thousand tonnes.",
+          "Rocks are patient. I am less so."
+        ]
+      }
+    },
+    "barge": {
+      "name": "Captain Ramon Santos",
+      "vessel": "Carrier",
+      "lines": {
+        "select": [
+          "Carrier here. Three piles, fresh from the yard.",
+          "Santos. The barge is on the hook.",
+          "Easy does it. Big cargo."
+        ],
+        "go": [
+          "Casting off. Slow and steady.",
+          "Towing out now."
+        ],
+        "weather": [
+          "Too rough to tow. We stay alongside."
+        ],
+        "stop": [
+          "Slowing down. The barge is rolling."
+        ],
+        "resume": [
+          "Sea is kind again. Moving on.",
+          "All good now. Continuing the tow."
+        ],
+        "annoyed": [
+          "Relax, boss. Piles do not get lost.",
+          "You click more than my grandkids."
+        ]
+      }
+    },
+    "tow": {
+      "name": "Skipper Wade Fournier",
+      "vessel": "Shire",
+      "orders_from": "sscv",
+      "lines": {
+        "select": [
+          "Shire, towing for Atlas. Go ahead.",
+          "Fournier. Captain Brandt calls it, I pull it.",
+          "Barge is hooked up. Waiting on Atlas."
+        ],
+        "go": [
+          "Copy, Atlas. Taking her out.",
+          "Tow line's tight. Under way."
+        ],
+        "weather": [
+          "Too much sea to tow. Atlas says we hold."
+        ],
+        "stop": [
+          "Turning back! Barge to the harbour."
+        ],
+        "resume": [
+          "Sea's down. Atlas wants her barge.",
+          "Weather's eased. Tow's on again."
+        ],
+        "annoyed": [
+          "Talk to Captain Brandt, friend. I just tow the barge.",
+          "Still towing. Still not the boss."
+        ]
+      }
+    }
+  }
+}

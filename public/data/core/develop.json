@@ -1,0 +1,888 @@
+{
+  "_about": "The early phases, from the seabed to FID. The chart's metres are real: x east, z south of the zone's centre. Numbers marked _tbc are ballparks, tuned so that a careful design's strike floor sits near AR7's EUR 105 (tests/unit/sim/develop-*.test.ts).",
+  "construct": {
+    "_tbc": "the build pack in Construct: the campaign opens on 1 May of the booked summer, so the jack-up's summer is days 1-153 and past it her charter runs on at a premium; multi-contract foundations wait an interface handover before the next package; an EPCI wrap carries ~6% on every day rate",
+    "slot_days": 153,
+    "slot_overrun": 0.5,
+    "interface_h": 18,
+    "epci_premium": 0.06
+  },
+  "start": {
+    "_tbc": "budget and team; the lease round opens in March of Year 1; construction takes three years after FID",
+    "month": 3,
+    "budget_eur": 90000000,
+    "partner": {
+      "_tbc": "a partner when the budget runs out: what it brings, and its price (sunk before FID)",
+      "budget_eur": 45000000,
+      "price_eur": 12000000
+    },
+    "team_eur_month": 450000,
+    "construct_years": 3
+  },
+  "zone": {
+    "_ref": "The East Front off north Cornwall: 540 MW (36 x 15 MW). St Ives sits 16.5-31 km from the zone's edges, so the view is a trade inside it (White Consultants 2020, ~20 km strong attention, ~30 km the limit). The rest is drawn by seed.",
+    "name": "The East Front",
+    "half_w": 8000,
+    "half_h": 6000,
+    "cell": 500,
+    "capacity_mw": 540,
+    "depth": {
+      "base": 38,
+      "north_slope": 0.9,
+      "banks": [
+        {
+          "x": -3000,
+          "z": 2500,
+          "sd": 2200,
+          "w": -7
+        },
+        {
+          "x": 5200,
+          "z": -3200,
+          "sd": 2400,
+          "w": 9
+        }
+      ],
+      "noise": 2,
+      "monopile_max": 50
+    },
+    "ground": {
+      "_tbc": "extra cost on a foundation by ground (EUR); geophysics sees boulders and rock, only a CPT sees clay and dense sand; drive_x: the hammer's hours in it; refusal_h: drilling out a refused pile (Construct)",
+      "fields": 4,
+      "refusal_h": 16,
+      "sand": {
+        "label": "sand",
+        "prior": 0.55,
+        "extra_eur": 0,
+        "surface": true,
+        "risk": 0,
+        "drive_x": 1
+      },
+      "clay": {
+        "label": "soft clay",
+        "prior": 0.17,
+        "extra_eur": 800000,
+        "surface": false,
+        "risk": 0.15,
+        "drive_x": 1.2
+      },
+      "dense": {
+        "label": "dense sand",
+        "prior": 0.13,
+        "extra_eur": 500000,
+        "surface": false,
+        "risk": 0.2,
+        "drive_x": 1.5
+      },
+      "boulders": {
+        "label": "boulders",
+        "prior": 0.1,
+        "extra_eur": 3000000,
+        "surface": true,
+        "risk": 0.35,
+        "drive_x": 1.4
+      },
+      "rock": {
+        "label": "rock",
+        "prior": 0.05,
+        "extra_eur": 5500000,
+        "surface": true,
+        "risk": 0.5,
+        "drive_x": 2.2
+      }
+    },
+    "sandwaves": {
+      "fields": 3,
+      "sd": 1500,
+      "burial_eur_km": 250000
+    },
+    "contacts": {
+      "clusters": 7,
+      "per_cluster": [
+        14,
+        40
+      ],
+      "uxo_share": 0.06,
+      "spread": 420
+    },
+    "birds": {
+      "_ref": "Kittiwakes at sea in summer (birds a km2) _tbc; the counts reveal the hotspot's true strength (Johnston et al. 2014, JNCC 2024)",
+      "desk": 1.2,
+      "hot": [
+        {
+          "x": 3800,
+          "z": 1800,
+          "sd": 3200,
+          "w": 3.2
+        },
+        {
+          "x": -6000,
+          "z": -4500,
+          "sd": 2200,
+          "w": 1.4
+        }
+      ],
+      "truth_sd": 0.4,
+      "gannet": 0.5
+    },
+    "fishing": {
+      "trawl": [
+        {
+          "x": -3600,
+          "z": -1200,
+          "sd": 2600,
+          "w": 1
+        },
+        {
+          "x": 6000,
+          "z": 4500,
+          "sd": 1800,
+          "w": 0.5
+        }
+      ],
+      "pots": [
+        {
+          "x": -5200,
+          "z": 5200,
+          "sd": 2200,
+          "w": 1
+        }
+      ]
+    },
+    "reef": {
+      "x": 1200,
+      "z": 15500,
+      "sd": 1700,
+      "w": 1,
+      "name": "the Carracks reef"
+    },
+    "wreck": {
+      "id": "wreck",
+      "name": "SS Cornubia (1917)",
+      "x": -2600,
+      "z": 12500
+    },
+    "lane": {
+      "a": {
+        "x": -6000,
+        "z": -14000
+      },
+      "b": {
+        "x": 16000,
+        "z": 4000
+      },
+      "half_w": 1000,
+      "name": "the Bristol Channel lane"
+    },
+    "radar": {
+      "a": {
+        "x": -7400,
+        "z": -9000
+      },
+      "b": {
+        "x": -7400,
+        "z": 9000
+      },
+      "half_w": 2400,
+      "name": "RNAS radar",
+      "fee_eur": 450000
+    },
+    "views": [
+      {
+        "id": "stives",
+        "name": "St Ives",
+        "x": -8000,
+        "z": 22500
+      },
+      {
+        "id": "isle",
+        "name": "the island town",
+        "x": 15500,
+        "z": 21000
+      }
+    ],
+    "landfall": {
+      "id": "landfall",
+      "name": "Gwithian beach",
+      "x": 4200,
+      "z": 31000
+    },
+    "rings_km": [
+      15,
+      20,
+      30
+    ],
+    "port_km": 60,
+    "coast": [
+      {
+        "x": -60000,
+        "z": 19000
+      },
+      {
+        "x": -34000,
+        "z": 20500
+      },
+      {
+        "x": -20000,
+        "z": 21500
+      },
+      {
+        "x": -12500,
+        "z": 23200
+      },
+      {
+        "x": -9200,
+        "z": 22300
+      },
+      {
+        "x": -7400,
+        "z": 23600
+      },
+      {
+        "x": -4200,
+        "z": 27000
+      },
+      {
+        "x": 0,
+        "z": 30200
+      },
+      {
+        "x": 4200,
+        "z": 31600
+      },
+      {
+        "x": 8800,
+        "z": 29000
+      },
+      {
+        "x": 12800,
+        "z": 23500
+      },
+      {
+        "x": 15500,
+        "z": 21500
+      },
+      {
+        "x": 18500,
+        "z": 22400
+      },
+      {
+        "x": 26000,
+        "z": 21000
+      },
+      {
+        "x": 60000,
+        "z": 24000
+      }
+    ],
+    "port": {
+      "id": "port",
+      "name": "the port (60 km by sea)",
+      "x": -40000,
+      "z": 17000
+    }
+  },
+  "wind": {
+    "_ref": "The yield band: P90/P50 0.88 from the desk study (ERA5), 0.93 after 12 months of floating lidar, 0.94 after 24 _tbc. The year is solved over the climate's direction chain (operations.json) and its Weibull, at the hub",
+    "desk_err": 0.04,
+    "lidar_err": [
+      0.015,
+      0.008
+    ],
+    "band_sd": [
+      0.094,
+      0.055,
+      0.047
+    ],
+    "tight_sd": 0.006,
+    "bins": 7,
+    "shear": 0.1
+  },
+  "turbines": [
+    {
+      "id": "t12",
+      "name": "Gale 12-216",
+      "rated": 12,
+      "D": 216,
+      "hub": 138,
+      "hub_max": 158,
+      "price_eur": 19000000,
+      "proven": true,
+      "first_year": 1,
+      "per_string": 6
+    },
+    {
+      "id": "t15",
+      "name": "Gale 15-240",
+      "rated": 15,
+      "D": 240,
+      "hub": 150,
+      "hub_max": 170,
+      "price_eur": 23500000,
+      "proven": true,
+      "first_year": 1,
+      "per_string": 5
+    },
+    {
+      "id": "t18",
+      "name": "Tempest 18-260",
+      "rated": 18,
+      "D": 260,
+      "hub": 162,
+      "hub_max": 180,
+      "price_eur": 27800000,
+      "proven": false,
+      "first_year": 6,
+      "per_string": 4
+    }
+  ],
+  "costs": {
+    "_ref": "The capex split of the DEA's 2025 catalogue: turbines ~43%, foundations ~19%, substation ~21%, export ~9%, array ~2%. Cable damage is 70-80% of insurance claims. All _tbc",
+    "hub_eur_per_m": 110000,
+    "monopile_eur": 9000000,
+    "monopile_depth_ref": 35,
+    "monopile_eur_per_m": 180000,
+    "jacket_eur": 13000000,
+    "jacket_eur_per_m": 120000,
+    "found_per_mw": 0.04,
+    "array_eur_km": 900000,
+    "ring_switchgear_eur": 1800000,
+    "oss_eur": 210000000,
+    "export_eur_km": 3600000,
+    "landfall_eur": 25000000,
+    "onshore_eur": 95000000,
+    "uxo_item_eur": 160000,
+    "opex_per_mw": 60000,
+    "opex_per_turbine": 1200000,
+    "availability": 0.945,
+    "elec_loss_base": 0.012,
+    "elec_loss_per_km": 0.00015,
+    "cable_fault_per_km_year": 0.003,
+    "cable_repair_days": 60,
+    "contact_m": 150,
+    "cpt_m": 30,
+    "unsurveyed_sd": 0.25,
+    "unproven_sd": 0.08,
+    "unproven_avail": 0.015
+  },
+  "bank": {
+    "_ref": "lenders size debt on the P90 at a cover ratio, up to a cap (East Anglia THREE ~70%); the CfD is CPI-linked for 20 years. The hurdle is the board's, nominal. All _tbc",
+    "hurdle": 0.09,
+    "dscr": 1.35,
+    "gearing_cap": 0.75,
+    "tenor": 18,
+    "margin": 0.016,
+    "life": 25,
+    "cfd_years": 20,
+    "cpi": 0.025,
+    "merchant_eur": 55,
+    "epci_gearing": 0.03,
+    "ppa_gearing": -0.2,
+    "ppa_price_eur": 82,
+    "wacc": 0.065
+  },
+  "surveys": [
+    {
+      "id": "desk",
+      "name": "Desk study",
+      "crew": "the Boathouse's analysts",
+      "months": 1,
+      "summer": false,
+      "cost_eur": 500000,
+      "monthly_eur": 0,
+      "text": "Charts, ERA5's wind, known wrecks and cables, protected sites. Narrows your estimate of the zone before the bid."
+    },
+    {
+      "id": "geo",
+      "name": "Geophysics",
+      "crew": "Sounder",
+      "months": 2,
+      "summer": true,
+      "cost_eur": 2200000,
+      "monthly_eur": 0,
+      "text": "Multibeam, side-scan, sub-bottom, magnetometer: the seabed's shape, boulders, rock, sand waves and contacts. About six weeks in a summer."
+    },
+    {
+      "id": "rov",
+      "name": "Contact investigation",
+      "crew": "an ROV spread",
+      "months": 1,
+      "summer": true,
+      "cost_eur": 450000,
+      "monthly_eur": 0,
+      "text": "Which of a cluster's contacts are munitions. A cluster at a time."
+    },
+    {
+      "id": "cpt",
+      "name": "Geotechnics",
+      "crew": "Corer",
+      "months": 2,
+      "summer": true,
+      "cost_eur": 70000,
+      "monthly_eur": 0,
+      "text": "A cone test at each turbine of the draft: its ground, within 30 m. Move the turbine and the test is lost."
+    },
+    {
+      "id": "lidar",
+      "name": "Floating lidar",
+      "crew": "a buoy at its mooring",
+      "months": 24,
+      "summer": false,
+      "cost_eur": 300000,
+      "monthly_eur": 330000,
+      "text": "The site's own wind. Twelve months narrow the yield band (P90/P50 0.88 to 0.93), twenty-four a little more (0.94). Nothing shortens it."
+    },
+    {
+      "id": "birds",
+      "name": "Birds and mammals",
+      "crew": "the survey plane",
+      "months": 24,
+      "summer": false,
+      "cost_eur": 0,
+      "monthly_eur": 125000,
+      "text": "Two years of monthly digital aerial flights: the kittiwakes, gannets, porpoises and seals. The consent can't be asked for before they finish."
+    }
+  ],
+  "lease": {
+    "_ref": "Round 4 (2021): highest option fee wins, GBP 76-154k a MW a year, paid every year until the lease is signed. Ours is a game value _tbc",
+    "value_eur_mw": 42000,
+    "value_sd": 0.12,
+    "desk_cost_eur": 500000,
+    "estimate_sd": [
+      0.25,
+      0.1
+    ],
+    "min_bid": 10000
+  },
+  "cfd": {
+    "_ref": "AR7 (January 2026): ceiling GBP 113 (EUR 130 here), fixed-bottom cleared at GBP 91.20 (EUR 105); pay-as-clear; the minister may raise the budget after seeing the bids",
+    "ceiling_eur": 130,
+    "month": 4,
+    "others": [
+      {
+        "name": "Morwenna (Petrova)",
+        "mw": 1200,
+        "floor": 97,
+        "sd": 0.05
+      },
+      {
+        "name": "Lundy Deep (Brightwater)",
+        "mw": 900,
+        "floor": 101,
+        "sd": 0.04
+      },
+      {
+        "name": "Ceredig Bank (Coastline)",
+        "mw": 700,
+        "floor": 107,
+        "sd": 0.05
+      },
+      {
+        "name": "Northfleet",
+        "mw": 1500,
+        "floor": 104,
+        "sd": 0.05
+      }
+    ],
+    "budget_mw": [
+      2600,
+      4200
+    ],
+    "raise_chance": 0.35
+  },
+  "rivals": [
+    {
+      "id": "brightwater",
+      "name": "Brightwater",
+      "style": "disciplined",
+      "lease_bias": -0.1,
+      "lease_sd": 0.1,
+      "cfd_shade": 0,
+      "text": "Bids what it has modelled, and not a euro more."
+    },
+    {
+      "id": "petrova",
+      "name": "Petrova",
+      "style": "aggressive",
+      "lease_bias": 0.18,
+      "lease_sd": 0.14,
+      "cfd_shade": -0.06,
+      "text": "Deep pockets and a taste for winning."
+    },
+    {
+      "id": "kaze",
+      "name": "Kaze",
+      "style": "new tech",
+      "lease_bias": 0,
+      "lease_sd": 0.2,
+      "cfd_shade": -0.02,
+      "text": "Bets on bigger turbines than anyone has built."
+    },
+    {
+      "id": "coastline",
+      "name": "Coastline",
+      "style": "Harmony first",
+      "lease_bias": -0.15,
+      "lease_sd": 0.1,
+      "cfd_shade": 0.03,
+      "text": "Wins towns, not auctions."
+    }
+  ],
+  "consent": {
+    "_ref": "A DCO: about 4 months to acceptance, 6 of examination, 3 to the recommendation and 3 to the decision, which can slip (Outer Dowsing: reset by 4 months). Hornsea Three's kittiwake towers: compensation that may stay empty 2-5 years",
+    "accept_months": 4,
+    "exam_months": 6,
+    "deadlines": [
+      2,
+      4,
+      6
+    ],
+    "rec_months": 3,
+    "decision_months": 3,
+    "slip_chance": 0.35,
+    "slip_months": [
+      2,
+      6
+    ],
+    "apply_eur": 3000000,
+    "variation_months": 6,
+    "concerns": [
+      {
+        "id": "fishing",
+        "title": "Fishing grounds",
+        "from": "the fishers' association",
+        "face": "fisher-captain",
+        "text": "The Mackerel Bank feeds three harbours. Every row you put on it is a row we can't tow.",
+        "mitigations": [
+          {
+            "id": "fund",
+            "label": "A fishing fund",
+            "capex_eur": 4000000,
+            "opex_eur": 0,
+            "yield": 0,
+            "months": 0,
+            "harmony": 4,
+            "answers": 1,
+            "condition": "A fund for the fleets for the farm's first ten years"
+          },
+          {
+            "id": "season",
+            "label": "Cable works outside the mackerel season",
+            "capex_eur": 3000000,
+            "opex_eur": 0,
+            "yield": 0,
+            "months": 0,
+            "harmony": 3,
+            "answers": 1,
+            "condition": "No cable laying from August to October"
+          }
+        ]
+      },
+      {
+        "id": "view",
+        "title": "The view from St Ives",
+        "from": "the town council",
+        "face": "mayor",
+        "text": "I can count them from the harbour wall. So can every visitor we have.",
+        "mitigations": [
+          {
+            "id": "fund",
+            "label": "A community fund",
+            "capex_eur": 0,
+            "opex_eur": 400000,
+            "yield": 0,
+            "months": 0,
+            "harmony": 5,
+            "answers": 1,
+            "condition": "EUR 400k a year to the town for the farm's life"
+          },
+          {
+            "id": "lights",
+            "label": "Aviation lights that dim when no aircraft is near",
+            "capex_eur": 2500000,
+            "opex_eur": 0,
+            "yield": 0,
+            "months": 0,
+            "harmony": 3,
+            "answers": 1,
+            "condition": "Radar-activated aviation lighting"
+          }
+        ]
+      },
+      {
+        "id": "kittiwake",
+        "title": "Kittiwakes and gannets",
+        "from": "the bird trust",
+        "face": "marine-biologist",
+        "text": "The counts put the kittiwakes at rotor height more than we feared. The colony can't take the losses.",
+        "mitigations": [
+          {
+            "id": "nights",
+            "label": "Curtailment on migration nights",
+            "capex_eur": 0,
+            "opex_eur": 0,
+            "yield": -0.004,
+            "months": 0,
+            "harmony": 3,
+            "answers": 1,
+            "condition": "Idle on the forecast migration nights (the kittiwakes' passage, spring and autumn)"
+          },
+          {
+            "id": "tower",
+            "label": "A nesting tower (compensation)",
+            "capex_eur": 6000000,
+            "opex_eur": 150000,
+            "yield": 0,
+            "months": 0,
+            "harmony": 4,
+            "answers": 2,
+            "condition": "An artificial nesting tower, monitored for the farm's life: colonies take 2-5 years"
+          }
+        ]
+      },
+      {
+        "id": "porpoise",
+        "title": "Harbour porpoises and seals",
+        "from": "the marine trust",
+        "face": "marine-biologist",
+        "text": "Piling is the loudest thing that will happen to this sea in a decade.",
+        "mitigations": [
+          {
+            "id": "season",
+            "label": "No piling January to April",
+            "capex_eur": 0,
+            "opex_eur": 0,
+            "yield": 0,
+            "months": 0,
+            "harmony": 3,
+            "answers": 1,
+            "condition": "A piling season: no piling from January to April"
+          },
+          {
+            "id": "curtain",
+            "label": "A bubble curtain and a soft start",
+            "capex_eur": 12000000,
+            "opex_eur": 0,
+            "yield": 0,
+            "months": 0,
+            "harmony": 4,
+            "answers": 2,
+            "condition": "A noise mitigation package: a double bubble curtain and a soft start on every pile"
+          }
+        ]
+      },
+      {
+        "id": "shipping",
+        "title": "The shipping lane",
+        "from": "the harbour master",
+        "face": "crew-chief",
+        "text": "Coasters come down that lane in any weather. Give them their sea room.",
+        "mitigations": [
+          {
+            "id": "lit",
+            "label": "Lit and marked corner turbines, AIS",
+            "capex_eur": 1500000,
+            "opex_eur": 0,
+            "yield": 0,
+            "months": 0,
+            "harmony": 2,
+            "answers": 1,
+            "condition": "Marked corners and AIS on the farm's edge"
+          }
+        ]
+      },
+      {
+        "id": "radar",
+        "title": "The radar",
+        "from": "the air base",
+        "face": "grid-operator",
+        "text": "Turbines in our radar's view show up as clutter. We need it mitigated, or them moved.",
+        "mitigations": [
+          {
+            "id": "fee",
+            "label": "Pay for the radar's mitigation",
+            "capex_eur": 0,
+            "opex_eur": 0,
+            "yield": 0,
+            "months": 0,
+            "harmony": 2,
+            "answers": 3,
+            "condition": "The radar mitigation scheme, paid per turbine in view"
+          }
+        ]
+      }
+    ]
+  },
+  "grid": {
+    "_ref": "Gate 2 (December 2025): ready and needed projects get a confirmed date; dates depend on the network's works _tbc",
+    "offer_months": 8,
+    "years_after": 4,
+    "slip_chance": 0.15,
+    "short_years_per_year": 1
+  },
+  "packages": [
+    {
+      "id": "turbines",
+      "name": "Turbines (supply and install)",
+      "index": "turbines",
+      "deposit": 0.05,
+      "premium": [
+        0.06,
+        0.09
+      ],
+      "text": "The turbine maker's factory year and its installation."
+    },
+    {
+      "id": "foundations",
+      "name": "Foundations",
+      "index": "steel",
+      "deposit": 0.05,
+      "premium": [
+        0.07,
+        0.1
+      ],
+      "text": "Monopiles and jackets from the steel mills."
+    },
+    {
+      "id": "cables",
+      "name": "Array and export cables",
+      "index": "steel",
+      "deposit": 0.05,
+      "premium": [
+        0.06,
+        0.09
+      ],
+      "text": "The cable factory's time and the laying."
+    },
+    {
+      "id": "substation",
+      "name": "The substation",
+      "index": "steel",
+      "deposit": 0.05,
+      "premium": [
+        0.06,
+        0.08
+      ],
+      "text": "The offshore and onshore substations."
+    },
+    {
+      "id": "vessels",
+      "name": "Installation vessels",
+      "index": "vessels",
+      "deposit": 0.05,
+      "premium": [
+        0.08,
+        0.1
+      ],
+      "text": "The jack-up's summers and the heavy-lift vessel's."
+    }
+  ],
+  "indices": {
+    "steel": {
+      "label": "Steel",
+      "start": 1,
+      "drift": 0.0012,
+      "vol": 0.012,
+      "trouble": [
+        0.012,
+        0.016,
+        5
+      ]
+    },
+    "turbines": {
+      "label": "Turbines",
+      "start": 1,
+      "drift": 0.0012,
+      "vol": 0.007,
+      "trouble": [
+        0.01,
+        0.012,
+        6
+      ]
+    },
+    "vessels": {
+      "label": "Vessels",
+      "start": 1,
+      "drift": 0.0015,
+      "vol": 0.014,
+      "trouble": [
+        0.012,
+        0.02,
+        5
+      ]
+    },
+    "rate": {
+      "label": "Interest rate",
+      "start": 0.04,
+      "drift": 0,
+      "vol": 0.0007,
+      "trouble": [
+        0.01,
+        0.001,
+        6
+      ]
+    }
+  },
+  "faces": [
+    {
+      "id": "cfo",
+      "name": "The CFO",
+      "role": "the money"
+    },
+    {
+      "id": "chief-engineer",
+      "name": "The Chief Engineer",
+      "role": "the design"
+    },
+    {
+      "id": "community-officer",
+      "name": "The Head of Consents",
+      "role": "the consent and the people"
+    },
+    {
+      "id": "head-of-operations",
+      "name": "The Head of Operations",
+      "role": "the farm's life after FID"
+    },
+    {
+      "id": "banker",
+      "name": "The bank",
+      "role": "the lenders"
+    },
+    {
+      "id": "minister",
+      "name": "The minister",
+      "role": "the CfD round"
+    },
+    {
+      "id": "rival-ceo",
+      "name": "Petrova's CEO",
+      "role": "a rival"
+    },
+    {
+      "id": "fisher-captain",
+      "name": "The fisher captain",
+      "role": "the fishers"
+    },
+    {
+      "id": "mayor",
+      "name": "The mayor of St Ives",
+      "role": "the town"
+    },
+    {
+      "id": "marine-biologist",
+      "name": "The marine biologist",
+      "role": "the birds and the sea's life"
+    },
+    {
+      "id": "crew-chief",
+      "name": "The harbour master",
+      "role": "the lanes"
+    },
+    {
+      "id": "grid-operator",
+      "name": "The grid operator",
+      "role": "the connection"
+    }
+  ]
+}

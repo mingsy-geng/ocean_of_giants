@@ -1,0 +1,167 @@
+/* ---- the ribbon ---- */
+#ribbon {
+  left: 10px;
+  right: 10px;
+  top: 8px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+#ribbon .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#ribbon .brand svg {
+  width: 30px;
+  height: 30px;
+}
+#ribbon .brand div,
+.clock,
+.goal {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+#ribbon .brand b {
+  font: 700 17px var(--display);
+}
+.clock b {
+  font: 700 17px var(--font-number);
+}
+.goals {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.goal {
+  cursor: help;
+}
+.goal b {
+  font: 700 15px var(--font-number);
+}
+.goal > div {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.glyphs {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.glyphs i {
+  width: 9px;
+  height: 16px;
+  border-radius: 2px;
+  border: 1.5px solid var(--ink);
+  background: var(--surface-bright);
+  display: inline-block;
+}
+.glyphs i.s0 {
+  border-style: dashed;
+  background: transparent;
+  border-color: var(--sepia);
+}
+.glyphs i.s1 {
+  background: linear-gradient(to top, var(--ink) 35%, var(--surface-bright) 35%);
+}
+.glyphs i.s2 {
+  background: linear-gradient(to top, var(--ink) 35%, var(--sun) 35% 55%, var(--surface-bright) 55%);
+}
+.glyphs i.s3 {
+  background: linear-gradient(
+    to top,
+    var(--ink) 35%,
+    var(--sun) 35% 55%,
+    var(--orange) 55% 80%,
+    var(--surface-bright) 80%
+  );
+}
+.glyphs i.s4 {
+  background: linear-gradient(to top, var(--ink) 35%, var(--sun) 35% 55%, var(--x-c9d3d6) 55%);
+}
+.glyphs i.s5 {
+  background: var(--green);
+}
+.glyphs.many {
+  display: inline-grid;
+  grid-template-columns: repeat(12, 5px);
+  gap: 1px;
+}
+.glyphs.many i {
+  width: 5px;
+  height: 6px;
+  border-width: 1px;
+  border-radius: 1px;
+}
+.time {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.round {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  font-size: 15px;
+}
+.round.big {
+  width: 40px;
+  height: 40px;
+}
+.pills {
+  display: inline-flex;
+}
+.pills button {
+  border-radius: 0;
+  margin-left: -2px;
+  font-weight: 700;
+  min-width: 30px;
+  padding: 2px 6px;
+}
+.pills button:first-child {
+  border-radius: 10px 0 0 10px;
+  margin-left: 0;
+}
+.pills button:last-child {
+  border-radius: 0 10px 10px 0;
+}
+.pills button.held {
+  background: repeating-linear-gradient(135deg, var(--sun) 0 4px, var(--x-fbf4e8) 4px 8px);
+}
+.switch {
+  display: inline-flex;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 0 var(--line);
+  cursor: pointer;
+}
+.switch span {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+.switch span.on {
+  background: var(--sun);
+  color: var(--on-fill);
+  font-weight: 700;
+}
+.tempo {
+  font-size: 11px;
+  color: var(--red-2);
+  font-style: italic;
+  line-height: 1.15;
+  text-align: right;
+}
+button.day {
+  font-weight: 700;
+}

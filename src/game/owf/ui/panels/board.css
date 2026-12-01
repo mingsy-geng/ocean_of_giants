@@ -1,0 +1,540 @@
+/* ---- the board (1c) ---- */
+#board {
+  left: 10px;
+  right: 242px;
+  bottom: 9px;
+  background: var(--board);
+  border-color: var(--line);
+  border-radius: 12px;
+  padding: 8px 12px 6px;
+  font-size: 11px;
+  line-height: 1;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--line) 30%, transparent);
+  color: var(--x-22343a);
+}
+#board .bh {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 26px;
+}
+#board .bh .lim {
+  color: var(--muted);
+}
+#board .scale {
+  display: flex;
+  border: 2px solid var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+  margin-left: 12px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+#board .scale span {
+  padding: 4px 9px;
+  background: var(--surface-hi);
+}
+#board .scale span + span {
+  border-left: 2px solid var(--line);
+}
+#board .scale span.on {
+  background: var(--sun);
+  color: var(--on-fill);
+}
+#board .foldb {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+#board .grid {
+  position: relative;
+}
+#board .ticks {
+  position: relative;
+  height: 18px;
+}
+#board .ticks span {
+  position: absolute;
+  bottom: 4px;
+  white-space: nowrap;
+}
+#board .ticks .d {
+  font: 700 11px var(--display);
+}
+#board .ticks .h {
+  font-size: 9.5px;
+  color: var(--muted);
+}
+#board .wx {
+  display: flex;
+  height: 28px;
+  align-items: center;
+  position: relative;
+}
+#board .gut {
+  width: 400px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  padding-right: 8px;
+}
+#board .wx .nm {
+  width: 52px;
+  flex: none;
+  font-weight: 700;
+  font-size: 12px;
+}
+#board .wx .val {
+  font: 700 15px var(--font-number);
+}
+#board .wx .note {
+  color: var(--x-5d5850);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#board .wx .gl {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+}
+#board .wx .gl i {
+  width: 14px;
+  border-top: 2px dashed var(--x-c4453b);
+}
+#board .storm {
+  position: absolute;
+  top: 2px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--x-a3302a);
+  background: var(--board);
+  padding: 0 3px;
+  white-space: nowrap;
+}
+#board .heads {
+  display: flex;
+  height: 14px;
+  align-items: flex-end;
+  border-top: 1px solid color-mix(in srgb, var(--line) 35%, transparent);
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+#board .heads span {
+  display: inline-block;
+  padding-bottom: 2px;
+  white-space: nowrap;
+}
+#board .grp {
+  display: flex;
+  border-top: 1px solid color-mix(in srgb, var(--line) 35%, transparent);
+}
+#board .gl8 {
+  width: 18px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid color-mix(in srgb, var(--line) 25%, transparent);
+  overflow: hidden;
+}
+/* (a group one row high shortens its label rather than writing it over the next group's) */
+#board .gl8 span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  max-height: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#board .rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+#board .row {
+  display: flex;
+  height: 16px;
+  align-items: center;
+  cursor: pointer;
+}
+#board .row:hover {
+  background: color-mix(in srgb, var(--line) 6%, transparent);
+}
+#board .row.call {
+  background: color-mix(in srgb, var(--highlight) 34%, transparent);
+}
+#board .row.sel .nmv {
+  text-decoration: underline;
+}
+#board .row .g2 {
+  width: 382px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: 11px;
+}
+#board .chip {
+  width: 32px;
+  flex: none;
+  text-align: center;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 0;
+  border-radius: 3px;
+  border: 1px solid;
+}
+#board .chip.call {
+  background: var(--sun);
+  color: var(--on-fill);
+  border-color: var(--x-8a5a10);
+}
+#board .chip.work {
+  background: var(--x-9fd49c);
+  color: var(--on-fill);
+  border-color: var(--green-2);
+}
+#board .chip.wait {
+  background: var(--surface-hi);
+  border-color: var(--x-8a6a1a);
+}
+#board .chip.stby {
+  background: transparent;
+  border: 1px dashed var(--muted);
+}
+#board .nmv {
+  width: 64px;
+  flex: none;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#board .act {
+  width: 182px;
+  flex: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#board .row.call .act {
+  color: var(--x-b8392f);
+  font-weight: 700;
+}
+#board .row.call .left {
+  color: var(--ink);
+}
+#board .prog {
+  width: 26px;
+  flex: none;
+  height: 6px;
+  border-radius: 3px;
+}
+#board .left {
+  width: 40px;
+  flex: none;
+  text-align: right;
+  color: var(--x-5d5850);
+}
+#board .lane {
+  position: relative;
+  height: 16px;
+  flex: none;
+}
+#board .seg {
+  position: absolute;
+  top: 2px;
+  height: 12px;
+  border-radius: 3px;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 9.5px;
+  line-height: 10px;
+  padding-left: 3px;
+  color: var(--on-fill);
+}
+#board .seg.work {
+  background: var(--green);
+  border: 1px solid var(--x-2f5d34);
+}
+#board .seg.marg {
+  background: repeating-linear-gradient(135deg, var(--sun) 0 3px, var(--on-art) 3px 6px);
+  border: 1px solid var(--x-8a6a1a);
+}
+#board .seg.nogo {
+  background: repeating-linear-gradient(135deg, var(--red) 0 2px, var(--on-art) 2px 6px);
+  border: 1px solid var(--bad-2);
+}
+#board .seg.transit {
+  top: 7px;
+  height: 2px;
+  background: var(--x-8a8478);
+  border-radius: 0;
+  padding: 0;
+}
+#board .seg.standby {
+  top: 7px;
+  height: 2px;
+  border-top: 2px dotted var(--x-8a8478);
+  border-radius: 0;
+  padding: 0;
+  background: none;
+}
+#board .seg.away {
+  color: var(--ink);
+  background: transparent;
+  border: 1px dashed var(--muted);
+  border-radius: 2px;
+}
+#board .txt {
+  position: absolute;
+  top: 3px;
+  font-size: 9.5px;
+  white-space: nowrap;
+  color: var(--x-3a3a36);
+  /* (the transit line runs through the label: the board shows round its letters) */
+  text-shadow:
+    0 0 2px var(--board),
+    0 0 2px var(--board);
+  pointer-events: none;
+}
+#board .calldot {
+  position: absolute;
+  top: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--sun);
+  border: 2px solid var(--x-8a5a10);
+  box-sizing: border-box;
+}
+#board .join {
+  display: flex;
+  height: 18px;
+  align-items: center;
+  border-top: 1px solid color-mix(in srgb, var(--line) 35%, transparent);
+}
+#board .join .gut {
+  font-size: 10.5px;
+  color: var(--x-5d5850);
+  gap: 10px;
+}
+#board .legend {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin-left: auto;
+  font-size: 9.5px;
+  color: var(--x-3a3a36);
+}
+#board .legend i {
+  width: 11px;
+  height: 7px;
+  display: inline-block;
+  margin-right: 3px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+#board .flag {
+  position: absolute;
+  top: 3px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+#board .flag b {
+  color: var(--x-c4453b);
+  margin-right: 3px;
+}
+#board .shade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+#board .nowl {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--orange);
+  pointer-events: none;
+}
+#board svg {
+  display: block;
+  overflow: visible;
+}
+#fold {
+  left: 10px;
+  right: 242px;
+  bottom: 9px;
+  height: 62px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+#fold .nb {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+#fold .nb b {
+  font: 700 16px var(--display);
+}
+#fold button {
+  margin-left: auto;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid var(--ink);
+}
+.dot.g {
+  background: var(--green);
+}
+.dot.a {
+  background: var(--sun);
+}
+.dot.s {
+  background: transparent;
+  border-style: dashed;
+}
+
+#board .bhelp {
+  margin-left: auto;
+  padding: 2px 9px;
+  border-radius: 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+#board .bhelp + .foldb {
+  margin-left: 6px;
+}
+/* how to read the board */
+#boardHelp {
+  left: 10px;
+  bottom: 318px;
+  width: 760px;
+  max-height: calc(900px - 400px);
+  overflow: auto;
+  padding: 10px 14px 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  z-index: 30;
+}
+#boardHelp .bhh {
+  display: flex;
+  align-items: center;
+}
+#boardHelp .bhh .x {
+  margin-left: auto;
+  cursor: pointer;
+}
+#boardHelp h4 {
+  margin: 8px 0 2px;
+  font: 700 13px var(--display);
+  color: var(--teal);
+}
+#boardHelp p {
+  margin: 0 0 4px;
+}
+#boardHelp .how {
+  background: color-mix(in srgb, var(--highlight) 16%, transparent);
+  border-radius: 8px;
+  padding: 2px 8px 4px;
+  margin-top: 6px;
+}
+#boardHelp .sw {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  height: 12px;
+  border-radius: 3px;
+  box-sizing: border-box;
+  font-size: 9.5px;
+  line-height: 10px;
+  padding-left: 3px;
+  color: var(--on-fill);
+}
+#boardHelp .seg.work {
+  background: var(--green);
+  border: 1px solid var(--x-2f5d34);
+}
+#boardHelp .seg.marg {
+  background: repeating-linear-gradient(135deg, var(--sun) 0 3px, var(--on-art) 3px 6px);
+  border: 1px solid var(--x-8a6a1a);
+}
+#boardHelp .seg.nogo {
+  background: repeating-linear-gradient(135deg, var(--red) 0 2px, var(--on-art) 2px 6px);
+  border: 1px solid var(--bad-2);
+}
+#boardHelp .seg.transit {
+  height: 2px;
+  background: var(--x-8a8478);
+  border-radius: 0;
+  padding: 0;
+}
+#boardHelp .seg.standby {
+  height: 2px;
+  border-top: 2px dotted var(--x-8a8478);
+  border-radius: 0;
+  padding: 0;
+  background: none;
+}
+#boardHelp .seg.away {
+  color: var(--ink);
+  background: transparent;
+  border: 1px dashed var(--muted);
+}
+#boardHelp .chip {
+  display: inline-block;
+  width: 32px;
+  text-align: center;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 0;
+  border-radius: 3px;
+  border: 1px solid;
+  vertical-align: middle;
+}
+#boardHelp .chip.call {
+  background: var(--sun);
+  color: var(--on-fill);
+  border-color: var(--x-8a5a10);
+}
+#boardHelp .chip.work {
+  background: var(--x-9fd49c);
+  color: var(--on-fill);
+  border-color: var(--green-2);
+}
+#boardHelp .chip.wait {
+  background: var(--surface-hi);
+  border-color: var(--x-8a6a1a);
+}
+#boardHelp .chip.stby {
+  background: transparent;
+  border: 1px dashed var(--muted);
+}

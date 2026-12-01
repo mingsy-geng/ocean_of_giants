@@ -1,0 +1,1714 @@
+{
+ "protocol": "oog/0.8",
+ "where": "headless",
+ "phase": "construct",
+ "levels": [
+  "observe",
+  "play",
+  "direct",
+  "author"
+ ],
+ "granted": "author",
+ "calls": [
+  {
+   "name": "assets.list",
+   "level": "direct",
+   "doc": "The assets the packs bring, by kind and key.",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "command.dispatch",
+   "level": "play",
+   "doc": "Send a command ({ type, payload }); its result, or why not. inspect.describe('command', type) gives its schema.",
+   "args": {
+    "type": "object",
+    "required": [
+     "type"
+    ],
+    "properties": {
+     "type": {
+      "type": "string"
+     },
+     "payload": {
+      "default": null
+     }
+    }
+   }
+  },
+  {
+   "name": "command.list",
+   "level": "play",
+   "doc": "The commands the session takes now (the Chart Room's in development, the 3D game's after), each with its doc.",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "content.get",
+   "level": "observe",
+   "doc": "Read the content as data: a key ('develop', 'rules', 'maps'...) and a JSON pointer within it.",
+   "args": {
+    "type": "object",
+    "required": [
+     "key"
+    ],
+    "properties": {
+     "key": {
+      "type": "string"
+     },
+     "path": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "content.patch",
+   "level": "direct",
+   "doc": "Edit a content key (a JSON Patch within it), checked against its schema; logged; the world follows.",
+   "args": {
+    "type": "object",
+    "required": [
+     "key",
+     "ops"
+    ],
+    "properties": {
+     "key": {
+      "type": "string"
+     },
+     "ops": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "object",
+         "required": [
+          "op",
+          "path",
+          "value"
+         ],
+         "properties": {
+          "op": {
+           "anyOf": [
+            {
+             "const": "add",
+             "type": "string"
+            },
+            {
+             "const": "replace",
+             "type": "string"
+            }
+           ]
+          },
+          "path": {
+           "type": "string"
+          },
+          "value": {
+           "default": null
+          }
+         }
+        },
+        {
+         "type": "object",
+         "required": [
+          "op",
+          "path"
+         ],
+         "properties": {
+          "op": {
+           "const": "remove",
+           "type": "string"
+          },
+          "path": {
+           "type": "string"
+          }
+         }
+        },
+        {
+         "type": "object",
+         "required": [
+          "op",
+          "path",
+          "value"
+         ],
+         "properties": {
+          "op": {
+           "const": "test",
+           "type": "string"
+          },
+          "path": {
+           "type": "string"
+          },
+          "value": {
+           "default": null
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "content.revisions",
+   "level": "direct",
+   "doc": "The content's revisions: what changed, by key and path, and who changed it.",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "director.play",
+   "level": "play",
+   "doc": "Play beats with the director (the experience schema's beats: a cut, a camera, lenses, a caption, seconds, a rate).",
+   "args": {
+    "type": "object",
+    "required": [
+     "beats"
+    ],
+    "properties": {
+     "beats": {
+      "type": "array",
+      "items": {
+       "default": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "director.stop",
+   "level": "play",
+   "doc": "Stop the director.",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "editor.apply",
+   "level": "direct",
+   "doc": "An editor's edit ({ target: 'maps/north-sea-east', ops, label }): in the designer's history (marked as yours), undone like theirs.",
+   "args": {
+    "type": "object",
+    "required": [
+     "target",
+     "ops"
+    ],
+    "properties": {
+     "target": {
+      "type": "string"
+     },
+     "ops": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "object",
+         "required": [
+          "op",
+          "path",
+          "value"
+         ],
+         "properties": {
+          "op": {
+           "anyOf": [
+            {
+             "const": "add",
+             "type": "string"
+            },
+            {
+             "const": "replace",
+             "type": "string"
+            }
+           ]
+          },
+          "path": {
+           "type": "string"
+          },
+          "value": {
+           "default": null
+          }
+         }
+        },
+        {
+         "type": "object",
+         "required": [
+          "op",
+          "path"
+         ],
+         "properties": {
+          "op": {
+           "const": "remove",
+           "type": "string"
+          },
+          "path": {
+           "type": "string"
+          }
+         }
+        },
+        {
+         "type": "object",
+         "required": [
+          "op",
+          "path",
+          "value"
+         ],
+         "properties": {
+          "op": {
+           "const": "test",
+           "type": "string"
+          },
+          "path": {
+           "type": "string"
+          },
+          "value": {
+           "default": null
+          }
+         }
+        }
+       ]
+      }
+     },
+     "label": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "editor.history",
+   "level": "direct",
+   "doc": "The edit history: each edit, who made it, done or undone.",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "editor.redo",
+   "level": "direct",
+   "doc": "Redo the last undone edit.",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "editor.undo",
+   "level": "direct",
+   "doc": "Undo the last edit in the history.",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "events.since",
+   "level": "observe",
+   "doc": "The events since a cursor (0: all kept, the last 2000), and the cursor to ask with next. The view's moments (`marine.surface`) are not kept.",
+   "args": {
+    "type": "object",
+    "properties": {
+     "cursor": {
+      "type": "number"
+     },
+     "type": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "experience.launch",
+   "level": "direct",
+   "doc": "Run an experience on the page: { id } (public/data/experiences/<id>.json, or a mod's: <mod>:<id>) or { manifest }. A study runs headless instead: node tools/oog.ts study <id>.",
+   "args": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "manifest": {
+      "default": null
+     }
+    }
+   }
+  },
+  {
+   "name": "inspect.api",
+   "level": "observe",
+   "doc": "The Mod API a mod's code is handed: each member's call and what it does, and the contexts its hooks get (a sim plugin's, a panel's, an app hook's). The same as docs/reference/api.md.",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "inspect.describe",
+   "level": "observe",
+   "doc": "One thing exactly: a command's schema, a query's doc and owner, an event's schema, a content key's schema, a call's arguments.",
+   "args": {
+    "type": "object",
+    "required": [
+     "kind",
+     "key"
+    ],
+    "properties": {
+     "kind": {
+      "anyOf": [
+       {
+        "const": "command",
+        "type": "string"
+       },
+       {
+        "const": "query",
+        "type": "string"
+       },
+       {
+        "const": "event",
+        "type": "string"
+       },
+       {
+        "const": "content",
+        "type": "string"
+       },
+       {
+        "const": "call",
+        "type": "string"
+       },
+       {
+        "const": "component",
+        "type": "string"
+       }
+      ]
+     },
+     "key": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "inspect.entities",
+   "level": "observe",
+   "doc": "The store's entities, or those with a component.",
+   "args": {
+    "type": "object",
+    "properties": {
+     "component": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "inspect.manifest",
+   "level": "observe",
+   "doc": "Everything there is: the calls with their levels and arguments, the content keys, the commands, queries and events of the session as it is, and the registries.",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "inspect.plugins",
+   "level": "observe",
+   "doc": "The 3D game's plugins, in load order.",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "inspect.registries",
+   "level": "observe",
+   "doc": "The 3D game's registries: each entry's key, owner (the plugin that registered it) and doc.",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "inspect.schema",
+   "level": "observe",
+   "doc": "A content key's schema (JSON Schema): rules, fleet, maps...",
+   "args": {
+    "type": "object",
+    "required": [
+     "key"
+    ],
+    "properties": {
+     "key": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "mods.list",
+   "level": "observe",
+   "doc": "The mods loaded in the session's game.",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "mods.load",
+   "level": "author",
+   "doc": "Load a mod into the game: a pack given whole ({ manifest, files, code }: data by path, built code's text), or a folder's address ({ url }, a page). A mod already loaded is reloaded: its data and code swapped, the game keeping its state (unload it first for a fresh start).",
+   "args": {
+    "type": "object",
+    "properties": {
+     "manifest": {
+      "default": null
+     },
+     "files": {
+      "type": "object",
+      "patternProperties": {
+       "^(.*)$": {
+        "default": null
+       }
+      }
+     },
+     "code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "url": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "mods.logs",
+   "level": "observe",
+   "doc": "A mod's own log (what its code said with api.log).",
+   "args": {
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "mods.reload",
+   "level": "author",
+   "doc": "Reload a mod from its files (a page; its code swapped, the game keeps its state).",
+   "args": {
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "mods.unload",
+   "level": "author",
+   "doc": "Unload a mod: what it registered goes, the content as it was before it.",
+   "args": {
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "perf",
+   "level": "observe",
+   "doc": "The store's size, the log's length, the clock.",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "query.describe",
+   "level": "observe",
+   "doc": "A named query: what it answers, its arguments' schema and its result's (its main fields).",
+   "args": {
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "query.list",
+   "level": "observe",
+   "doc": "The named queries this session answers now.",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "query.run",
+   "level": "observe",
+   "doc": "Run a named query ('summary', 'ledger'...) with its arguments.",
+   "args": {
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "args": {
+      "default": null
+     }
+    }
+   }
+  },
+  {
+   "name": "script.exec",
+   "level": "author",
+   "doc": "Run a built script (an ES module's text: its default export is given { api, game, query, dispatch } and returns JSON). `oog`'s script.run builds it from TypeScript and logs its source.",
+   "args": {
+    "type": "object",
+    "required": [
+     "code"
+    ],
+    "properties": {
+     "code": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "session.handover",
+   "level": "play",
+   "doc": "Hand the session on: FID's farm to construction (the Chart Room said Go), or the built farm to operations.",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "session.log",
+   "level": "play",
+   "doc": "The session's log: every command and step, in order (from an entry on).",
+   "args": {
+    "type": "object",
+    "properties": {
+     "from": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  {
+   "name": "session.new",
+   "level": "play",
+   "doc": "A new session: 'develop' (the Chart Room, from the lease) or a 3D scenario ('whole-farm', 'operate-year'...), with a seed; mods to load with it.",
+   "args": {
+    "type": "object",
+    "required": [
+     "scenario",
+     "seed"
+    ],
+    "properties": {
+     "scenario": {
+      "type": "string"
+     },
+     "seed": {
+      "type": "number"
+     },
+     "rings": {
+      "type": "number"
+     },
+     "mods": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "session.replay",
+   "level": "play",
+   "doc": "Replay the session from its log on fresh content, and say whether it comes out the same (the store's digest).",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "session.snapshot",
+   "level": "play",
+   "doc": "The session as a save holds it (its store, phase and seed) and its log's length.",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "state.patch",
+   "level": "direct",
+   "doc": "Write the store's data: a JSON Patch on /entities/<id>/<component>/... or /resources/<name>/... (add or remove /entities/<id> spawns or despawns), checked against the schemas; logged as a command.",
+   "args": {
+    "type": "object",
+    "required": [
+     "ops"
+    ],
+    "properties": {
+     "ops": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "object",
+         "required": [
+          "op",
+          "path",
+          "value"
+         ],
+         "properties": {
+          "op": {
+           "anyOf": [
+            {
+             "const": "add",
+             "type": "string"
+            },
+            {
+             "const": "replace",
+             "type": "string"
+            }
+           ]
+          },
+          "path": {
+           "type": "string"
+          },
+          "value": {
+           "default": null
+          }
+         }
+        },
+        {
+         "type": "object",
+         "required": [
+          "op",
+          "path"
+         ],
+         "properties": {
+          "op": {
+           "const": "remove",
+           "type": "string"
+          },
+          "path": {
+           "type": "string"
+          }
+         }
+        },
+        {
+         "type": "object",
+         "required": [
+          "op",
+          "path",
+          "value"
+         ],
+         "properties": {
+          "op": {
+           "const": "test",
+           "type": "string"
+          },
+          "path": {
+           "type": "string"
+          },
+          "value": {
+           "default": null
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "store.find",
+   "level": "observe",
+   "doc": "The entities whose component passes a test at a pointer ({ component: 'vessel', pointer: '/state', test: { eq: 'alongside' } }).",
+   "args": {
+    "type": "object",
+    "required": [
+     "component"
+    ],
+    "properties": {
+     "component": {
+      "type": "string"
+     },
+     "pointer": {
+      "type": "string"
+     },
+     "test": {
+      "type": "object",
+      "properties": {
+       "eq": {
+        "default": null
+       },
+       "ne": {
+        "default": null
+       },
+       "gt": {
+        "type": "number"
+       },
+       "gte": {
+        "type": "number"
+       },
+       "lt": {
+        "type": "number"
+       },
+       "lte": {
+        "type": "number"
+       },
+       "truthy": {
+        "type": "boolean"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "store.get",
+   "level": "observe",
+   "doc": "Read the store as a save holds it: an entity's component, or a resource; a JSON pointer within it.",
+   "args": {
+    "type": "object",
+    "properties": {
+     "entity": {
+      "type": "string"
+     },
+     "component": {
+      "type": "string"
+     },
+     "resource": {
+      "type": "string"
+     },
+     "path": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "systems.list",
+   "level": "direct",
+   "doc": "The sim's systems in their order, each on or off.",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "systems.set",
+   "level": "direct",
+   "doc": "Switch a system on or off (logged).",
+   "args": {
+    "type": "object",
+    "required": [
+     "id",
+     "on"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "on": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  {
+   "name": "time.advance",
+   "level": "play",
+   "doc": "Run the clock for some hours (or turns), or until a condition holds ({ event }, { phase }, or { query, pointer, test }), within a wall-clock budget (s). `auto` lets the dev autopilot answer the calls (GO at that chance or better). Sends progress; can be cancelled.",
+   "args": {
+    "type": "object",
+    "properties": {
+     "hours": {
+      "type": "number"
+     },
+     "turns": {
+      "type": "number"
+     },
+     "until": {
+      "anyOf": [
+       {
+        "type": "object",
+        "required": [
+         "event"
+        ],
+        "properties": {
+         "event": {
+          "description": "An event type (inspect.manifest lists them).",
+          "type": "string"
+         }
+        }
+       },
+       {
+        "type": "object",
+        "required": [
+         "phase"
+        ],
+        "properties": {
+         "phase": {
+          "anyOf": [
+           {
+            "const": "develop",
+            "type": "string"
+           },
+           {
+            "const": "construct",
+            "type": "string"
+           },
+           {
+            "const": "operate",
+            "type": "string"
+           }
+          ]
+         }
+        }
+       },
+       {
+        "type": "object",
+        "required": [
+         "query",
+         "test"
+        ],
+        "properties": {
+         "query": {
+          "type": "string"
+         },
+         "args": {
+          "default": null
+         },
+         "pointer": {
+          "type": "string"
+         },
+         "test": {
+          "type": "object",
+          "properties": {
+           "eq": {
+            "default": null
+           },
+           "ne": {
+            "default": null
+           },
+           "gt": {
+            "type": "number"
+           },
+           "gte": {
+            "type": "number"
+           },
+           "lt": {
+            "type": "number"
+           },
+           "lte": {
+            "type": "number"
+           },
+           "truthy": {
+            "type": "boolean"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     "budget": {
+      "type": "number"
+     },
+     "auto": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  {
+   "name": "time.clock",
+   "level": "play",
+   "doc": "The page's real-time clock: pause it, or set its speed (0..4). The headless clock runs only as it is advanced.",
+   "args": {
+    "type": "object",
+    "properties": {
+     "pause": {
+      "type": "boolean"
+     },
+     "speed": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  {
+   "name": "time.step",
+   "level": "play",
+   "doc": "Step the clock: substeps of 0.1 h in the 3D world, or turns (months) in the Chart Room.",
+   "args": {
+    "type": "object",
+    "properties": {
+     "substeps": {
+      "type": "number"
+     },
+     "turns": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  {
+   "name": "ui.action",
+   "level": "play",
+   "doc": "Do a key-map action ('board', 'chart', 'editor'...), as its key would.",
+   "args": {
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "ui.activity",
+   "level": "play",
+   "doc": "Open an activity by its address ('?mode=develop', '?mode=operate&seed=7', '' for the menu).",
+   "args": {
+    "type": "object",
+    "required": [
+     "query"
+    ],
+    "properties": {
+     "query": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "ui.camera",
+   "level": "play",
+   "doc": "Point the camera (x, z, dist, yaw, pitch), or follow a vessel.",
+   "args": {
+    "type": "object",
+    "properties": {
+     "x": {
+      "type": "number"
+     },
+     "z": {
+      "type": "number"
+     },
+     "dist": {
+      "type": "number"
+     },
+     "yaw": {
+      "type": "number"
+     },
+     "pitch": {
+      "type": "number"
+     },
+     "follow": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "ui.lens",
+   "level": "play",
+   "doc": "Set a lens: under, wake, noise, survey, or sea.",
+   "args": {
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "ui.panel",
+   "level": "play",
+   "doc": "Open or close a panel by its id (view.state lists the open ones).",
+   "args": {
+    "type": "object",
+    "required": [
+     "id",
+     "open"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "open": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  {
+   "name": "ui.pick",
+   "level": "play",
+   "doc": "Pick an entity (a vessel), as a click would; null to drop the pick.",
+   "args": {
+    "type": "object",
+    "required": [
+     "entity"
+    ],
+    "properties": {
+     "entity": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "ui.skin",
+   "level": "play",
+   "doc": "Wear a skin: paper, night-watch, bridge-glass, blueprint, logbook, instrument.",
+   "args": {
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "name": "view.screenshot",
+   "level": "observe",
+   "doc": "A picture of the view (PNG; `hud` says whether the HUD is in it). The headless target has none; the browser target takes the whole page; attached, it is the 3D canvas until the designer shares their view (the badge's 'Share view'), then the page as they see it.",
+   "args": {
+    "type": "object",
+    "properties": {
+     "width": {
+      "type": "number"
+     },
+     "height": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  {
+   "name": "view.state",
+   "level": "observe",
+   "doc": "What the page shows: the activity, the panels, the camera, the lens, the skin.",
+   "args": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "module.scaffold",
+   "level": "author",
+   "doc": "Write a new module from a template that passes its checks. Kinds: vessel (A vessel class and one of her in the roster (data; she sails from the next new game).); role (A vessel with a role of her own: her class, her place in the roster, and her plan as code (a patrol).); system (A system of the sim: it runs each substep and keeps its own state in the store (a resource), with a query.); query (A named query: what an agent, a panel or a study reads by name.); panel (A HUD panel drawn with the kit, reading the game by its queries.); policy (A player in the player's place (for studies): it answers the crews' calls by its rule.); map (A map (a copy of the core map to change: the coast, the harbour, the banks).); scenario (A scenario (a copy of the core whole-farm scenario to change: its start, its farm, its map).); step (A step type: what a plan's step of its kind does as it starts, works and ends, with a query of what it did.); command (A command of its own (logged and replayed like the game's) and the query that reads what it changed.); lens (A lens: a view in the 3D world shown while it is on (its button on the chart's lens bar).); view (A view: something of the sim drawn in the 3D world all the time, from its own data.); skin (A skin: the interface's colours and type as tokens, over the paper skin.); mapgen (A map generator: code that makes the map from the game's seed as the game starts.); experience (An experience: a guided demo of the game, its beats as data.)",
+   "args": {
+    "type": "object",
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "vessel",
+       "role",
+       "system",
+       "query",
+       "panel",
+       "policy",
+       "map",
+       "scenario",
+       "step",
+       "command",
+       "lens",
+       "view",
+       "skin",
+       "mapgen",
+       "experience"
+      ]
+     },
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "id"
+    ]
+   }
+  },
+  {
+   "name": "module.write",
+   "level": "author",
+   "doc": "Write a module's files ({ path: text }, inside its folder: pack.json, data, src/*.ts, test/*.test.ts).",
+   "args": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "files": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "id",
+     "files"
+    ]
+   }
+  },
+  {
+   "name": "module.read",
+   "level": "author",
+   "doc": "A module's files, as they are.",
+   "args": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ]
+   }
+  },
+  {
+   "name": "module.check",
+   "level": "author",
+   "doc": "Check a module: build (esbuild), types (tsc against the Mod API), lint (the zones, anti-slop), the pack (its schemas), its own tests, a clean unload and determinism, on a headless fork. Returns structured diagnostics.",
+   "args": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "stages": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "id"
+    ]
+   }
+  },
+  {
+   "name": "module.load",
+   "level": "author",
+   "doc": "Build a module and load it: into a fork (a headless session in oog: 'fork', the default) or into the target's game ('live').",
+   "args": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "target": {
+      "type": "string",
+      "enum": [
+       "fork",
+       "live"
+      ]
+     },
+     "scenario": {
+      "type": "string"
+     },
+     "seed": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "id"
+    ]
+   }
+  },
+  {
+   "name": "module.unload",
+   "level": "author",
+   "doc": "Unload a module from the fork or the live game: the game is as it was.",
+   "args": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "target": {
+      "type": "string",
+      "enum": [
+       "fork",
+       "live"
+      ]
+     }
+    },
+    "required": [
+     "id"
+    ]
+   }
+  },
+  {
+   "name": "module.logs",
+   "level": "author",
+   "doc": "What a module's code said (api.log), in the fork or the live game.",
+   "args": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "target": {
+      "type": "string",
+      "enum": [
+       "fork",
+       "live"
+      ]
+     }
+    },
+    "required": [
+     "id"
+    ]
+   }
+  },
+  {
+   "name": "module.fork",
+   "level": "author",
+   "doc": "The fork's host: any protocol call on the headless session modules load into ('fork' of module.load): { name, args }.",
+   "args": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "args": {
+      "type": "object"
+     }
+    },
+    "required": [
+     "name"
+    ]
+   }
+  },
+  {
+   "name": "mods.promote",
+   "level": "author",
+   "doc": "Keep a scratch module as a mod: mods/<id>/ (its code), public/mods/<id>/ (its pack, its built code), so a new game loads it (?mods=<id>).",
+   "args": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ]
+   }
+  },
+  {
+   "name": "script.run",
+   "level": "author",
+   "doc": "Run a TypeScript snippet once (development): its body gets { api, game, query, dispatch } and may return JSON. Its source is logged (.oog/scripts.jsonl). Target 'fork' or 'live'.",
+   "args": {
+    "type": "object",
+    "properties": {
+     "source": {
+      "type": "string"
+     },
+     "target": {
+      "type": "string",
+      "enum": [
+       "fork",
+       "live"
+      ]
+     }
+    },
+    "required": [
+     "source"
+    ]
+   }
+  }
+ ],
+ "content": [
+  "packs",
+  "ballpark",
+  "rules",
+  "fleet",
+  "species",
+  "captains",
+  "audio",
+  "audioV03",
+  "music",
+  "vesselSpecs",
+  "maps",
+  "scenarios",
+  "operations",
+  "develop",
+  "extra",
+  "assets"
+ ],
+ "commands": [
+  {
+   "type": "edit.apply",
+   "doc": "An editor's edit: a JSON Patch on a content key or one of its maps or scenarios (paths within the target), checked against its schema; its inverse comes back for undo. Logged, so a replay makes it at the same tick."
+  },
+  {
+   "type": "state.patch",
+   "doc": "Write the store's plain data: a JSON Patch on /entities/<id>/<component>/... or /resources/<name>/... (add or remove /entities/<id> spawns or despawns), each value checked against its key's schema. The `direct` level's write; logged."
+  },
+  {
+   "type": "plugin.command",
+   "doc": "A command a plugin adds (a mod's own), by name: its arguments checked against its schema. Logged."
+  },
+  {
+   "type": "systems.set",
+   "doc": "Switch one of the sim's systems on or off (the schedule's id). The `direct` level's switch; logged."
+  },
+  {
+   "type": "content.patch",
+   "doc": "Edit the content: a JSON Patch on one key, checked against its schema; the game rebuilds what it derived from it."
+  },
+  {
+   "type": "go",
+   "doc": "GO on a crew's waiting call."
+  },
+  {
+   "type": "withdrawGo",
+   "doc": "Take a GO back before the step starts: she waits for your call again."
+  },
+  {
+   "type": "order",
+   "doc": "Order a crew to a site: next (now if she hasn't started) or to the end of her list; the same again cancels."
+  },
+  {
+   "type": "unqueue",
+   "doc": "Take a target off her list."
+  },
+  {
+   "type": "mobilise",
+   "doc": "Put yours on hire."
+  },
+  {
+   "type": "answerNotice",
+   "doc": ""
+  },
+  {
+   "type": "setStormChoice",
+   "doc": ""
+  },
+  {
+   "type": "answerStorm",
+   "doc": ""
+  },
+  {
+   "type": "orderSurvey",
+   "doc": "A survey of a box on the sea, for Sounder."
+  },
+  {
+   "type": "setPackage",
+   "doc": "Change the mitigation package: this pile's (if she has one in hand) or her default for the next."
+  },
+  {
+   "type": "packageAsDefault",
+   "doc": "This pile's package becomes her default from the next pile."
+  },
+  {
+   "type": "setThreshold",
+   "doc": ""
+  },
+  {
+   "type": "setManual",
+   "doc": "Take a contractor over (manual) or hand her back."
+  },
+  {
+   "type": "setNightRule",
+   "doc": ""
+  },
+  {
+   "type": "setStandby",
+   "doc": ""
+  },
+  {
+   "type": "setGranularity",
+   "doc": ""
+  },
+  {
+   "type": "setWind",
+   "doc": ""
+  },
+  {
+   "type": "setOrder",
+   "doc": "One of yours GOes by herself at or above goAt (null: no standing order)."
+  },
+  {
+   "type": "setStormWatch",
+   "doc": "Keep reading the forecast after a storm call, revising it."
+  },
+  {
+   "type": "helm",
+   "doc": "Hold a position, go in to port, or (null) back to her work."
+  },
+  {
+   "type": "setDeskOrder",
+   "doc": "The Ops desk's standing orders: one of them set."
+  },
+  {
+   "type": "setDayPlanning",
+   "doc": "You plan each morning (the boats wait for it), or the desk plans every day."
+  },
+  {
+   "type": "signDay",
+   "doc": "The day's plan signed: each boat's turbines (or held in port) and floor; turbines kept off."
+  },
+  {
+   "type": "setStoryteller",
+   "doc": "The storyteller's personality."
+  },
+  {
+   "type": "warning",
+   "doc": "What you do about a warning."
+  },
+  {
+   "type": "setMonitoring",
+   "doc": "The condition monitoring: fitted or not, and its sensitivity."
+  },
+  {
+   "type": "setSpares",
+   "doc": "How many of a large part (or 'small': kits) the shelf keeps."
+  },
+  {
+   "type": "bookJackup",
+   "doc": "Book the jack-up now, for the large replacements waiting."
+  },
+  {
+   "type": "setCampaign",
+   "doc": "A summer campaign's setting, by key."
+  },
+  {
+   "type": "hireTechs",
+   "doc": "Book the summer's contractors: how many (0: cancel a hire not begun), from when to when."
+  },
+  {
+   "type": "setCharter",
+   "doc": "Charter a vessel (Beacon, Petrel) for a season or not: it takes effect after her notice."
+  }
+ ],
+ "queries": [
+  "time",
+  "weather",
+  "crews",
+  "summary",
+  "books",
+  "sites",
+  "reportCard"
+ ],
+ "events": [
+  "log",
+  "notice",
+  "decision",
+  "go",
+  "step.start",
+  "step.done",
+  "step.abort",
+  "step.hold",
+  "step.resume",
+  "damage",
+  "breach",
+  "storm",
+  "mobilise",
+  "callup",
+  "delivery",
+  "tow",
+  "topside",
+  "shoreEnd",
+  "exportLive",
+  "firstPower",
+  "turbine.done",
+  "turbine.live",
+  "pile.done",
+  "cable.laid",
+  "surveyed",
+  "away",
+  "back",
+  "demob",
+  "piles",
+  "phase.complete",
+  "marine.surface"
+ ],
+ "registries": [
+  "arrivals",
+  "stepTypes",
+  "conditions",
+  "resolvers",
+  "limitFns",
+  "effects",
+  "roles",
+  "phases",
+  "queries",
+  "commands"
+ ],
+ "devCommands": [
+  {
+   "type": "design",
+   "doc": ""
+  },
+  {
+   "type": "blueprint",
+   "doc": ""
+  },
+  {
+   "type": "desk",
+   "doc": ""
+  },
+  {
+   "type": "leaseBid",
+   "doc": ""
+  },
+  {
+   "type": "survey",
+   "doc": ""
+  },
+  {
+   "type": "envelope",
+   "doc": ""
+  },
+  {
+   "type": "apply",
+   "doc": ""
+  },
+  {
+   "type": "mitigate",
+   "doc": ""
+  },
+  {
+   "type": "contest",
+   "doc": ""
+  },
+  {
+   "type": "grid",
+   "doc": ""
+  },
+  {
+   "type": "cfdBid",
+   "doc": ""
+  },
+  {
+   "type": "ppa",
+   "doc": ""
+  },
+  {
+   "type": "partner",
+   "doc": ""
+  },
+  {
+   "type": "package",
+   "doc": ""
+  },
+  {
+   "type": "slot",
+   "doc": ""
+  },
+  {
+   "type": "contract",
+   "doc": ""
+  },
+  {
+   "type": "trigger",
+   "doc": ""
+  },
+  {
+   "type": "uxo",
+   "doc": ""
+  },
+  {
+   "type": "dismiss",
+   "doc": ""
+  },
+  {
+   "type": "next",
+   "doc": ""
+  },
+  {
+   "type": "fid",
+   "doc": ""
+  }
+ ],
+ "templates": {
+  "vessel": "A vessel class and one of her in the roster (data; she sails from the next new game).",
+  "role": "A vessel with a role of her own: her class, her place in the roster, and her plan as code (a patrol).",
+  "system": "A system of the sim: it runs each substep and keeps its own state in the store (a resource), with a query.",
+  "query": "A named query: what an agent, a panel or a study reads by name.",
+  "panel": "A HUD panel drawn with the kit, reading the game by its queries.",
+  "policy": "A player in the player's place (for studies): it answers the crews' calls by its rule.",
+  "map": "A map (a copy of the core map to change: the coast, the harbour, the banks).",
+  "scenario": "A scenario (a copy of the core whole-farm scenario to change: its start, its farm, its map).",
+  "step": "A step type: what a plan's step of its kind does as it starts, works and ends, with a query of what it did.",
+  "command": "A command of its own (logged and replayed like the game's) and the query that reads what it changed.",
+  "lens": "A lens: a view in the 3D world shown while it is on (its button on the chart's lens bar).",
+  "view": "A view: something of the sim drawn in the 3D world all the time, from its own data.",
+  "skin": "A skin: the interface's colours and type as tokens, over the paper skin.",
+  "mapgen": "A map generator: code that makes the map from the game's seed as the game starts.",
+  "experience": "An experience: a guided demo of the game, its beats as data."
+ }
+}

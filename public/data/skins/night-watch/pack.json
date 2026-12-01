@@ -1,0 +1,55 @@
+{
+  "_about": "Night Watch: a dark chart table, ink-blue panels, hairline brass frames with corner brackets, lamplight on the active control, amber and teal data on a night chart. Paper's other colours follow one rule: light papers become the night's panels, dark inks its lamplit text, the colours between keep their hue a little brighter. Its type: Cormorant Garamond for the titles and the numbers, Night Watch Sans (IBM Plex Sans, renamed as its licence asks of a modified version) for the text, each sized and given paper's line box so no panel reflows.",
+  "id": "night-watch",
+  "version": "1.0.0",
+  "name": "Night Watch",
+  "api": "^1.0",
+  "kind": "skin",
+  "files": {
+    "skin": "skin.json"
+  },
+  "assets": {
+    "fonts": {
+      "display": {
+        "url": "fonts/CormorantGaramond.woff2",
+        "source": "Cormorant Garamond, from google/fonts (ofl/cormorantgaramond): subset to Latin, punctuation, currency, arrows and maths, lining figures made the default (pyftsubset, fontTools; woff2)",
+        "licence": "OFL-1.1 (fonts/OFL-CormorantGaramond.txt)",
+        "face": {
+          "family": "Cormorant Garamond",
+          "weight": "300 700",
+          "sizeAdjust": "120%",
+          "ascentOverride": "81.5%",
+          "descentOverride": "21.25%",
+          "lineGapOverride": "0%"
+        }
+      },
+      "body": {
+        "url": "fonts/NightWatchSans.woff2",
+        "source": "IBM Plex Sans, from google/fonts (ofl/ibmplexsans): width pinned at 100, subset as the display font (fontTools; woff2), and renamed Night Watch Sans, since 'Plex' is a Reserved Font Name and this is a modified version (OFL 1.1, condition 3)",
+        "licence": "OFL-1.1 (fonts/OFL-IBMPlexSans.txt)",
+        "face": {
+          "family": "Night Watch Sans",
+          "weight": "100 700",
+          "sizeAdjust": "97%",
+          "ascentOverride": "97.9%",
+          "descentOverride": "29.9%",
+          "lineGapOverride": "0%"
+        }
+      },
+      "body-italic": {
+        "url": "fonts/NightWatchSans-Italic.woff2",
+        "source": "IBM Plex Sans, from google/fonts (ofl/ibmplexsans): width pinned at 100, subset as the display font (fontTools; woff2), and renamed Night Watch Sans, since 'Plex' is a Reserved Font Name and this is a modified version (OFL 1.1, condition 3)",
+        "licence": "OFL-1.1 (fonts/OFL-IBMPlexSans.txt)",
+        "face": {
+          "family": "Night Watch Sans",
+          "style": "italic",
+          "weight": "100 700",
+          "sizeAdjust": "97%",
+          "ascentOverride": "97.9%",
+          "descentOverride": "29.9%",
+          "lineGapOverride": "0%"
+        }
+      }
+    }
+  }
+}

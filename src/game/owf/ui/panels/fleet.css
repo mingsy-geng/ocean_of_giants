@@ -1,0 +1,203 @@
+/* ---- the fleet mode: rings, the box, the command card, the alerts ---- */
+#hud > #fleetfx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#fleetfx .ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 2.5px solid var(--turq);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1.5px var(--ink),
+    inset 0 0 0 1.5px var(--ink);
+}
+#fleetfx .ring.call {
+  border-color: var(--sun);
+  animation: fleet-pulse 1.1s ease-in-out infinite;
+}
+@keyframes fleet-pulse {
+  50% {
+    border-color: var(--orange);
+  }
+}
+#fleetfx .marquee {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 1.5px solid var(--turq);
+  background: color-mix(in srgb, var(--accent-2) 14%, transparent);
+}
+#fleetcard {
+  left: 450px;
+  right: 252px;
+  bottom: 86px;
+  padding: 7px 10px 6px;
+  font-size: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 264px;
+  grid-template-rows: auto auto;
+  gap: 6px 10px;
+}
+#fleetcard .sel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-content: flex-start;
+  min-height: 62px;
+  max-height: 112px;
+  overflow: hidden;
+}
+#fleetcard .none {
+  color: var(--ink-2);
+  font-size: 12px;
+  align-self: center;
+}
+#fleetcard .chip {
+  width: 128px;
+  padding: 2px 5px 3px;
+  border: 1.5px solid var(--line);
+  border-left-width: 5px;
+  border-radius: 7px;
+  background: var(--surface-hi);
+  cursor: pointer;
+  line-height: 1.15;
+}
+#fleetcard .chip b {
+  display: block;
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#fleetcard .chip small {
+  display: block;
+  font-size: 10px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#fleetcard .chip.call {
+  border-left-color: var(--sun-2);
+  background: var(--x-fdf0c8);
+}
+#fleetcard .chip.work {
+  border-left-color: var(--green-2);
+}
+#fleetcard .chip.wait {
+  border-left-color: var(--muted);
+}
+#fleetcard .chip.stby {
+  border-left-color: var(--teal);
+}
+#fleetcard .chip .helm {
+  float: right;
+  margin-top: -14px;
+  color: var(--teal);
+}
+#fleetcard .bar {
+  display: block;
+  height: 3px;
+  margin-top: 2px;
+  background: color-mix(in srgb, var(--ink) 15%, transparent);
+}
+#fleetcard .bar i {
+  display: block;
+  height: 100%;
+  background: var(--green-2);
+}
+#fleetcard .cmds {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  align-content: start;
+}
+#fleetcard .cmds button {
+  font-size: 11.5px;
+  padding: 2px 4px;
+  white-space: nowrap;
+}
+#fleetcard .cmds button[data-a='go'] {
+  background: var(--green);
+  color: var(--on-fill);
+  font-weight: 700;
+}
+#fleetcard .cmds button small {
+  font-size: 9.5px;
+  color: var(--sepia);
+}
+#fleetcard .foot {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border-top: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  padding-top: 4px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+#fleetcard .foot .hot {
+  color: var(--red-2);
+  font-weight: 700;
+}
+#fleetcard .groups {
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
+}
+#fleetcard .groups a {
+  cursor: pointer;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  padding: 0 5px;
+  font-weight: 700;
+  background: var(--surface-hi);
+}
+#fleetcard .groups a small {
+  font-weight: 400;
+  margin-left: 2px;
+  font-size: 9.5px;
+}
+#alerts {
+  position: absolute;
+  left: 10px;
+  top: 106px;
+  width: 330px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#alerts .al {
+  padding: 3px 7px;
+  border: 1.5px solid var(--ink);
+  border-left-width: 5px;
+  border-radius: 7px;
+  background: var(--surface-hi);
+  font-size: 11.5px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 35%, transparent);
+}
+#alerts .al .t {
+  color: var(--sepia);
+  font-size: 10.5px;
+}
+#alerts .al.call {
+  border-left-color: var(--sun-2);
+  background: var(--x-fdf0c8);
+}
+#alerts .al.storm,
+#alerts .al.bad {
+  border-left-color: var(--red-2);
+  background: var(--x-fbe7df);
+}
+#alerts .al.warn {
+  border-left-color: var(--orange);
+}
+#alerts .hint {
+  font-size: 10.5px;
+  color: var(--on-art);
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--backdrop) 60%, transparent);
+}

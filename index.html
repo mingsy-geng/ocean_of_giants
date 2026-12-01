@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ocean of Giants</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <!-- The loading screen: shown until the world is built and its shaders are warm (src/app/loading.ts). -->
+    <div id="loading">
+      <div class="ld-card">
+        <svg class="ld-rose" viewBox="-16 -16 32 32" width="54" height="54">
+          <circle r="14" fill="none" stroke="#1C2B3A" stroke-width="2" />
+          <path d="M0 -13 L3 0 L0 13 L-3 0Z" fill="#1C2B3A" />
+          <path d="M-13 0 L0 -3 L13 0 L0 3Z" fill="#7A6448" />
+        </svg>
+        <div class="ld-title">Ocean of Giants</div>
+        <div class="ld-sub">v1.0 · from the seabed to FID, the first power and beyond</div>
+        <div class="ld-bar"><i id="ldFill"></i></div>
+        <div class="ld-step" id="ldStep">Unrolling the charts…</div>
+        <div class="ld-tip" id="ldTip"></div>
+      </div>
+      <svg class="ld-waves" viewBox="0 0 1200 60" preserveAspectRatio="none">
+        <path d="M0 30 Q 75 10 150 30 T 300 30 T 450 30 T 600 30 T 750 30 T 900 30 T 1050 30 T 1200 30 V60 H0Z" />
+      </svg>
+    </div>
+    <!-- The HUD (src/ui): its panels add themselves here. -->
+    <div id="hud"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

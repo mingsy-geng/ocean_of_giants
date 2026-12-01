@@ -1,0 +1,7 @@
+{
+  "id": "sandbox",
+  "name": "Sandbox",
+  "about": "The world and the editors, no goals, the clock yours: the whole farm on seed 7, paused, the editor open.",
+  "kind": "sandbox",
+  "address": "?mode=classic&seed=7&rings=3&play&paused&edit=1"
+}

@@ -1,0 +1,64 @@
+{
+  "_about": "The first winter: the farm built and exporting, from 06:00 on 1 October to 1 April. The backlog builds: windows on 1 day in 8 for a crew boat, spells of weeks with none; short days, high output, Year 1's infant-mortality faults, the storms and their lightning. No scripted crises: the array cables fail at their rate.",
+  "id": "operate-winter",
+  "name": "The first winter",
+  "map": "north-sea-east",
+  "startHour": 6,
+  "weatherDays": 183,
+  "farm": {
+    "layout": "hexRings",
+    "rings": 3,
+    "maxRings": 3,
+    "centre": "oss",
+    "jackets": {
+      "deepest": 2
+    },
+    "buildYaw": -1.5707963267948966
+  },
+  "stations": [
+    {
+      "id": "oss",
+      "name": "OSS",
+      "at": "oss"
+    },
+    {
+      "id": "rcs",
+      "name": "RCS",
+      "at": "rcs"
+    }
+  ],
+  "exports": [
+    {
+      "id": "export1",
+      "points": [
+        "landfall",
+        "hddExit",
+        "rcs"
+      ],
+      "shoreEnd": true
+    },
+    {
+      "id": "export2",
+      "points": [
+        "rcs",
+        "oss"
+      ]
+    }
+  ],
+  "wind": {
+    "from": 240,
+    "stability": "neutral"
+  },
+  "phases": [
+    "operate"
+  ],
+  "calendar": {
+    "month": 10,
+    "day": 1,
+    "weekday": 2,
+    "lat": 50.9,
+    "lon": -5.4
+  },
+  "climate": "year",
+  "days": 182
+}

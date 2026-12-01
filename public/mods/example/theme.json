@@ -1,0 +1,7 @@
+{
+  "_about": "A theme: values for the paper theme's CSS tokens (src/ui/theme/paper.css), applied over the defaults.",
+  "paper": "#EFE3C8",
+  "paper-2": "#D9C49C",
+  "board": "#EFE2C6",
+  "sun": "#E9B949"
+}

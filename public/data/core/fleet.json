@@ -1,0 +1,466 @@
+{
+  "_about": "The fleet: vessel classes (hull, draft, safety radius, clearance from structures, service speed, rate of turn, acceleration; drawn metres, knots), the roles that plan each vessel's work, and the roster: who is in this campaign, her class and role, her captain, and where she is at 06:00 on Day 1. The rates, cargo and how each joins are in east-front.json's vessels (by vessel id).",
+  "classes": {
+    "ctv": {
+      "model": "ctv",
+      "draft": 1.6,
+      "hull": 14,
+      "radius": 25,
+      "clearance": 25,
+      "speed": 24,
+      "rot": 4,
+      "accel": 12,
+      "label": "Crew transfer vessel",
+      "roll": 1.4
+    },
+    "survey": {
+      "model": "survey",
+      "draft": 4.5,
+      "hull": 33,
+      "radius": 45,
+      "clearance": 50,
+      "speed": 12,
+      "surveySpeed": 4.5,
+      "rot": 1.2,
+      "accel": 3,
+      "label": "Survey vessel"
+    },
+    "sov": {
+      "model": "sov",
+      "draft": 6.5,
+      "hull": 45,
+      "radius": 55,
+      "clearance": 60,
+      "speed": 13,
+      "rot": 1,
+      "accel": 3,
+      "label": "Service operation vessel"
+    },
+    "clv": {
+      "model": "clv",
+      "draft": 7,
+      "hull": 78,
+      "radius": 70,
+      "clearance": 70,
+      "speed": 11,
+      "rot": 0.8,
+      "accel": 2,
+      "label": "Cable-lay vessel"
+    },
+    "eclv": {
+      "model": "clv",
+      "draft": 7,
+      "hull": 78,
+      "radius": 70,
+      "clearance": 70,
+      "speed": 11,
+      "rot": 0.8,
+      "accel": 2,
+      "label": "Export cable-lay vessel"
+    },
+    "crew": {
+      "model": null,
+      "draft": 0,
+      "hull": 1,
+      "radius": 0,
+      "clearance": 0,
+      "speed": 0,
+      "rot": 0,
+      "accel": 0,
+      "label": "Landfall crew (onshore)"
+    },
+    "ahts": {
+      "model": "ahts",
+      "draft": 6.5,
+      "hull": 38,
+      "radius": 50,
+      "clearance": 60,
+      "speed": 14,
+      "rot": 1,
+      "accel": 3,
+      "label": "Anchor-handling tug"
+    },
+    "wtiv": {
+      "model": "wtiv",
+      "draft": 7,
+      "hull": 85,
+      "radius": 100,
+      "clearance": 90,
+      "speed": 10,
+      "rot": 0.5,
+      "accel": 1.5,
+      "label": "Turbine installation jack-up",
+      "crane": {
+        "boomL": 150,
+        "rest": {
+          "yaw": 3.141592653589793,
+          "luff": 0.21
+        }
+      }
+    },
+    "sscv": {
+      "model": "sscv",
+      "draft": 12,
+      "hull": 100,
+      "radius": 120,
+      "clearance": 90,
+      "speed": 10,
+      "rot": 0.4,
+      "accel": 1.2,
+      "label": "Semi-submersible crane vessel",
+      "crane": {
+        "boomL": 140,
+        "rest": {
+          "yaw": 0,
+          "luff": -0.035
+        }
+      },
+      "roll": 0.25
+    },
+    "tow": {
+      "model": "jbarge",
+      "draft": 5,
+      "hull": 70,
+      "radius": 150,
+      "clearance": 50,
+      "speed": 6,
+      "rot": 0.6,
+      "accel": 0.8,
+      "label": "Jacket barge under tow"
+    },
+    "tpj": {
+      "model": "wtivM",
+      "draft": 6,
+      "hull": 66,
+      "radius": 80,
+      "clearance": 80,
+      "speed": 10,
+      "rot": 0.6,
+      "accel": 1.5,
+      "label": "TP installation jack-up",
+      "crane": {
+        "boomL": 120,
+        "rest": {
+          "yaw": 3.141592653589793,
+          "luff": 0.21
+        }
+      }
+    },
+    "fiv": {
+      "model": "hlv",
+      "draft": 10,
+      "hull": 108,
+      "radius": 115,
+      "clearance": 90,
+      "speed": 11,
+      "rot": 0.5,
+      "accel": 1.5,
+      "label": "Monopile installation vessel",
+      "crane": {
+        "boomL": 150,
+        "rest": {
+          "yaw": 0,
+          "luff": 0
+        }
+      }
+    },
+    "barge": {
+      "model": "barge",
+      "draft": 4,
+      "hull": 60,
+      "radius": 65,
+      "clearance": 40,
+      "speed": 6,
+      "rot": 0.5,
+      "accel": 1,
+      "label": "Monopile feeder barge"
+    },
+    "fpv": {
+      "model": "fpv",
+      "draft": 8.5,
+      "hull": 88,
+      "radius": 95,
+      "clearance": 60,
+      "speed": 13,
+      "rot": 0.6,
+      "accel": 1.5,
+      "label": "Fall-pipe rock placement vessel"
+    },
+    "tsv": {
+      "model": "tsv",
+      "draft": 6.5,
+      "hull": 62,
+      "radius": 70,
+      "clearance": 45,
+      "speed": 12,
+      "rot": 0.8,
+      "accel": 2,
+      "label": "Trenching support vessel"
+    }
+  },
+  "roles": {
+    "wtiv": {
+      "label": "Turbine jack-up",
+      "orders": "turbine",
+      "target": "site"
+    },
+    "fiv": {
+      "label": "Monopile vessel",
+      "orders": "pile",
+      "target": "site"
+    },
+    "tpj": {
+      "label": "TP jack-up",
+      "orders": "TP",
+      "target": "site"
+    },
+    "ahts": {
+      "label": "Tug · bubble curtain",
+      "noOrders": "she follows the hammers"
+    },
+    "fpv": {
+      "label": "Fall-pipe vessel",
+      "orders": "rock",
+      "target": "site"
+    },
+    "clv": {
+      "label": "Cable layer",
+      "orders": "cable",
+      "target": "cable"
+    },
+    "tsv": {
+      "label": "Trenching vessel",
+      "orders": "burial",
+      "target": "cable"
+    },
+    "sscv": {
+      "label": "Crane vessel · jackets",
+      "orders": "jacket",
+      "target": "site"
+    },
+    "survey": {
+      "label": "Survey vessel",
+      "orders": "survey",
+      "target": "site"
+    },
+    "barge": {
+      "label": "Feeder barge",
+      "noOrders": "her work comes to her"
+    },
+    "sov": {
+      "label": "Service vessel (SOV)",
+      "orders": "commissioning",
+      "target": "site"
+    },
+    "ctv": {
+      "label": "Crew boat",
+      "noOrders": "the Ops desk sends the crew boats"
+    },
+    "eclv": {
+      "label": "Export cable layer",
+      "noOrders": "her work comes to her"
+    },
+    "crew": {
+      "label": "Landfall crew · onshore",
+      "noOrders": "her work comes to her"
+    },
+    "tow": {
+      "label": "Jacket barge under tow"
+    }
+  },
+  "roster": [
+    {
+      "id": "wtiv",
+      "name": "Sea Giant",
+      "class": "wtiv",
+      "role": "wtiv",
+      "start": {
+        "berth": "A"
+      },
+      "heading": 0,
+      "jack": 0
+    },
+    {
+      "id": "fiv",
+      "name": "Anvil",
+      "class": "fiv",
+      "role": "fiv",
+      "start": {
+        "berth": "B"
+      },
+      "heading": 0,
+      "standbySpot": {
+        "x": -2300,
+        "z": 2700
+      }
+    },
+    {
+      "id": "ahts",
+      "name": "Bulldog",
+      "class": "ahts",
+      "role": "ahts",
+      "start": {
+        "berth": "F"
+      },
+      "heading": 0,
+      "jack": 0,
+      "standbySpot": {
+        "x": -2600,
+        "z": 2900
+      }
+    },
+    {
+      "id": "clv",
+      "name": "Spindle",
+      "class": "clv",
+      "role": "clv",
+      "start": {
+        "berth": "D"
+      },
+      "heading": 0
+    },
+    {
+      "id": "survey",
+      "name": "Sounder",
+      "class": "survey",
+      "role": "survey",
+      "start": {
+        "berth": "G"
+      },
+      "heading": 0
+    },
+    {
+      "id": "barge",
+      "name": "Carrier",
+      "class": "barge",
+      "role": "barge",
+      "start": {
+        "berth": "C"
+      },
+      "heading": 0
+    },
+    {
+      "id": "sov",
+      "name": "Beacon",
+      "class": "sov",
+      "role": "sov",
+      "start": {
+        "berth": "E"
+      },
+      "heading": 0,
+      "standbySpot": {
+        "x": -900,
+        "z": 1500
+      }
+    },
+    {
+      "id": "ctv1",
+      "name": "Swift",
+      "class": "ctv",
+      "role": "ctv",
+      "start": {
+        "berth": "H"
+      },
+      "heading": 0
+    },
+    {
+      "id": "ctv2",
+      "name": "Tern",
+      "class": "ctv",
+      "role": "ctv",
+      "start": {
+        "berth": "I"
+      },
+      "heading": 0
+    },
+    {
+      "id": "tpj",
+      "name": "Heron",
+      "class": "tpj",
+      "role": "tpj",
+      "start": {
+        "offMap": "east",
+        "z": -2600
+      },
+      "heading": 3.141592653589793,
+      "jack": 0
+    },
+    {
+      "id": "sscv",
+      "name": "Atlas",
+      "class": "sscv",
+      "role": "sscv",
+      "start": {
+        "offMap": "east",
+        "z": 1200
+      },
+      "heading": 3.141592653589793
+    },
+    {
+      "id": "fpv",
+      "name": "Rockfall",
+      "class": "fpv",
+      "role": "fpv",
+      "start": {
+        "offMap": "east",
+        "z": -5600
+      },
+      "heading": 3.141592653589793,
+      "standbySpot": {
+        "x": 3300,
+        "z": -2400
+      }
+    },
+    {
+      "id": "tsv",
+      "name": "Mole",
+      "class": "tsv",
+      "role": "tsv",
+      "start": {
+        "offMap": "east",
+        "z": 2800
+      },
+      "heading": 3.141592653589793,
+      "standbySpot": {
+        "x": 3200,
+        "z": 1900
+      }
+    },
+    {
+      "id": "eclv",
+      "name": "Lodestar",
+      "class": "eclv",
+      "role": "eclv",
+      "start": {
+        "place": "factory",
+        "hidden": true
+      },
+      "heading": 0
+    },
+    {
+      "id": "crew",
+      "name": "Landfall crew",
+      "class": "crew",
+      "role": "crew",
+      "start": {
+        "place": "landfall",
+        "onshore": true
+      }
+    },
+    {
+      "id": "tow",
+      "name": "Atlas's jacket tow",
+      "class": "tow",
+      "role": "tow",
+      "start": {
+        "port": [
+          300,
+          330
+        ],
+        "hidden": true,
+        "yawFromQuay": 1.5707963267948966
+      },
+      "attachedTo": "sscv"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "_about": "The full year: the whole farm built and exporting, from 06:00 on 1 October of Year 1 to 1 October of Year 2. The same farm and map as the whole farm's; the weather is the year's climate off north Cornwall (operations.json), the sun the farm's at 50.9 N. 1 October of Year 1 is a Wednesday. It scripts two crises: an export cable fault some time between day 40 and day 160 (the OFTO's: half the farm's export for ~60 days) and a serial defect between day 20 and day 200; the array cables fail at their rate (one every ~2 years for this farm).",
+  "id": "operate-year",
+  "name": "The full year",
+  "map": "north-sea-east",
+  "startHour": 6,
+  "weatherDays": 366,
+  "farm": {
+    "layout": "hexRings",
+    "rings": 3,
+    "maxRings": 3,
+    "centre": "oss",
+    "jackets": {
+      "deepest": 2
+    },
+    "buildYaw": -1.5707963267948966
+  },
+  "stations": [
+    {
+      "id": "oss",
+      "name": "OSS",
+      "at": "oss"
+    },
+    {
+      "id": "rcs",
+      "name": "RCS",
+      "at": "rcs"
+    }
+  ],
+  "exports": [
+    {
+      "id": "export1",
+      "points": [
+        "landfall",
+        "hddExit",
+        "rcs"
+      ],
+      "shoreEnd": true
+    },
+    {
+      "id": "export2",
+      "points": [
+        "rcs",
+        "oss"
+      ]
+    }
+  ],
+  "wind": {
+    "from": 240,
+    "stability": "neutral"
+  },
+  "phases": [
+    "operate"
+  ],
+  "calendar": {
+    "month": 10,
+    "day": 1,
+    "weekday": 2,
+    "lat": 50.9,
+    "lon": -5.4
+  },
+  "climate": "year",
+  "days": 365,
+  "script": {
+    "export": [
+      40,
+      160
+    ],
+    "serial": [
+      20,
+      200
+    ]
+  }
+}

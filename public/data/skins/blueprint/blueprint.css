@@ -1,0 +1,212 @@
+/* Blueprint : the engineer's drafting table. Its colours are its tokens
+   (skin.json); this sheet changes only shapes, lines and ornaments, all under .skin-blueprint. Every panel is a
+   drawing sheet: a white rule with a fainter second rule outside it, on a faint drafting grid; every divider is a
+   dimension line; the buttons are outlined rectangles that fill white when they are on. No panel's own ::before or
+   ::after is taken: the ornaments are background layers. */
+.skin-blueprint {
+  --bp-grid: color-mix(in srgb, var(--line) 6%, transparent);
+  --bp-grid-major: color-mix(in srgb, var(--line) 11%, transparent);
+  --bp-sheet:
+    linear-gradient(var(--bp-grid) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(var(--bp-grid-major) 1px, transparent 1px) 0 0 / 80px 80px,
+    linear-gradient(90deg, var(--bp-grid-major) 1px, transparent 1px) 0 0 / 80px 80px;
+}
+
+.skin-blueprint .paper,
+.skin-blueprint #board,
+.skin-blueprint #controlRoom,
+.skin-blueprint .mm-phase,
+.skin-blueprint #loading .ld-card {
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  outline: 1px solid color-mix(in srgb, var(--line) 30%, transparent);
+  outline-offset: 2px;
+  background:
+    var(--bp-sheet),
+    radial-gradient(130% 100% at 25% 0%, var(--surface-hi) 0%, var(--surface) 55%, var(--surface-2) 100%);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--backdrop) 55%, transparent);
+}
+
+/* the window that is open carries its dimension: a line along its foot with a tick at each end */
+.skin-blueprint .paper.pop,
+.skin-blueprint .paper.modal,
+.skin-blueprint #cr-card,
+.skin-blueprint #morning {
+  background:
+    linear-gradient(var(--line), var(--line)) left 7px bottom 4px / 1px 7px no-repeat,
+    linear-gradient(var(--line), var(--line)) right 7px bottom 4px / 1px 7px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--line) 70%, transparent), color-mix(in srgb, var(--line) 70%, transparent))
+      left 7px bottom 7px / calc(100% - 14px) 1px no-repeat,
+    var(--bp-sheet),
+    radial-gradient(130% 100% at 25% 0%, var(--surface-hi) 0%, var(--surface) 55%, var(--surface-2) 100%);
+}
+
+/* the chart's frame, the minimap's */
+.skin-blueprint #cr-main,
+.skin-blueprint #minimap {
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* the drafting table under the loading card and the menu's cards */
+.skin-blueprint #loading {
+  background:
+    var(--bp-sheet),
+    radial-gradient(90% 80% at 50% 40%, var(--x-1b6e78) 0%, var(--x-0e4652) 55%, var(--x-071f29) 100%);
+}
+
+.skin-blueprint .mm-phase:hover {
+  outline-color: var(--line);
+}
+
+/* a divider is a dimension line: a rule with a tick across each end (drawn wider than the 1px it takes) */
+.skin-blueprint .sep {
+  width: 7px;
+  margin-left: -3px;
+  margin-right: -3px;
+  background:
+    linear-gradient(var(--line), var(--line)) top / 7px 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) bottom / 7px 1px no-repeat,
+    linear-gradient(
+        color-mix(in srgb, var(--line) 60%, transparent),
+        color-mix(in srgb, var(--line) 60%, transparent)
+      )
+      center / 1px 100% no-repeat;
+}
+
+/* outlined rectangles that fill white */
+.skin-blueprint button {
+  border: 1.5px solid color-mix(in srgb, var(--line) 85%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  box-shadow: none;
+}
+
+.skin-blueprint button:hover {
+  background: color-mix(in srgb, var(--line) 16%, var(--surface));
+}
+
+.skin-blueprint button:active {
+  box-shadow: none;
+}
+
+.skin-blueprint button.on {
+  border-color: var(--line);
+  background: var(--line);
+  color: var(--surface);
+}
+
+.skin-blueprint #storm .seg2 button:first-child {
+  border-radius: 3px 0 0 3px;
+}
+
+.skin-blueprint #storm .seg2 button:last-child {
+  border-radius: 0 3px 3px 0;
+}
+
+.skin-blueprint h2,
+.skin-blueprint h3 {
+  letter-spacing: 0.02em;
+}
+
+.skin-blueprint kbd,
+.skin-blueprint .k {
+  border-color: color-mix(in srgb, var(--line) 70%, transparent);
+  border-radius: 2px;
+  background: transparent;
+}
+
+.skin-blueprint #tip {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+}
+
+.skin-blueprint #toast {
+  border-radius: 2px;
+}
+
+.skin-blueprint input[type='checkbox'],
+.skin-blueprint input[type='range'] {
+  accent-color: var(--accent);
+}
+
+/* the ribbon's speed pills and its clock switch: outlined, filled white when on */
+.skin-blueprint .pills button:first-child {
+  border-radius: 3px 0 0 3px;
+}
+
+.skin-blueprint .pills button:last-child {
+  border-radius: 0 3px 3px 0;
+}
+
+.skin-blueprint .switch {
+  border: 1.5px solid var(--line);
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+.skin-blueprint .switch span.on {
+  background: var(--line);
+  color: var(--surface);
+}
+
+/* (a call's row on the board: a lighter amber wash, as the sheet's blue turns a strong one grey under its text) */
+.skin-blueprint #board .row.call {
+  background: color-mix(in srgb, var(--highlight) 16%, transparent);
+}
+
+/* the scrollbars: a scale rule (a hairline with a tick every 8px, a longer one every 40px), and an outlined slider
+   that fills white when it's held */
+.skin-blueprint ::-webkit-scrollbar-track {
+  border: 0 solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.skin-blueprint ::-webkit-scrollbar-track:vertical {
+  border-width: 0 3px;
+  background:
+    repeating-linear-gradient(color-mix(in srgb, var(--line) 45%, transparent) 0 1px, transparent 1px 8px) left / 3px
+      100% no-repeat,
+    repeating-linear-gradient(color-mix(in srgb, var(--line) 65%, transparent) 0 1px, transparent 1px 40px) left / 6px
+      100% no-repeat,
+    linear-gradient(color-mix(in srgb, var(--line) 60%, transparent), color-mix(in srgb, var(--line) 60%, transparent))
+      left / 1px 100% no-repeat,
+    var(--scroll-track);
+  background-clip: padding-box;
+}
+
+.skin-blueprint ::-webkit-scrollbar-track:horizontal {
+  border-width: 3px 0;
+  background:
+    repeating-linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--line) 45%, transparent) 0 1px,
+        transparent 1px 8px
+      )
+      top / 100% 3px no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--line) 65%, transparent) 0 1px,
+        transparent 1px 40px
+      )
+      top / 100% 6px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--line) 60%, transparent), color-mix(in srgb, var(--line) 60%, transparent))
+      top / 100% 1px no-repeat,
+    var(--scroll-track);
+  background-clip: padding-box;
+}
+
+.skin-blueprint ::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--scroll-thumb) 85%, transparent) padding-box;
+  box-shadow: inset 0 0 0 1.5px var(--scroll-line);
+}
+
+.skin-blueprint ::-webkit-scrollbar-thumb:hover,
+.skin-blueprint ::-webkit-scrollbar-thumb:active {
+  background-color: var(--scroll-thumb-hover);
+}

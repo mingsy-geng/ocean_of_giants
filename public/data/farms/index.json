@@ -1,0 +1,25 @@
+{
+  "farms": [
+    {
+      "id": "tight",
+      "name": "The Tight Grid",
+      "blurb": "Packed close by the landfall for the strongest bid: short cables and cheap steel, paid for in wakes.",
+      "facts": "36 × 15 MW (Gale 15-240) · 8 strings · CfD €102 · multi-contract · 5 conditions",
+      "mw": 540
+    },
+    {
+      "id": "windward",
+      "name": "The Windward Spread",
+      "blurb": "Out to the zone’s edges for the fewest wakes: the most energy, the longest strings, under one EPCI wrap.",
+      "facts": "36 × 15 MW (Gale 15-240) · 8 strings · CfD €99 · EPCI · 5 conditions",
+      "mw": 540
+    },
+    {
+      "id": "harmony",
+      "name": "The Good Neighbour",
+      "blurb": "Fewer, taller turbines far from St Ives, a lane for the fishers and conditions on the build to match.",
+      "facts": "29 × 18 MW (Tempest 18-260) · 8 strings · CfD €102 · multi-contract · 3 conditions",
+      "mw": 522
+    }
+  ]
+}

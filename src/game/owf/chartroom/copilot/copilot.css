@@ -1,0 +1,214 @@
+/* The copilot: its panel at the chart's lower left, its ghost pointer and caption, and the shield that holds
+   the player's own clicks while it plays. Colours from the skin's tokens. */
+/* (fixed over the room: the room's grid lays out its other papers, `#cr .paper`) */
+#cr #cr-copilot.paper {
+  position: fixed;
+  left: 190px;
+  top: 166px;
+  width: min(410px, calc(100vw - 560px));
+  max-height: calc(100vh - 230px);
+  overflow: auto;
+  z-index: 8;
+  padding: 8px 10px 10px;
+  font-size: 12.5px;
+}
+#cr #cr-copilot.playing {
+  z-index: 21;
+}
+#cr-copilot .cp-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+#cr-copilot .cp-bar span {
+  flex: 1;
+}
+#cr-copilot .cp-bar button {
+  font-size: 11px;
+  padding: 1px 7px;
+}
+#cr-copilot .cp-who {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+#cr-copilot .face {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  flex: none;
+  object-fit: cover;
+}
+#cr-copilot h3 {
+  margin: 0 0 2px;
+  font: 700 14px var(--font-display);
+}
+#cr-copilot p {
+  margin: 2px 0;
+}
+#cr-copilot .cp-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+#cr-copilot .cp-opt {
+  border: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+  border-radius: var(--radius, 6px);
+  padding: 5px 8px 6px;
+  background: color-mix(in srgb, var(--surface-hi) 60%, transparent);
+}
+#cr-copilot .cp-opt.rec {
+  border-color: var(--highlight);
+  box-shadow: inset 3px 0 0 var(--highlight);
+}
+#cr-copilot .cp-label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+#cr-copilot .cp-rec {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--highlight);
+  color: var(--on-fill);
+}
+#cr-copilot ul {
+  margin: 3px 0;
+  padding-left: 16px;
+}
+#cr-copilot ul.pros li::marker {
+  content: '+ ';
+  color: var(--good-2);
+  font-weight: 700;
+}
+#cr-copilot ul.cons li::marker {
+  content: '− ';
+  color: var(--bad-2);
+  font-weight: 700;
+}
+#cr-copilot ul.cp-lines {
+  list-style: none;
+  padding-left: 0;
+}
+#cr-copilot ul.cp-lines li::before {
+  font-weight: 700;
+  margin-right: 5px;
+}
+#cr-copilot ul.cp-lines li.met::before {
+  content: '✓';
+  color: var(--good-2);
+}
+#cr-copilot ul.cp-lines li.miss::before {
+  content: '✗';
+  color: var(--bad-2);
+}
+#cr-copilot ul.cp-lines li.miss {
+  font-weight: 700;
+}
+#cr-copilot .cp-why,
+#cr-copilot .cp-conf {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+#cr-copilot .cp-none {
+  font-weight: 700;
+  color: var(--bad-2);
+}
+#cr-copilot .cp-targets p {
+  margin-bottom: 6px;
+}
+#cr-copilot .cp-t {
+  display: grid;
+  grid-template-columns: 1fr 64px 3.6em;
+  align-items: center;
+  gap: 2px 8px;
+  margin: 4px 0;
+}
+#cr-copilot .cp-t input[type='number'] {
+  width: 64px;
+}
+#cr-copilot .cp-t small {
+  grid-column: 1 / -1;
+  color: var(--ink-muted);
+}
+#cr-copilot .cp-opt button {
+  margin-top: 2px;
+}
+#cr-copilot .cp-acts {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+#cr-copilot .cp-step {
+  font-weight: 700;
+}
+#cr-copilot .cp-quiet {
+  color: var(--ink-muted);
+}
+#cr-copilot .ok {
+  color: var(--good-2);
+  font-weight: 700;
+}
+#cr-copilot .no {
+  color: var(--bad-2);
+  font-weight: 700;
+}
+/* (the shield, the pointer and its caption live in the room, over everything in it but the copilot playing) */
+#cp-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  cursor: progress;
+  background: color-mix(in srgb, var(--backdrop) 8%, transparent);
+}
+#cp-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 22;
+  pointer-events: none;
+  transition: transform 600ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+#cp-ghost svg {
+  fill: var(--on-art);
+  stroke: var(--backdrop);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--backdrop) 55%, transparent));
+}
+.cp-ripple {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid var(--highlight);
+  opacity: 0;
+}
+#cp-say {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 22;
+  pointer-events: none;
+  max-width: 280px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: var(--highlight);
+  color: var(--on-fill);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--backdrop) 45%, transparent);
+}
+#cp-ghost.hidden,
+#cp-say.hidden,
+#cp-shield.hidden,
+#cr-copilot.hidden {
+  display: none;
+}

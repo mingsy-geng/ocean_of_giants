@@ -1,0 +1,53 @@
+/* An experience on the page: the demo's caption and title; while the director cuts, a dark wash; in a
+   kiosk, no game interface (the HUD, the tags, the toast all hidden), and a touch says it is paused. */
+#exp-caption {
+  position: fixed;
+  left: 50%;
+  bottom: 46px;
+  transform: translateX(-50%);
+  max-width: min(900px, calc(100vw - 48px));
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--backdrop) 72%, transparent);
+  color: var(--on-art);
+  font: 400 clamp(16px, 2.2vh, 26px) / 1.35 var(--font-body);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  z-index: 60;
+  pointer-events: none;
+}
+#exp-caption.on {
+  opacity: 1;
+}
+#exp-title {
+  position: fixed;
+  left: 24px;
+  top: 20px;
+  color: var(--on-art);
+  font: 700 clamp(18px, 2.6vh, 34px) var(--font-display);
+  text-shadow: 0 2px 10px color-mix(in srgb, var(--backdrop) 55%, transparent);
+  z-index: 60;
+  pointer-events: none;
+}
+/* (only while a director plays: `exp-on`; a game's own HUD is never hidden by this) */
+body.exp-on:not(.exp-hud) #hud > *:not(#tip) {
+  visibility: hidden;
+}
+body.exp-cutting canvas#view {
+  filter: brightness(0.35) blur(2px);
+  transition: filter 0.4s ease;
+}
+body.kiosk #hud,
+body.kiosk #tags,
+body.kiosk #toast,
+body.kiosk #agentBadge {
+  display: none !important;
+}
+body.kiosk-paused #exp-caption {
+  opacity: 1;
+}
+body.kiosk-paused #exp-caption::after {
+  content: ' (paused: the film starts again when no one is watching)';
+  color: var(--on-art-2);
+}

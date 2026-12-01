@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "oog": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["tools/oog.ts", "mcp", "--level", "author"],
+      "env": {}
+    }
+  }
+}

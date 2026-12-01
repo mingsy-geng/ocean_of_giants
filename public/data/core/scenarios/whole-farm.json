@@ -1,0 +1,55 @@
+{
+  "_about": "scenario: the whole farm from nothing. A hex farm round its OSS, 1 to 3 rings (6, 18 or 36 sites), the deepest two on jackets; every array cable a tree over the hex neighbours toward the OSS; the export cable in two lengths, landfall -> HDD exit -> RCS, then RCS -> OSS; nothing on the quay. Weather: the summer North Sea, 220 days forecast ahead. The game opens on Day 1 at 06:00.",
+  "id": "whole-farm",
+  "name": "The whole farm",
+  "map": "north-sea-east",
+  "startHour": 6,
+  "weatherDays": 220,
+  "farm": {
+    "layout": "hexRings",
+    "rings": 3,
+    "maxRings": 3,
+    "centre": "oss",
+    "jackets": {
+      "deepest": 2
+    },
+    "buildYaw": -1.5707963267948966
+  },
+  "stations": [
+    {
+      "id": "oss",
+      "name": "OSS",
+      "at": "oss"
+    },
+    {
+      "id": "rcs",
+      "name": "RCS",
+      "at": "rcs"
+    }
+  ],
+  "exports": [
+    {
+      "id": "export1",
+      "points": [
+        "landfall",
+        "hddExit",
+        "rcs"
+      ],
+      "shoreEnd": true
+    },
+    {
+      "id": "export2",
+      "points": [
+        "rcs",
+        "oss"
+      ]
+    }
+  ],
+  "wind": {
+    "from": 240,
+    "stability": "neutral"
+  },
+  "phases": [
+    "construct"
+  ]
+}

@@ -1,0 +1,1 @@
+{ "vessels": { "tug2": { "group": "contractors", "day_rate": 6500, "standby": "anchor", "start": "hire", "mobilise_h": 0 } } }

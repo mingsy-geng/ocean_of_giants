@@ -1,0 +1,287 @@
+{
+  "id": "demo",
+  "about": "The demo playthrough for the video: one 36-turbine campaign on seed 7, from the bare seabed to the last turbine, in the order things happen, with fast-forwards (cuts) between the beats. Deterministic: same seed, same frames.",
+  "fps": 30,
+  "beats": [
+    {
+      "id": "intro",
+      "note": "Day 1, dawn: the bare sea where the farm will be",
+      "lens": [],
+      "hud": "clean",
+      "camera": { "at": "view:farm", "dist": 4300, "yaw": -0.95, "pitch": 0.4 },
+      "frames": 210,
+      "run": 0.01,
+      "orbit": 0.0016,
+      "zoom": -4,
+      "at": [{ "frame": 150, "hud": "play" }]
+    },
+    {
+      "id": "survey",
+      "note": "Sounder maps the seabed (the survey lens)",
+      "cut": [{ "into": { "crew": "survey", "step": "line", "hours": 1.0 } }],
+      "lens": ["survey"],
+      "hud": "play",
+      "camera": { "at": "vessel:survey", "dist": 950, "yaw": -0.4, "pitch": 0.75, "follow": true },
+      "frames": 150,
+      "run": 0.02,
+      "orbit": 0.001
+    },
+    {
+      "id": "quay",
+      "note": "the monopiles come in to the quay; Anvil loads",
+      "cut": [{ "into": { "crew": "fiv", "step": "load", "hours": 1.2 } }],
+      "lens": [],
+      "camera": { "at": "view:quay" },
+      "frames": 120,
+      "run": 0.02,
+      "orbit": 0.0012
+    },
+    {
+      "id": "stormcall",
+      "note": "the storm call holds the clock: who goes in, who rides it out",
+      "holdStorm": true,
+      "cut": [{ "until": { "stormCall": true } }],
+      "hud": "full",
+      "select": null,
+      "camera": { "at": "view:farm" },
+      "frames": 120,
+      "run": 0,
+      "orbit": 0.0008,
+      "at": [{ "frame": 95, "answerStorm": true }]
+    },
+    {
+      "id": "call",
+      "note": "Anvil's call: the card, the board's forecast against her limits, then GO",
+      "hold": ["fiv"],
+      "cut": [{ "until": { "call": "fiv", "notStep": "load" } }],
+      "hud": "full",
+      "select": "fiv",
+      "camera": { "at": "vessel:fiv", "dx": 120, "dz": -60, "dist": 1100, "yaw": -0.3, "pitch": 0.42 },
+      "frames": 250,
+      "run": 0,
+      "orbit": 0.0008,
+      "at": [
+        { "frame": 12, "voice": { "crew": "fiv", "event": "select", "n": 0 } },
+        { "frame": 100, "voice": { "crew": "fiv", "event": "annoyed", "n": 1 } },
+        { "frame": 190, "go": "fiv", "voice": { "crew": "fiv", "event": "go", "n": 1 } },
+        { "frame": 191, "run": 0.03 }
+      ]
+    },
+    {
+      "id": "piling",
+      "note": "the hammer: the noise lens, then under water (the bubble curtain)",
+      "cut": [{ "into": { "crew": "fiv", "step": "soft" } }],
+      "hud": "play",
+      "select": null,
+      "lens": ["noise"],
+      "camera": { "at": "vessel:fiv", "dist": 2300, "yaw": -0.5, "pitch": 0.62 },
+      "frames": 240,
+      "run": 0.008,
+      "orbit": 0.0012,
+      "at": [
+        {
+          "frame": 120,
+          "lens": ["under", "noise"],
+          "camera": { "at": "vessel:fiv", "dist": 520, "yaw": 0.4, "pitch": 0.22 },
+          "orbit": 0.002
+        }
+      ]
+    },
+    {
+      "id": "storm",
+      "note": "the front comes through: the fleet rides it out at the substation",
+      "cut": [{ "until": { "hsAbove": 2.5, "byDay": true }, "max": 120 }],
+      "lens": [],
+      "hud": "play",
+      "camera": { "at": "site:oss", "dist": 1300, "yaw": 0.6, "pitch": 0.3 },
+      "frames": 150,
+      "run": 0.02,
+      "orbit": 0.001
+    },
+    {
+      "id": "jacket",
+      "note": "Atlas sets the substation's jacket",
+      "cut": [{ "into": { "crew": "sscv", "step": "jacket", "hours": 1.7 } }],
+      "lens": [],
+      "hud": "clean",
+      "camera": { "at": "site:oss", "y": 50, "dist": 760, "yaw": -0.6, "pitch": 0.26 },
+      "frames": 180,
+      "run": 0.03,
+      "orbit": 0.0015
+    },
+    {
+      "id": "landfall",
+      "note": "Lodestar pulls the export cable ashore",
+      "cut": [{ "into": { "crew": "eclv", "step": "shore", "hours": 3 } }],
+      "lens": [],
+      "hud": "play",
+      "camera": { "at": "landfall-from:eclv", "pitch": 0.36 },
+      "frames": 150,
+      "run": 0.03,
+      "orbit": 0.0012
+    },
+    {
+      "id": "topside",
+      "note": "Atlas lifts the substation's topside onto its jacket",
+      "cut": [{ "into": { "crew": "sscv", "step": "topside", "hours": 1.2 } }],
+      "lens": [],
+      "hud": "clean",
+      "voice": { "crew": "sscv", "event": "go", "n": 1 },
+      "camera": { "at": "site:oss", "y": 70, "dist": 860, "yaw": 0.9, "pitch": 0.2 },
+      "frames": 210,
+      "run": 0.03,
+      "orbit": -0.0015
+    },
+    {
+      "id": "seagiant",
+      "note": "Sea Giant's call: a whole turbine, held so that the blades go up by day",
+      "hold": ["wtiv"],
+      "cut": [{ "until": { "call": "wtiv", "notStep": "load" } }, { "dayLift": "wtiv" }],
+      "hud": "full",
+      "select": "wtiv",
+      "camera": { "at": "vessel:wtiv", "dx": 120, "dz": -60, "dist": 1000, "yaw": 0.2, "pitch": 0.4 },
+      "frames": 290,
+      "run": 0,
+      "orbit": 0.0008,
+      "at": [
+        { "frame": 12, "voice": { "crew": "wtiv", "event": "select", "n": 1 } },
+        { "frame": 105, "voice": { "crew": "wtiv", "event": "annoyed", "n": 1 } },
+        { "frame": 225, "go": "wtiv", "voice": { "crew": "wtiv", "event": "go", "n": 1 } },
+        { "frame": 226, "run": 0.03 }
+      ]
+    },
+    {
+      "id": "tower",
+      "note": "her first turbine's tower",
+      "cut": [{ "into": { "crew": "wtiv", "step": "tower", "hours": 2.3 } }],
+      "skipAtNight": true,
+      "hud": "play",
+      "select": null,
+      "remember": "turbine",
+      "camera": { "at": "turbine", "dx": -50, "dz": 20, "y": 60, "dist": 700, "yaw": -0.9, "pitch": 0.22 },
+      "frames": 75,
+      "run": 0.05,
+      "orbit": 0.002
+    },
+    {
+      "id": "nacelle",
+      "note": "the nacelle (at night: on to the blade, the tower's shot held one frame)",
+      "cut": [{ "into": { "crew": "wtiv", "step": "nacelle", "hours": 2.8 } }],
+      "skipAtNight": true,
+      "camera": { "at": "turbine", "dx": -50, "dz": 20, "y": 110, "dist": 640, "yaw": -0.4, "pitch": 0.18 },
+      "frames": 75,
+      "run": 0.05,
+      "orbit": 0.002
+    },
+    {
+      "id": "blade",
+      "note": "the first blade, slowed down: root first into the hub (Sea Giant beyond)",
+      "cut": [{ "into": { "crew": "wtiv", "step": "blade1", "hours": 1.0 } }],
+      "hud": "clean",
+      "camera": { "at": "turbine", "dx": 10, "dz": -10, "y": 125, "dist": 400, "yaw": 2.3, "pitch": 0.14 },
+      "frames": 165,
+      "run": 0.008,
+      "orbit": 0.0008
+    },
+    {
+      "id": "styles",
+      "note": "the same moment in pixel art, painterly, then the diorama again",
+      "style": "A",
+      "frames": 150,
+      "run": 0.002,
+      "orbit": 0.0015,
+      "at": [
+        { "frame": 60, "style": "C" },
+        { "frame": 120, "style": "B" }
+      ]
+    },
+    {
+      "id": "installed",
+      "note": "jacked down: one turbine standing",
+      "cut": [{ "until": { "movedOn": "wtiv", "stage": 6 }, "max": 144 }],
+      "hud": "play",
+      "camera": { "at": "turbine", "dist": 1500, "yaw": 0.3, "pitch": 0.3 },
+      "frames": 90,
+      "run": 0.03,
+      "orbit": 0.0012
+    },
+    {
+      "id": "chart",
+      "note": "zoom out: the chart of the whole project",
+      "hud": "play",
+      "chart": true,
+      "frames": 120,
+      "run": 0.02,
+      "orbit": 0
+    },
+    {
+      "id": "lay",
+      "note": "Spindle lays an array cable",
+      "cut": [{ "into": { "crew": "clv", "step": "lay", "hours": 1.5 } }],
+      "lens": [],
+      "hud": "play",
+      "camera": { "at": "vessel:clv", "dist": 750, "yaw": 0.3, "pitch": 0.4, "follow": true },
+      "frames": 105,
+      "run": 0.02,
+      "orbit": 0.001
+    },
+    {
+      "id": "trench",
+      "note": "and Mole buries it, under the seabed",
+      "cut": [{ "into": { "crew": "tsv", "step": "trench", "hours": 1.5 } }],
+      "lens": ["under"],
+      "camera": { "at": "vessel:tsv", "dist": 480, "yaw": 0.8, "pitch": 0.35, "follow": true },
+      "frames": 105,
+      "run": 0.02,
+      "orbit": 0.0015
+    },
+    {
+      "id": "timelapse",
+      "note": "the fleet at work, weeks to the second (lit at noon)",
+      "lens": [],
+      "hud": "play",
+      "hour": 12,
+      "camera": { "at": "view:farm", "dist": 2700 },
+      "frames": 300,
+      "endOn": "firstPower",
+      "run": 0.85,
+      "orbit": 0.0012
+    },
+    {
+      "id": "firstpower",
+      "note": "the first turbine exports, shown by day",
+      "cut": [{ "until": { "event": "firstPower" } }, { "until": { "hour": [10, 15] }, "max": 24 }],
+      "hour": null,
+      "hud": "play",
+      "toast": { "text": "First Power at {firstPower}!", "ms": 4000 },
+      "camera": { "at": "firstPower", "dx": -30, "dz": 20, "y": 100, "dist": 560, "yaw": 2.4, "pitch": 0.14 },
+      "frames": 180,
+      "run": 0.01,
+      "orbit": -0.0015
+    },
+    {
+      "id": "finale",
+      "note": "the rest of the campaign in ten seconds, the wakes on",
+      "lens": ["wake"],
+      "hud": "play",
+      "hour": 12,
+      "camera": { "at": "view:farm", "dist": 3000, "pitch": 0.45 },
+      "frames": 420,
+      "endOn": "phase.complete",
+      "run": 9,
+      "orbit": 0.0012
+    },
+    {
+      "id": "report",
+      "note": "all 36 exporting: the report, at sunset",
+      "cut": [{ "until": { "event": "phase.complete" }, "max": 1440 }],
+      "hour": 19.6,
+      "hud": "play",
+      "camera": { "at": "view:farm", "dist": 2400, "pitch": 0.32 },
+      "summary": true,
+      "frames": 210,
+      "run": 0,
+      "orbit": 0.0006
+    }
+  ]
+}

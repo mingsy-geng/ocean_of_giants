@@ -1,0 +1,137 @@
+{
+  "layers": {
+    "town-murmur": {
+      "hp_hz": 90,
+      "crossfade_s": 4.0
+    },
+    "town-halyards": {
+      "hp_hz": 150,
+      "crossfade_s": 3.0
+    },
+    "ship-engine": {
+      "hp_hz": 28,
+      "shelf": {
+        "hz": 400,
+        "db": 4
+      }
+    },
+    "bow-wash": {
+      "hp_hz": 100,
+      "crossfade_s": 2.5
+    },
+    "ctv-engine": {
+      "hp_hz": 50
+    },
+    "curtain-surface": {
+      "hp_hz": 120,
+      "crossfade_s": 2.5
+    },
+    "windlass": {
+      "hp_hz": 60,
+      "crossfade_s": 3.0
+    },
+    "underwater-bed": {
+      "hp_hz": 22,
+      "crossfade_s": 3.0
+    },
+    "underwater-ship": {
+      "hp_hz": 28
+    },
+    "underwater-curtain": {
+      "hp_hz": 40,
+      "crossfade_s": 2.5
+    }
+  },
+  "oneshots": {
+    "pile-strike": {
+      "duration_s": 3,
+      "hp_hz": 35,
+      "takes": [
+        {},
+        {},
+        {},
+        {}
+      ]
+    },
+    "chain-letgo": {
+      "duration_s": 6,
+      "hp_hz": 60,
+      "takes": [
+        {},
+        {}
+      ]
+    },
+    "church-bell": {
+      "duration_s": 7,
+      "hp_hz": 80,
+      "takes": [
+        {},
+        {}
+      ]
+    },
+    "pile-pulse": {
+      "duration_s": 3,
+      "hp_hz": 18,
+      "takes": [
+        {},
+        {},
+        {},
+        {}
+      ]
+    },
+    "humpback": {
+      "duration_s": 7,
+      "hp_hz": 40,
+      "takes": [
+        {},
+        {},
+        {}
+      ]
+    },
+    "dolphin": {
+      "duration_s": 3,
+      "hp_hz": 300,
+      "takes": [
+        {},
+        {},
+        {}
+      ]
+    },
+    "orca": {
+      "duration_s": 3,
+      "hp_hz": 150,
+      "takes": [
+        {},
+        {},
+        {}
+      ]
+    },
+    "porpoise": {
+      "duration_s": 2,
+      "hp_hz": 800,
+      "takes": [
+        {},
+        {},
+        {}
+      ]
+    },
+    "seal": {
+      "duration_s": 4,
+      "hp_hz": 60,
+      "takes": [
+        {},
+        {},
+        {}
+      ]
+    },
+    "cod-grunt": {
+      "duration_s": 2,
+      "hp_hz": 40,
+      "takes": [
+        {},
+        {},
+        {}
+      ]
+    }
+  }
+}

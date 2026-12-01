@@ -1,0 +1,25 @@
+{
+  "_about": "The example tug: a vessel class, a role, a panel and a model, loaded into a running game from the mod manager (Shift+M, mods/example-tug). Its code is mods/example-tug/index.ts, built by `node tools/oog.ts mod build example-tug`; its numbers (tug.json) and its code reload as they change (`oog mod dev`).",
+  "id": "example-tug",
+  "version": "1.0.0",
+  "name": "Example: Puffin, a harbour tug on patrol",
+  "api": "^1.0",
+  "kind": "code",
+  "dependsOn": {
+    "core": "^1.0"
+  },
+  "files": {
+    "fleet": "fleet.json",
+    "rules": "rules.json",
+    "tug": "tug.json"
+  },
+  "assets": {
+    "models": {
+      "tug2": {
+        "url": "../../models/vessel-ahts.glb",
+        "source": "the core's anchor handler, as a harbour tug"
+      }
+    }
+  },
+  "code": "code/index.js"
+}

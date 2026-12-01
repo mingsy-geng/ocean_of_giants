@@ -1,0 +1,121 @@
+[
+ {
+  "id": "t01-welcome",
+  "ok": true,
+  "heard": "Welcome aboard. We have about four years to turn an empty patch of sea into a wind farm the bank will lend on. Every month you'll spend money on things we can't yet see: the wind, the seabed, the birds. Pay to narrow the doubt, then commit.",
+  "expected": "Welcome aboard. We have about four years to turn an empty patch of sea into a wind farm the bank will lend on. Every month you'll spend money on things we can't yet see: the wind, the seabed, the birds. Pay to narrow the doubt, then commit.",
+  "seconds": 15.07
+ },
+ {
+  "id": "t02-top",
+  "ok": true,
+  "heard": "Up top: the month, the stage, the option fee and the budget. The strip below is the calendar. Shaded months are the summer survey season, and our clocks, the lidar, the bird counts and the consent, run along it.",
+  "expected": "Up top: the month, the stage, the option fee and the budget. The strip below is the calendar. Shaded months are the summer survey season, and our clocks, the lidar, the bird counts and the consent, run along it.",
+  "seconds": 14.32
+ },
+ {
+  "id": "t03-bid",
+  "ok": true,
+  "heard": "First we need the seabed. The Crown runs a sealed round: the highest option fee wins, and we pay it every year until the final investment decision. My estimate has a wide spread. The desk study narrows it. Bid what the zone is worth to us, not what it takes to win.",
+  "expected": "First we need the seabed. The Crown runs a sealed round: the highest option fee wins, and we pay it every year until the final investment decision. My estimate has a wide spread. The desk study narrows it. Bid what the zone is worth to us, not what it takes to win.",
+  "seconds": 16.8
+ },
+ {
+  "id": "t04-month",
+  "ok": false,
+  "heard": "Next month runs the clock until the board has something to hear. Then the advisors bring you their calls, each with its price now on what it's worth at the decision. Press N to do the same.",
+  "expected": "Next month runs the clock until the board has something to hear. Then the advisors bring you their calls, each with its price now and what it's worth at the decision. Press N to do the same.",
+  "seconds": 11.49
+ },
+ {
+  "id": "t05-board",
+  "ok": true,
+  "heard": "The board is where those calls wait. Say yes, say no, or let them ride. A call you ignore usually costs time, and time costs the fee.",
+  "expected": "The board is where those calls wait. Say yes, say no, or let them ride. A call you ignore usually costs time, and time costs the fee.",
+  "seconds": 9.43
+ },
+ {
+  "id": "t06-surveys",
+  "ok": true,
+  "heard": "We can't see the seabed or the wind yet. Start the floating lidar and the bird counts early: they take one or two years whatever we pay. In summer, Sounder maps the ground, and the CPTs, the cone tests, check it under each turbine.",
+  "expected": "We can't see the seabed or the wind yet. Start the floating lidar and the bird counts early: they take one or two years whatever we pay. In summer, Sounder maps the ground, and the CPTs, the cone tests, check it under each turbine.",
+  "seconds": 15.65
+ },
+ {
+  "id": "t07-chart",
+  "ok": true,
+  "heard": "This is our zone. The grey hatching is fog: nobody has surveyed there yet. Drag the open sea to pan, and use the wheel to zoom. The faces that pop up are people telling you what worries them, and where.",
+  "expected": "This is our zone. The grey hatching is fog: nobody has surveyed there yet. Drag the open sea to pan, and use the wheel to zoom. The faces that pop up are people telling you what worries them, and where.",
+  "seconds": 12.85
+ },
+ {
+  "id": "t08-lenses",
+  "ok": true,
+  "heard": "The lenses, keys one to nine, show what lies under the chart: the wind and the wakes, the ground and the depth, the birds and the fish, the shipping lanes, and what the town of Saint Ives can see from its harbour.",
+  "expected": "The lenses, keys one to nine, show what lies under the chart: the wind and the wakes, the ground and the depth, the birds and the fish, the shipping lanes, and what the town of Saint Ives can see from its harbour.",
+  "seconds": 12.25
+ },
+ {
+  "id": "t09-tools",
+  "ok": true,
+  "heard": "You draw the farm here. Row and Fill drop turbines at the spacing you set. String connects them back to the substation, and Export runs the cable ashore. Control Z undoes anything.",
+  "expected": "You draw the farm here. Row and Fill drop turbines at the spacing you set. String connects them back to the substation, and Export runs the cable ashore. Control Z undoes anything.",
+  "seconds": 12.43
+ },
+ {
+  "id": "t10-auto",
+  "ok": true,
+  "heard": "Not sure where to start? Ask me for a draft: the cheapest, the most energy, or the kindest to our neighbours. If the chart is empty, I'll lay one now for you to start from. Then make it yours. There's no right answer, only trades.",
+  "expected": "Not sure where to start? Ask me for a draft: the cheapest, the most energy, or the kindest to our neighbours. If the chart is empty, I'll lay one now for you to start from. Then make it yours. There's no right answer, only trades.",
+  "seconds": 16.01
+ },
+ {
+  "id": "t11-ledger",
+  "ok": true,
+  "heard": "The ledger prices every stroke you draw. Green helps, red hurts, and the question mark says why. Watch the strike floor: the lowest price we could bid in the auction and still earn the board's return.",
+  "expected": "The ledger prices every stroke you draw. Green helps, red hurts, and the question mark says why. Watch the strike floor: the lowest price we could bid in the auction and still earn the board's return.",
+  "seconds": 11.68
+ },
+ {
+  "id": "t12-compass",
+  "ok": true,
+  "heard": "The compass has four points: yield, value, resilience and harmony. No design reaches all four. Choose which ones you're willing to give up.",
+  "expected": "The compass has four points: yield, value, resilience and harmony. No design reaches all four. Choose which ones you're willing to give up.",
+  "seconds": 9.74
+ },
+ {
+  "id": "t13-consent",
+  "ok": true,
+  "heard": "Once the birds are counted, we apply for consent. The fishers, the mayor, the biologist and others will raise concerns. Answer some with a mitigation, contest the one you must, and keep an eye on the examiner's deadlines.",
+  "expected": "Once the birds are counted, we apply for consent. The fishers, the mayor, the biologist and others will raise concerns. Answer some with a mitigation, contest the one you must, and keep an eye on the examiner's deadlines.",
+  "seconds": 12.33
+ },
+ {
+  "id": "t14-procure",
+  "ok": true,
+  "heard": "Each April the government runs its price auction. Bid near your floor against the other projects: the clearing price is our income for fifteen years. Then fix the supply contracts before steel prices run, and book a jack up vessel's summer before a rival does.",
+  "expected": "Each April the government runs its price auction. Bid near your floor against the other projects: the clearing price is our income for fifteen years. Then fix the supply contracts before steel prices run, and book a jack up vessel's summer before a rival does.",
+  "seconds": 15.91
+ },
+ {
+  "id": "t15-fid",
+  "ok": true,
+  "heard": "When the checklist is green, the bank makes its offer. Go, delay, renegotiate, or walk away. Say go, and the farm you drew is built in the sea, the way you designed it, and then you run it.",
+  "expected": "When the checklist is green, the bank makes its offer. Go, delay, renegotiate, or walk away. Say go, and the farm you drew is built in the sea, the way you designed it, and then you run it.",
+  "seconds": 12.88
+ },
+ {
+  "id": "t16-end",
+  "ok": true,
+  "heard": "That's the tour. The Tutorial button replays it any time, and the question mark beside it lists the keys. Now, let's go and win some seabed.",
+  "expected": "That's the tour. The Tutorial button replays it any time, and the question mark beside it lists the keys. Now, let's go and win some seabed.",
+  "seconds": 9.22
+ },
+ {
+  "id": "t16-end-after",
+  "ok": true,
+  "heard": "That's the tour. The Tutorial button replays it any time, and the question mark beside it lists the keys. Now, back to work.",
+  "expected": "That's the tour. The Tutorial button replays it any time, and the question mark beside it lists the keys. Now, back to work.",
+  "seconds": 8.59
+ }
+]

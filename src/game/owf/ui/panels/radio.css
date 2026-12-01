@@ -1,0 +1,120 @@
+/* ---- the radio line, notices, the log ---- */
+#radio {
+  left: 10px;
+  top: 72px;
+  max-width: 640px;
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 10px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+}
+#radio .t {
+  color: var(--sepia);
+  font-size: 11px;
+}
+#radio .q {
+  font-style: italic;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* (the log's lines shrink with an ellipsis rather than being cut mid-letter; "▾ log" keeps its width) */
+#radio .q,
+#radio .e {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#radio .lg {
+  flex: none;
+}
+#notices {
+  position: absolute;
+  left: 10px;
+  top: 106px;
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.notice {
+  position: relative;
+  background: var(--surface-hi);
+  border: 1.5px solid var(--ink);
+  border-radius: 9px;
+  /* (room on the right for the ✕) */
+  padding: 6px 22px 6px 46px;
+  font-size: 12px;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 40%, transparent);
+  min-height: 44px;
+}
+.notice img {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  object-fit: cover;
+  object-position: 50% 15%;
+  background: var(--x-cfe6e4);
+}
+.notice.bad {
+  background: var(--x-fbe7df);
+}
+.notice.fault {
+  background: var(--x-f3eedf);
+}
+.notice .acts {
+  display: flex;
+  gap: 5px;
+  margin-top: 4px;
+}
+.notice .acts button {
+  font-size: 11px;
+  padding: 1px 7px;
+}
+.notice .x {
+  position: absolute;
+  right: 6px;
+  top: 2px;
+  cursor: pointer;
+  color: var(--sepia);
+}
+#log {
+  left: 10px;
+  top: 104px;
+  width: 560px;
+  max-height: 420px;
+  overflow: auto;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+#log .e {
+  padding: 1px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+}
+#log .e .t {
+  color: var(--sepia);
+  margin-right: 6px;
+  font-size: 11px;
+}
+#log .e.good {
+  color: var(--green-2);
+}
+#log .e.bad {
+  color: var(--red-2);
+}
+#log .e.warn {
+  color: var(--x-9a5a00);
+}
+#log .e.auto {
+  color: var(--ink-2);
+  opacity: 0.8;
+}

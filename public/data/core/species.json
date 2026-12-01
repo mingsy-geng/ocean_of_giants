@@ -1,0 +1,330 @@
+{
+  "_about": "Marine life (marine.js SPECIES): kind (whale, pod, solo, school, shoal, reef, bloom), hearing group (noise.js), cruise and flee speeds (real m/s), group size, how many groups, the shallowest water it enters, its depth range, the surfacing cycle of air-breathers (s), what it hunts, how it reacts to vessels and structures, and the hours it keeps away after a disturbance. Numbers:.",
+  "species": {
+    "humpback": {
+      "label": "Humpback whale",
+      "kind": "whale",
+      "len": 14,
+      "hearing": "lf",
+      "cruise": 1.6,
+      "flee": 4.5,
+      "n": [
+        2,
+        2
+      ],
+      "groups": 1,
+      "minDepth": 15,
+      "depth": [
+        8,
+        40
+      ],
+      "dive": [
+        420,
+        840
+      ],
+      "breaths": [
+        4,
+        6
+      ],
+      "breathGap": 25,
+      "blow": "bushy",
+      "breach": 0.2,
+      "transit": true,
+      "turn": 0.012,
+      "returnH": 12,
+      "mammal": true
+    },
+    "minke": {
+      "label": "Minke whale",
+      "kind": "whale",
+      "len": 8,
+      "hearing": "lf",
+      "cruise": 2.2,
+      "flee": 6,
+      "n": [
+        1,
+        1
+      ],
+      "groups": 2,
+      "minDepth": 12,
+      "depth": [
+        8,
+        40
+      ],
+      "dive": [
+        360,
+        720
+      ],
+      "breaths": [
+        2,
+        4
+      ],
+      "breathGap": 18,
+      "blow": "faint",
+      "transit": true,
+      "turn": 0.02,
+      "returnH": 12,
+      "mammal": true
+    },
+    "orca": {
+      "label": "Orca",
+      "kind": "pod",
+      "len": 7,
+      "hearing": "hf",
+      "cruise": 1.8,
+      "flee": 7,
+      "n": [
+        5,
+        6
+      ],
+      "groups": 1,
+      "minDepth": 10,
+      "depth": [
+        3,
+        25
+      ],
+      "dive": [
+        90,
+        240
+      ],
+      "breaths": [
+        2,
+        4
+      ],
+      "breathGap": 9,
+      "blow": "small",
+      "hunts": [
+        "tuna",
+        "seal"
+      ],
+      "transit": true,
+      "turn": 0.03,
+      "returnH": 4,
+      "mammal": true
+    },
+    "dolphin": {
+      "label": "Bottlenose dolphin",
+      "kind": "pod",
+      "len": 3,
+      "hearing": "hf",
+      "cruise": 1.6,
+      "flee": 7,
+      "n": [
+        8,
+        12
+      ],
+      "groups": 1,
+      "minDepth": 5,
+      "depth": [
+        1,
+        12
+      ],
+      "dive": [
+        25,
+        70
+      ],
+      "breaths": [
+        1,
+        3
+      ],
+      "breathGap": 4,
+      "leap": 0.3,
+      "bowride": true,
+      "turn": 0.08,
+      "returnH": 4,
+      "mammal": true
+    },
+    "porpoise": {
+      "label": "Harbour porpoise",
+      "kind": "pod",
+      "len": 1.6,
+      "hearing": "vhf",
+      "cruise": 1.5,
+      "flee": 4.5,
+      "n": [
+        1,
+        3
+      ],
+      "groups": 7,
+      "minDepth": 5,
+      "depth": [
+        3,
+        25
+      ],
+      "dive": [
+        40,
+        150
+      ],
+      "breaths": [
+        2,
+        3
+      ],
+      "breathGap": 5,
+      "vesselAvoid": 400,
+      "reef": 0.35,
+      "turn": 0.08,
+      "returnH": 8,
+      "mammal": true
+    },
+    "seal": {
+      "label": "Grey seal",
+      "kind": "solo",
+      "len": 2.3,
+      "hearing": "pw",
+      "cruise": 1.1,
+      "flee": 4,
+      "n": [
+        1,
+        1
+      ],
+      "groups": 5,
+      "minDepth": 2,
+      "depth": [
+        3,
+        40
+      ],
+      "dive": [
+        180,
+        480
+      ],
+      "breaths": [
+        3,
+        6
+      ],
+      "breathGap": 12,
+      "vesselAvoid": 200,
+      "reef": 0.6,
+      "home": "island",
+      "turn": 0.06,
+      "returnH": 12,
+      "mammal": true
+    },
+    "basking": {
+      "label": "Basking shark",
+      "kind": "solo",
+      "len": 8,
+      "hearing": "fish",
+      "cruise": 0.9,
+      "flee": 1.6,
+      "n": [
+        1,
+        1
+      ],
+      "groups": 1,
+      "minDepth": 10,
+      "depth": [
+        0.4,
+        0.4
+      ],
+      "surfaceFeeder": true,
+      "turn": 0.015,
+      "returnH": 2
+    },
+    "tuna": {
+      "label": "Atlantic bluefin tuna",
+      "kind": "school",
+      "len": 2.4,
+      "hearing": "fish",
+      "cruise": 2.2,
+      "flee": 9,
+      "n": [
+        16,
+        22
+      ],
+      "groups": 2,
+      "minDepth": 8,
+      "depth": [
+        4,
+        20
+      ],
+      "hunts": [
+        "mackerel"
+      ],
+      "turn": 0.05,
+      "returnH": 2
+    },
+    "mackerel": {
+      "label": "Mackerel shoal",
+      "kind": "shoal",
+      "len": 0.35,
+      "hearing": "fish",
+      "cruise": 1,
+      "flee": 4,
+      "n": [
+        90,
+        110
+      ],
+      "groups": 3,
+      "minDepth": 6,
+      "depth": [
+        6,
+        20
+      ],
+      "vesselAvoid": 100,
+      "reef": 0.3,
+      "turn": 0.1,
+      "returnH": 2
+    },
+    "reef": {
+      "label": "Pouting and cod",
+      "kind": "reef",
+      "len": 0.45,
+      "hearing": "fish",
+      "cruise": 0.3,
+      "flee": 2,
+      "n": [
+        12,
+        16
+      ],
+      "minDepth": 2,
+      "depth": [
+        0,
+        0
+      ],
+      "turn": 0.3,
+      "returnH": 2
+    },
+    "flyingfish": {
+      "label": "Flying fish",
+      "kind": "shoal",
+      "len": 0.3,
+      "hearing": "fish",
+      "cruise": 2,
+      "flee": 10,
+      "n": [
+        8,
+        12
+      ],
+      "groups": 3,
+      "minDepth": 3,
+      "depth": [
+        0.6,
+        2
+      ],
+      "glide": true,
+      "home": "island",
+      "turn": 0.15,
+      "returnH": 1
+    },
+    "jelly": {
+      "label": "Moon jellyfish",
+      "kind": "bloom",
+      "len": 0.3,
+      "hearing": null,
+      "cruise": 0.05,
+      "flee": 0.05,
+      "n": [
+        20,
+        26
+      ],
+      "groups": 3,
+      "minDepth": 4,
+      "depth": [
+        1,
+        10
+      ],
+      "turn": 0.02,
+      "returnH": 0
+    }
+  }
+}

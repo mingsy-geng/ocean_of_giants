@@ -1,0 +1,19 @@
+/* The skin chooser (the main menu, the Chart Room) and the skins' row (Settings in the 3D game) */
+.skin-pick {
+  position: fixed;
+  z-index: 70;
+  width: 230px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.skin-wrap.hidden {
+  display: none;
+}
+.skin-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}

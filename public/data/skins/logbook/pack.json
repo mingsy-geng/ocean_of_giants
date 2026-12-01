@@ -1,0 +1,54 @@
+{
+  "_about": "Logbook: the developer's field notebook. Ruled pages and manila index cards with inked borders, tape on the windows and a paper clip on the cards, watercolour washes, highlighter yellow on the control that is on; the chart an inked, washed sea chart. Paper's other colours stay paper's (a notebook is paper too), the lights a touch warmer and the inks a touch bluer. Its type: Caveat, a hand, for the titles, Courier Prime, a typewriter, for the numbers, and paper's Atkinson for the text, each given paper's line box so no panel reflows; the hand is sized to paper's width, the typewriter's figures (every character one width) run about a tenth wider, which the ribbon's clock has room for.",
+  "id": "logbook",
+  "version": "1.0.0",
+  "name": "Logbook",
+  "api": "^1.0",
+  "kind": "skin",
+  "files": {
+    "skin": "skin.json"
+  },
+  "assets": {
+    "fonts": {
+      "display": {
+        "url": "fonts/Caveat.woff2",
+        "source": "Caveat, from google/fonts (ofl/caveat), subset to Latin, punctuation, currency, arrows and maths (pyftsubset, fontTools; woff2)",
+        "licence": "OFL-1.1 (fonts/OFL-Caveat.txt)",
+        "face": {
+          "family": "Caveat",
+          "weight": "400 700",
+          "sizeAdjust": "141%",
+          "ascentOverride": "69.4%",
+          "descentOverride": "18.1%",
+          "lineGapOverride": "0%"
+        }
+      },
+      "number": {
+        "url": "fonts/CourierPrime-Regular.woff2",
+        "source": "Courier Prime, from google/fonts (ofl/courierprime), subset to Latin, punctuation, currency, arrows and maths (pyftsubset, fontTools; woff2)",
+        "licence": "OFL-1.1 (fonts/OFL-CourierPrime.txt)",
+        "face": {
+          "family": "Courier Prime",
+          "weight": "400",
+          "sizeAdjust": "96%",
+          "ascentOverride": "101.9%",
+          "descentOverride": "26.6%",
+          "lineGapOverride": "0%"
+        }
+      },
+      "number-bold": {
+        "url": "fonts/CourierPrime-Bold.woff2",
+        "source": "Courier Prime Bold, from google/fonts (ofl/courierprime), subset to Latin, punctuation, currency, arrows and maths (pyftsubset, fontTools; woff2)",
+        "licence": "OFL-1.1 (fonts/OFL-CourierPrime.txt)",
+        "face": {
+          "family": "Courier Prime",
+          "weight": "700",
+          "sizeAdjust": "96%",
+          "ascentOverride": "101.9%",
+          "descentOverride": "26.6%",
+          "lineGapOverride": "0%"
+        }
+      }
+    }
+  }
+}

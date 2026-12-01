@@ -1,0 +1,216 @@
+# The desktop builds (Neutralinojs) for Windows, macOS and Linux.
+# - A tag v<version> (matching desktop/neutralino.config.json) builds, tests and publishes
+#   them as a GitHub release:  git tag v1.0.0 && git push origin v1.0.0
+# - A pull request that touches the desktop build, or a manual run, builds and tests them only (the run's artifacts).
+name: Desktop release
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - .github/workflows/desktop-release.yml
+      - desktop/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP: .
+  HUSKY: '0'
+
+jobs:
+  build:
+    name: Build (all platforms)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Version
+        id: version
+        run: |
+          version="$(node -p "require('./desktop/neutralino.config.json').version")"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match the build's version, $version (desktop/neutralino.config.json)"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+      - name: Build
+        run: bash desktop/build.sh
+      - name: Package (Linux, Windows)
+        run: bash desktop/package.sh linux windows
+      - name: Smoke test (Linux, no window)
+        run: bash desktop/smoke.sh desktop/dist/OceanOfGiants/OceanOfGiants-linux_x64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-linux
+          path: ${{ env.APP }}/desktop/release/*-linux-x64.tar.gz
+          retention-days: 5
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-windows
+          path: ${{ env.APP }}/desktop/release/*-windows-x64.exe
+          retention-days: 5
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac-binary
+          path: ${{ env.APP }}/desktop/dist/OceanOfGiants/OceanOfGiants-mac_universal
+          retention-days: 1
+
+  linux:
+    name: Test (Linux, in a window)
+    needs: build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-linux
+          path: ${{ env.APP }}/desktop/release
+      - name: WebKitGTK and a virtual display
+        run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends libwebkit2gtk-4.1-0 xvfb imagemagick
+      - name: Run the game in a window
+        run: |
+          tar -C "$RUNNER_TEMP" -xzf release/*-linux-x64.tar.gz
+          xvfb-run -a -s '-screen 0 1600x900x24' bash -c '
+            set -e
+            bash smoke.sh "$RUNNER_TEMP/OceanOfGiants/OceanOfGiants" window 47313
+            sleep 45 # software rendering: the first frames take a while
+            import -window root "$RUNNER_TEMP/linux.png"
+            # a blank window is one flat colour: the game paints well over 200
+            colours="$(convert "$RUNNER_TEMP/linux.png" -resize 64x36! -format %k info:)"
+            echo "distinct colours: $colours"
+            [ "$colours" -gt 200 ] || { echo "the window is blank"; kill "$(cat "${TMPDIR:-/tmp}/oog-smoke-47313.pid")"; exit 1; }
+            kill "$(cat "${TMPDIR:-/tmp}/oog-smoke-47313.pid")"'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshot-linux
+          path: ${{ runner.temp }}/linux.png
+          if-no-files-found: ignore
+          retention-days: 14
+
+  windows:
+    name: Test (Windows)
+    needs: build
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-windows
+          path: ${{ env.APP }}/desktop/release
+      - name: Smoke test (no window)
+        run: bash smoke.sh release/*-windows-x64.exe
+      - name: Run the game in a window
+        run: |
+          bash smoke.sh release/*-windows-x64.exe window 47313
+          sleep 25
+      - name: Screenshot
+        if: always()
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$env:RUNNER_TEMP\windows.png")
+          Get-Process OceanOfGiants* -ErrorAction SilentlyContinue | Stop-Process -Force
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshot-windows
+          path: ${{ runner.temp }}/windows.png
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # The macOS runner (a VM) never shows a WebGL canvas on screen, even a bare page cleared to red, so its screenshot
+  # has the HUD over an empty sea. In that VM's WebKit the game's passes all draw the right pixels (checked on PR #10).
+  macos:
+    name: Package and test (macOS)
+    needs: build
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: mac-binary
+          path: ${{ env.APP }}/desktop/dist/OceanOfGiants
+      - name: Package (an app bundle, ad-hoc signed)
+        run: bash package.sh macos
+      - name: Run the game, from the zip as shipped
+        run: |
+          ditto -x -k release/*-macos-universal.zip "$RUNNER_TEMP/app"
+          bin="$RUNNER_TEMP/app/Ocean of Giants.app/Contents/MacOS/OceanOfGiants"
+          cd / # as from the Finder: the game must not need its working directory
+          bash "$GITHUB_WORKSPACE/$APP/desktop/smoke.sh" "$bin"
+          bash "$GITHUB_WORKSPACE/$APP/desktop/smoke.sh" "$bin" window 47313
+          sleep 25
+      - name: Screenshot
+        if: always()
+        run: |
+          screencapture -x "$RUNNER_TEMP/macos.png" || true
+          kill "$(cat "${TMPDIR:-/tmp}/oog-smoke-47313.pid")" || true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-macos
+          path: ${{ env.APP }}/desktop/release/*-macos-universal.zip
+          retention-days: 5
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshot-macos
+          path: ${{ runner.temp }}/macos.png
+          if-no-files-found: ignore
+          retention-days: 14
+
+  release:
+    name: Publish the release
+    if: github.ref_type == 'tag'
+    needs: [build, linux, windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          path: assets
+          merge-multiple: true
+      - name: Publish
+        run: |
+          (cd assets && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          sed "s/@VERSION@/$TAG/g" "$APP/desktop/release-notes.md" > notes.md
+          gh release view "$TAG" > /dev/null 2>&1 ||
+            gh release create "$TAG" --verify-tag --title "Ocean of Giants $TAG" --notes-file notes.md
+          gh release upload "$TAG" assets/* --clobber

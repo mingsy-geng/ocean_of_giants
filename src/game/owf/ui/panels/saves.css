@@ -1,0 +1,43 @@
+/* save and load */
+#saves {
+  width: 400px;
+}
+#saves .slot {
+  display: grid;
+  grid-template-columns: 74px 1fr auto;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  font-size: 12px;
+}
+#saves .slot .nm {
+  font-weight: 700;
+}
+#saves .slot .b {
+  display: flex;
+  gap: 3px;
+}
+#saves .slot button {
+  font-size: 11px;
+  padding: 1px 7px;
+}
+#saves .slot button.sure {
+  background: var(--sun);
+  color: var(--on-fill);
+}
+#saves label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 7px 0 4px;
+  font-size: 12.5px;
+}
+#saves .row {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0;
+}
+#saves small {
+  color: var(--ink-2);
+}

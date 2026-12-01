@@ -1,0 +1,496 @@
+{
+  "_about": "Campaign numbers: the whole farm from nothing. Weather limits per activity, working efficiency (eta) at night, at the limit and in heavy rain, the cost ledger, the two clocks, faults, the storm call, the consent, the supply chain and who mobilises when. Values marked _tbc in their note are game ballparks to tune. Units: hours, euros, m/s (wind at hook height unless the key says wind10), metres.",
+  "_version": "2026-10-02b",
+  "limits": {
+    "_note": "start limits; a step past its limit mid-way aborts or pauses by its kind (campaign.js). wind = 10-min mean at hook height; wind10 = at 10 m",
+    "transit": {
+      "hs": 3.0
+    },
+    "transit_heavy": {
+      "hs": 3.5
+    },
+    "transit_ctv": {
+      "hs": 2.5
+    },
+    "upend": {
+      "hs": 2.0,
+      "wind": 12
+    },
+    "pile": {
+      "hs": 2.5,
+      "wind": 15
+    },
+    "watch_visual": {
+      "wind10": 7.9,
+      "vis_km": 1.0,
+      "_note": "JNCC: daylight, visibility >= 1 km, Beaufort 4 or less; otherwise PAM"
+    },
+    "curtain_lay": {
+      "hs": 2.0,
+      "wind": 15
+    },
+    "curtain_air": {
+      "hs": 3.0
+    },
+    "rock": {
+      "hs": 2.5
+    },
+    "rock_pause": {
+      "hs": 3.0
+    },
+    "lay": {
+      "hs": 2.0,
+      "wind": 16
+    },
+    "launch": {
+      "hs": 2.0,
+      "wind": 15
+    },
+    "trench": {
+      "hs": 2.5
+    },
+    "survey": {
+      "hs": 2.5,
+      "wind": 15,
+      "_note": "multibeam survey lines: the data degrade beyond Hs ~2.5 m (heave, bubbles under the transducer); a spoiled line is run again"
+    },
+    "jack": {
+      "hs": 2.0
+    },
+    "lift_tp": {
+      "wind": 15
+    },
+    "lift_tower": {
+      "wind": 15
+    },
+    "lift_nacelle": {
+      "wind": 12
+    },
+    "lift_blade": {
+      "wind": 10
+    },
+    "ctv_transfer": {
+      "hs": 1.5
+    },
+    "ctv_transfer_night": {
+      "hs": 1.2
+    },
+    "w2w": {
+      "hs": 3.0
+    },
+    "tow": {
+      "hs": 2.5
+    },
+    "jacket_lift": {
+      "hs": 2.5,
+      "wind": 15
+    },
+    "pin_pile": {
+      "hs": 2.5,
+      "wind": 15
+    },
+    "shore_pull": {
+      "hs": 1.5,
+      "wind": 15,
+      "_note": "the shore-end pull-in through the HDD duct, started on the rising tide near high water so the vessel can stand close in"
+    },
+    "lay_export": {
+      "hs": 2.0,
+      "wind": 16
+    },
+    "topside_lift": {
+      "hs": 2.0,
+      "wind": 15
+    },
+    "hook_up": {
+      "hs": 3.0
+    },
+    "cable_joint": {
+      "hs": 1.5,
+      "_note": "a cable repair's joint: started in Hs 1.5 or less, lost past cable_joint_mid (a 5-7 day window,"
+    },
+    "cable_joint_mid": {
+      "hs": 2.0
+    },
+    "cable_bury": {
+      "hs": 2.5
+    },
+    "bunker_sts": {
+      "hs": 2.0,
+      "wind": 15,
+      "_note": "ship-to-ship bunkering at sea, a tanker alongside: fenders and hoses (a ballpark †)"
+    }
+  },
+  "jackets": {
+    "_note": "the two deepest sites: a jacket on four pin piles (oss.glb's jacket), from a barge, by Atlas (crane vessel); the barge loads each piece at the fabrication yard off the map (tow_load_h, there and back). Pin piles are smaller than a monopile: 171 dB SEL at 750 m unmitigated (_tbc). One hammer at a time (the consent)",
+    "tow_load_h": 20,
+    "lift_h": 12,
+    "watch_h": 0.5,
+    "soft_h": 0.5,
+    "drive_h": 2.5,
+    "reposition_h": 2,
+    "grout_h": 8,
+    "sel750": 171
+  },
+  "efficiency": {
+    "_note": "[night, at the limit, heavy rain]; eta = light x weather x visibility; weather is 1 below 60% of the limit",
+    "lift": [
+      0.85,
+      0.6,
+      0.8
+    ],
+    "jack": [
+      0.9,
+      0.8,
+      0.9
+    ],
+    "pile": [
+      0.95,
+      0.85,
+      1.0
+    ],
+    "curtain": [
+      0.85,
+      0.7,
+      0.9
+    ],
+    "rock": [
+      0.95,
+      0.75,
+      1.0
+    ],
+    "lay": [
+      0.9,
+      0.7,
+      0.95
+    ],
+    "trench": [
+      0.95,
+      0.7,
+      1.0
+    ],
+    "survey": [
+      1.0,
+      0.7,
+      1.0
+    ],
+    "ctv": [
+      0.7,
+      0.6,
+      0.7
+    ],
+    "w2w": [
+      0.9,
+      0.75,
+      0.9
+    ],
+    "transit": [
+      1.0,
+      0.8,
+      0.9
+    ],
+    "transit_ctv": [
+      1.0,
+      0.5,
+      0.9
+    ],
+    "work": [
+      0.9,
+      0.85,
+      0.95
+    ],
+    "load": [
+      0.9,
+      1.0,
+      0.9
+    ]
+  },
+  "costs": {
+    "_note": "the only money in the game for now: no revenue, no budget. Fuel and dues per day by what the vessel is doing; _tbc",
+    "fuel_day": {
+      "transit": 20000,
+      "dp": 20000,
+      "work": 12000,
+      "anchor": 2000,
+      "alongside": 1000,
+      "jacked": 3000,
+      "away": 15000,
+      "ctv": 2500
+    },
+    "port_dues_day": 3000,
+    "curtain": {
+      "bbc": 60000,
+      "dbbc": 110000
+    },
+    "add": 5000,
+    "pam_day": 3000,
+    "rock_t": 35,
+    "guard_day": 4000,
+    "blade_damage": 1200000,
+    "cable_repair": 3000000,
+    "design_check": 150000
+  },
+  "clocks": {
+    "_note": "the scour hole on a bare pile and the exposure of an unburied cable; _tbc",
+    "scour_hole_days": 10,
+    "scour_storm_hs": 3.0,
+    "scour_storm_x": 3,
+    "late_hole": 0.5,
+    "late_rock_x": 1.5,
+    "late_extra_h": 2,
+    "design_check_h": 72,
+    "cable_damage_per_day": 0.012,
+    "cable_storm_hs": 3.0,
+    "cable_storm_x": 5,
+    "guard_cut": 0.1,
+    "cable_repair_wait_h": 72,
+    "exposure_call_h": 24
+  },
+  "faults": {
+    "per_turbine_day": 0.018,
+    "repair_h": [
+      2,
+      8
+    ],
+    "_note": "alarms on the commissioned turbines (0.5 a day over 28, as old farm); _tbc"
+  },
+  "storm": {
+    "hs": 3.0,
+    "lookahead_h": 48,
+    "clear_h": 3,
+    "survival_hs": {
+      "ctv": 2.0,
+      "survey": 3.0,
+      "barge": 2.5,
+      "default": 4.5
+    },
+    "drag_per_h": 0.02,
+    "drag_hs": 4.0,
+    "_note": "the storm call: one call when the forecast crosses Hs 3 within 48 h; _tbc"
+  },
+  "consent": {
+    "noise_cap_db": 168,
+    "breach_stop_h": 48,
+    "break_min": 10,
+    "_note": "the watch, the noise cap at 750 m, no PTS to a marine mammal; a breach stops piling 48 h"
+  },
+  "vessels": {
+    "wtiv": {
+      "group": "yours",
+      "day_rate": 300000,
+      "sets": 4,
+      "load_h_per_set": 9,
+      "standby": "alongside",
+      "start": "off"
+    },
+    "fiv": {
+      "group": "yours",
+      "day_rate": 250000,
+      "piles": 1,
+      "capacity": 4,
+      "load_h_per_pile": 3,
+      "standby": "dp",
+      "start": "off",
+      "default_package": {
+        "curtain": "dbbc",
+        "add": true,
+        "soft": true,
+        "pam": true
+      }
+    },
+    "sscv": {
+      "group": "contractors",
+      "day_rate": 600000,
+      "tow_day_rate": 30000,
+      "mobilise_h": 30,
+      "standby": "dp",
+      "_note": "Atlas and her jacket barge with its tug (the tow's rate is Atlas's)",
+      "start": "at",
+      "default_package": {
+        "curtain": "dbbc",
+        "add": true,
+        "soft": true,
+        "pam": true
+      }
+    },
+    "eclv": {
+      "group": "contractors",
+      "day_rate": 180000,
+      "start": "at",
+      "mobilise_h": 60,
+      "standby": "anchor",
+      "_note": "Lodestar arrives with both lengths of export cable aboard",
+      "start_cargo": 2
+    },
+    "crew": {
+      "group": "contractors",
+      "day_rate": 15000,
+      "start": "hire",
+      "standby": "onshore",
+      "onshore": true
+    },
+    "tpj": {
+      "group": "contractors",
+      "day_rate": 150000,
+      "tps": 4,
+      "load_h_per_tp": 8,
+      "mobilise_h": 36,
+      "standby": "alongside",
+      "start": "call",
+      "start_cargo": 4
+    },
+    "ahts": {
+      "group": "contractors",
+      "day_rate": 40000,
+      "standby": "anchor",
+      "start": "call",
+      "mobilise_h": 6
+    },
+    "fpv": {
+      "group": "contractors",
+      "day_rate": 180000,
+      "rock_t": 8000,
+      "standby": "anchor",
+      "start": "call",
+      "mobilise_h": 12
+    },
+    "clv": {
+      "group": "contractors",
+      "day_rate": 150000,
+      "standby": "alongside",
+      "start": "call",
+      "mobilise_h": 12,
+      "cables": 8,
+      "load_h": 12
+    },
+    "tsv": {
+      "group": "contractors",
+      "day_rate": 120000,
+      "standby": "anchor",
+      "start": "call",
+      "mobilise_h": 24
+    },
+    "survey": {
+      "group": "contractors",
+      "day_rate": 35000,
+      "standby": "alongside",
+      "start": "hire"
+    },
+    "barge": {
+      "group": "contractors",
+      "day_rate": 30000,
+      "piles": 3,
+      "unload_h": 10,
+      "standby": "alongside",
+      "start": "hire",
+      "_note": "Carrier shuttles the monopiles from the fabricator, three a trip, until all are on the quay"
+    },
+    "sov": {
+      "group": "contractors",
+      "day_rate": 40000,
+      "commission_h": 12,
+      "standby": "dp",
+      "start": "call",
+      "mobilise_h": 12
+    },
+    "ctv1": {
+      "group": "ops",
+      "day_rate": 4000,
+      "standby": "alongside",
+      "start": "hire",
+      "mobilise_h": 0
+    },
+    "ctv2": {
+      "group": "ops",
+      "day_rate": 4000,
+      "standby": "alongside",
+      "start": "hire",
+      "mobilise_h": 0
+    },
+    "ctv3": {
+      "group": "ops",
+      "day_rate": 4500,
+      "standby": "alongside",
+      "start": "off",
+      "mobilise_h": 0
+    },
+    "swath": {
+      "group": "ops",
+      "day_rate": 7000,
+      "standby": "alongside",
+      "start": "off",
+      "mobilise_h": 0,
+      "_note": "Petrel, a SWATH crew boat: the operations fleet's winter option, her day rate while chartered _tbc"
+    },
+    "_note": "day rates (euros), what each carries, port times; group: yours, contractors or the Ops desk. start: hire (on hire at the start), off (yours: you mobilise them), call (called up when their work is near, on hire mobilise_h later), on_call (on hire when you order work), at (on hire at mobilise_h). Sounder is on hire from the start for the pre-installation survey, and the crew boats for crew changes and stores. start_cargo: what she carries at the start (Lodestar both export lengths, Heron four TPs); default_package: the mitigation package a piling vessel starts with"
+  },
+  "export": {
+    "_note": "the export cable (Lodestar): laid and ploughed in one pass; the shore end pulled in through the HDD duct on a high tide; ballparks (ballpark.json spreads.eclv)",
+    "lay_km_h": 0.35,
+    "shore_pull_h": 12,
+    "pull_in_h": 5.5,
+    "shore_tide_m": 0.3,
+    "lengths": 2
+  },
+  "landfall": {
+    "_note": "the landfall crew (onshore team): two HDD ducts drilled under the beach and the transition joint bay built before the cable comes ashore, then the joint; _tbc (a real HDD takes weeks)",
+    "hdd_h": 72,
+    "tjb_h": 48,
+    "joint_h": 48
+  },
+  "stations": {
+    "_note": "the OSS and the RCS: jackets on four pin piles (as the turbine jackets), then a topside from the barge; hook-up and commissioning by Beacon's teams (48 h and 36 h, compressed)",
+    "topside_lift_h": 8,
+    "topside_secure_h": 6,
+    "oss_hook_up_h": 48,
+    "rcs_hook_up_h": 36
+  },
+  "supply": {
+    "_note": "nothing is on the quay at the start: the monopiles come by feeder barge (Carrier, three a trip) from the fabricator up the coast; the turbines by the maker's ships, four sets at a time on a schedule (_tbc)",
+    "sets_first_h": 150,
+    "sets_every_h": 84,
+    "sets_per_delivery": 4,
+    "fab_load_h": 14
+  },
+  "survey_programme": {
+    "_note": "Sounder's pre-construction survey: the farm and the export route start known only from the chart. A foundation is piled or a jacket set only where its site has been mapped (a box site_r round it), a cable laid only along a mapped corridor. She runs it as real campaigns do (IHO S-44 full coverage): the array as one block of systematic parallel lines along the depth contours, spaced by her swath with 15% overlap, with `ties` tie-lines across for the quality check; the export route as a corridor export_corridor_m wide (real m: 300 is typical, 100-450 in practice). The order: the array's half on the OSS's side, run outward from the OSS; the export route to the RCS and the RCS's site; the array's other half; the tie-lines; the route on to the OSS. Sites open as her lines pass over them. covered: the fraction of an area mapped that counts as surveyed.",
+    "site_r": 90,
+    "covered": 0.85,
+    "export_corridor_m": 300,
+    "ties": 3
+  },
+  "endurance": {
+    "_note": "Fuel, stores and crew (nothing at sea lasts for ever). fuel_d: days of fuel at work (DP, cranes) for each class; fuel_burn: how fast she burns it in each mode, relative to work (transit at speed burns most; at anchor, alongside or jacked up only the generators run). At fuel_reserve she bunkers at her next job's end (30%: a long job, a jacket's, can take a fifth of her tanks) (alongside her berth, or from a bunker tanker that comes out to her (ship to ship, limits.bunker_sts) if she has none, bunker_h). stores_d: days of food and water aboard. Crews work crew_rotation_d on (2 weeks on, 2 off): a port call of port_call_h after half that changes them; otherwise the Ops desk sends a crew boat out to change the crew and top up the stores when it falls due (call_ahead_d before), transfer_h alongside her; a crew kept on past their rotation works at crew_overdue_eff.",
+    "fuel_d": {
+      "wtiv": 35,
+      "fiv": 30,
+      "tpj": 30,
+      "sscv": 40,
+      "eclv": 30,
+      "clv": 30,
+      "tsv": 25,
+      "fpv": 25,
+      "ahts": 25,
+      "sov": 30,
+      "survey": 25,
+      "barge": 12,
+      "ctv": 2
+    },
+    "fuel_burn": {
+      "transit": 1.6,
+      "dp": 1.0,
+      "work": 1.0,
+      "anchor": 0.3,
+      "alongside": 0.15,
+      "jacked": 0.35
+    },
+    "fuel_reserve": 0.3,
+    "bunker_h": 8,
+    "stores_d": 28,
+    "crew_rotation_d": 14,
+    "port_call_h": 3,
+    "call_ahead_d": 2,
+    "transfer_h": 1.0,
+    "crew_overdue_eff": 0.85
+  }
+}

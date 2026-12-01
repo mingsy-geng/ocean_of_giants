@@ -1,0 +1,604 @@
+/* The Chart Room: the HUD's paper and ink (theme/paper.css tokens), laid out as the chosen concept: the
+   calendar strip across the top, the toolbox left, the ledger right, the chart
+   between them, cards docked over the chart's right side. */
+#cr {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 178px 1fr 330px;
+  grid-template-rows: auto 1fr;
+  gap: 8px;
+  padding: 8px;
+  background: var(--backdrop);
+}
+#cr .paper {
+  position: relative;
+}
+#cr #cr-card.paper,
+#cr #cr-why.paper {
+  position: absolute;
+}
+#cr-top {
+  grid-column: 1 / 4;
+  padding: 6px 12px 6px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 14px;
+}
+#cr-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  grid-column: 1 / 3;
+}
+#cr-head h1 {
+  font: 700 21px var(--display);
+  margin: 0;
+}
+#cr-head .meter {
+  font-size: 12px;
+  color: var(--ink-2);
+  border-left: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  padding-left: 10px;
+}
+#cr-head .meter.no {
+  color: var(--red-2);
+}
+#cr-strip {
+  position: relative;
+  min-width: 420px;
+}
+#cr-strip .months {
+  display: flex;
+  height: 18px;
+  margin-top: 4px;
+}
+#cr-strip .months i {
+  flex: 1;
+  border-right: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  font-style: normal;
+  font-size: 9.5px;
+  line-height: 18px;
+  position: relative;
+}
+#cr-strip .months i.su {
+  background: color-mix(in srgb, var(--highlight) 28%, transparent);
+}
+#cr-strip .months i.yr {
+  border-left: 2px solid var(--ink);
+}
+#cr-strip .months i.now {
+  background: var(--teal);
+  color: var(--surface-bright);
+}
+#cr-strip .months em {
+  /* (under the month, clear of a year's label in the next cell) */
+  position: absolute;
+  right: 1px;
+  top: 15px;
+  font-size: 8.5px;
+  line-height: 9px;
+  font-style: normal;
+  color: var(--red-2);
+  font-weight: 700;
+}
+#cr-strip .clocks {
+  position: relative;
+  height: 32px;
+}
+#cr-strip .clock {
+  position: absolute;
+  height: 9px;
+  font-size: 9px;
+  line-height: 9px;
+  border-radius: 4px;
+  padding-left: 3px;
+  white-space: nowrap;
+  overflow: visible;
+  color: var(--ink);
+}
+#cr-strip .clock.lidar {
+  top: 2px;
+  background: color-mix(in srgb, var(--accent-2) 55%, transparent);
+}
+#cr-strip .clock.birds {
+  top: 12px;
+  background: color-mix(in srgb, var(--bad) 45%, transparent);
+}
+#cr-strip .clock.consent {
+  top: 22px;
+  background: color-mix(in srgb, var(--sepia) 40%, transparent);
+}
+#cr-nav {
+  grid-row: 2;
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: flex-end;
+  align-items: center;
+}
+#cr-nav button.hot {
+  background: var(--orange);
+  color: var(--surface-bright);
+  font-weight: 700;
+}
+#cr-tools {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: auto;
+}
+#cr-tools button {
+  text-align: left;
+  font-size: 12.5px;
+}
+#cr-tools button .k {
+  float: right;
+}
+/* each tool's icon before its name (a space between: paper's slot has no box to hold a margin) */
+#cr-tools button .kit-icon,
+#cr-tools button .kit-icon > svg {
+  vertical-align: -0.2em;
+}
+#cr-tools label {
+  font-size: 12px;
+  margin-top: 4px;
+}
+#cr-tools input[type='range'] {
+  width: 100%;
+}
+#cr-tools .seg {
+  display: flex;
+  gap: 2px;
+}
+#cr-tools .seg button {
+  font-size: 11px;
+  padding: 1px 4px;
+}
+#cr-tools .sep-h {
+  height: 1px;
+  background: color-mix(in srgb, var(--ink) 25%, transparent);
+  margin: 4px 0;
+}
+#cr-main {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+}
+/* the tour's offer at the chart's top, inside it: over no panel beside the chart */
+#cr-main > #tour-offer {
+  position: absolute;
+  top: 12px;
+  bottom: auto;
+  max-width: calc(100% - 24px);
+}
+#cr-canvas {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+}
+#cr-lenses {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  pointer-events: none;
+}
+#cr-lenses button {
+  pointer-events: auto;
+  font-size: 11.5px;
+  padding: 1px 7px;
+}
+#cr-hint {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  right: 8px;
+  font-size: 12px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border-radius: 8px;
+  padding: 3px 8px;
+  pointer-events: none;
+}
+#cr-bubbles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#cr-bubbles .bubble {
+  position: absolute;
+  transform: translate(-12px, -100%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-hi);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 3px 9px 3px 3px;
+  font-size: 12px;
+  max-width: 230px;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 45%, transparent);
+}
+#cr-bubbles .bubble.good {
+  background: var(--x-e6f4df);
+}
+/* a bubble drags out of the way (the layer lets the chart have every other press) */
+#cr-bubbles .bubble {
+  pointer-events: auto;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+#cr-bubbles .bubble:active {
+  cursor: grabbing;
+}
+#cr-bubbles .bubble.hot {
+  border-color: var(--bad);
+}
+/* a satisfied advisor's thanks: up for a moment, then gone (bubbles.ts THANKS_MS) */
+#cr-bubbles .bubble.good {
+  animation: bubble-thanks 6s ease-in forwards;
+}
+@keyframes bubble-thanks {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+#cr-bubbles .bubble.good.hot {
+  border-color: var(--good);
+}
+/* its line to the place it means, and rings on the turbines (or the crossings) it names */
+#cr-bubbles .bubble-marks {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+#cr-bubbles .bubble-marks line {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  opacity: 0.7;
+}
+#cr-bubbles .bubble-marks circle {
+  fill: none;
+  stroke: var(--bad);
+  stroke-width: 2;
+  opacity: 0.75;
+}
+#cr-bubbles .bubble-marks circle.spot {
+  fill: var(--ink);
+  stroke: none;
+}
+#cr-bubbles .bubble-marks .good circle {
+  stroke: var(--good);
+}
+#cr-bubbles .bubble-marks .hot line {
+  stroke-dasharray: none;
+  opacity: 1;
+}
+#cr-bubbles .bubble-marks .hot circle {
+  stroke-width: 3.5;
+  opacity: 1;
+}
+#cr-bubbles .bubble img {
+  width: 30px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 7px;
+}
+#cr-ledger {
+  padding: 8px 12px;
+  overflow: auto;
+  font-size: 12.5px;
+}
+#cr-ledger h3 {
+  margin: 8px 0 4px;
+}
+#cr-ledger h3 small {
+  display: block;
+  font: 11px var(--font-body);
+}
+#cr .row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 1px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+}
+#cr .row > span {
+  flex: 1;
+}
+#cr .row em {
+  font-style: normal;
+  font-size: 11px;
+  min-width: 52px;
+  text-align: right;
+}
+#cr .row.big b {
+  font: 700 16px var(--display);
+}
+#cr .why {
+  font-size: 9.5px;
+  padding: 0 4px;
+  border-radius: 6px;
+  box-shadow: none;
+  border-width: 1px;
+}
+#cr .pv {
+  display: block;
+  color: var(--orange);
+  font-weight: 700;
+}
+#cr .bands .band {
+  display: grid;
+  grid-template-columns: 58px 1fr 92px;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+}
+#cr .bands .band i {
+  height: 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 5px;
+  background: var(--surface-bright);
+  overflow: hidden;
+}
+#cr .bands .band b {
+  display: block;
+  height: 100%;
+  background: var(--turq);
+}
+#cr .compass {
+  width: 100%;
+  max-width: 300px;
+  display: block;
+  margin: 6px auto 0;
+}
+#cr .compass text {
+  font: 10px var(--font-body);
+  fill: var(--ink);
+}
+#cr .issues {
+  margin-top: 6px;
+  font-size: 11.5px;
+}
+#cr-card {
+  position: absolute;
+  right: 350px;
+  /* (under the top bar, however tall it wraps: the room measures it) */
+  top: calc(var(--cr-top-h, 104px) + 8px);
+  /* (no wider than the chart between the toolbox and the ledger) */
+  width: min(500px, calc(100vw - 350px - 200px));
+  max-height: calc(100% - var(--cr-top-h, 104px) - 26px);
+  overflow: auto;
+  padding: 12px 16px;
+  z-index: 5;
+}
+#cr-card.wide {
+  /* (no wider than the chart: it never covers the toolbox) */
+  width: min(760px, calc(100vw - 350px - 200px));
+}
+#cr-card h2 {
+  font: 700 20px var(--display);
+  margin: 0 0 6px;
+}
+#cr-card h2 small {
+  font: 12px var(--font-body);
+}
+#cr-card .x,
+#cr-why .x {
+  position: absolute;
+  right: 8px;
+  top: 6px;
+  padding: 0 7px;
+}
+#cr-card .face {
+  width: 44px;
+  height: 62px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid var(--ink);
+  float: left;
+  margin: 0 10px 4px 0;
+}
+#cr-card .item,
+#cr-card .concern {
+  display: flex;
+  gap: 4px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+  padding: 8px 0;
+}
+#cr-card .item > div,
+#cr-card .concern > div {
+  flex: 1;
+}
+#cr-card .item p,
+#cr-card .concern p {
+  margin: 4px 0;
+}
+#cr-card .concern.pre {
+  opacity: 0.7;
+}
+#cr-card .sev {
+  color: var(--red-2);
+  letter-spacing: 1px;
+}
+#cr-card .mits,
+#cr-card .choices,
+#cr-card .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+  align-items: center;
+}
+#cr-card .choices {
+  flex-direction: column;
+  align-items: flex-start;
+}
+#cr-card .srv {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+  padding: 6px 0;
+}
+#cr-card .srv > div:last-child {
+  text-align: right;
+  min-width: 150px;
+}
+#cr-card .tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin: 6px 0;
+}
+#cr-card .tbl td {
+  padding: 3px 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  vertical-align: top;
+}
+#cr-card .tbl tr.you {
+  background: color-mix(in srgb, var(--highlight) 35%, transparent);
+  font-weight: 700;
+}
+#cr-card .tbl.cmp td {
+  border-left: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+#cr-card .cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+#cr-card .voices {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 4px;
+  align-items: center;
+  margin-top: 8px;
+}
+#cr-card .voices p {
+  margin: 0;
+}
+#cr-card button.go {
+  background: var(--green);
+  color: var(--on-fill);
+  font-size: 16px;
+  padding: 4px 22px;
+}
+#cr-card button.warn {
+  color: var(--red-2);
+}
+#cr-card .slot {
+  display: inline-block;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: 7px;
+  padding: 1px 5px;
+  margin: 2px;
+  font-size: 11.5px;
+}
+#cr-card .slot.you {
+  background: color-mix(in srgb, var(--good) 40%, transparent);
+}
+#cr-card .slot.taken {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+#cr-card .spark {
+  width: 90px;
+  height: 22px;
+}
+#cr-card .env input[type='number'],
+#cr-card .bid input {
+  width: 70px;
+  font: inherit;
+}
+#cr-card .pick {
+  display: block;
+  margin: 4px 0;
+}
+#cr-why {
+  position: absolute;
+  right: 350px;
+  top: calc(var(--cr-top-h, 104px) + 190px);
+  /* (no wider than the chart between the toolbox and the ledger) */
+  width: min(360px, calc(100vw - 350px - 200px));
+  padding: 10px 14px;
+  z-index: 7;
+  font-size: 12.5px;
+}
+/* (under the top bar: clear of the hint line and the tour's offer at the bottom) */
+#cr-toast {
+  position: fixed;
+  left: 50%;
+  top: 124px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--surface-bright);
+  padding: 6px 14px;
+  border-radius: 10px;
+  z-index: 9;
+}
+#cr kbd {
+  border: 1.5px solid var(--x-8a8478);
+  border-radius: 4px;
+  padding: 0 3px;
+  font-size: 11px;
+}
+/* the zone lost, or the design built or walked from: the Drawing Board closed */
+#cr.over #cr-tools,
+#cr.lost #cr-lenses,
+#cr.lost #cr-canvas {
+  pointer-events: none;
+  opacity: 0.55;
+}
+/* (a narrower window: the top bar's buttons stay on one line) */
+@media (max-width: 1440px) {
+  #cr-nav {
+    gap: 3px;
+  }
+  #cr-nav button {
+    padding: 2px 6px;
+    font-size: 12px;
+  }
+}
+/* the lens's key, under its buttons */
+#cr-lenses .lkey {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+#cr-lenses .lkey span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+}
+#cr-lenses .lkey i {
+  display: inline-block;
+  width: 14px;
+  height: 9px;
+  border-radius: 2px;
+}
+/* a slot's picture drawn at its own size (paper's save, for the ribbon's round key) sits at the text's size in
+   the top bar's labelled buttons */
+#cr-nav .kit-icon > svg:not(.kit-line) {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+}

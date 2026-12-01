@@ -1,0 +1,1379 @@
+{
+  "_about": "Running the farm: the year's climate at the site, the GB market, the contract, the fixed costs. Numbers marked _tbc are ballparks to tune.",
+  "climate": {
+    "_ref": "ERA5 2005-2024 at 51.0 N 5.5 W. The latent process was fitted to ERA5's autocorrelations of ln Hs and the 100 m wind (1 h to 10 days) and their cross-correlation; the monthly nodes were calibrated so that the days with a 10 h window (07-17 UTC) at Hs 1.5 and 3.0 match ERA5's month by month.py). The 100 m wind's Weibull by month is ERA5's mean and spread.",
+    "process": {
+      "tf": 17.116,
+      "sf": 1.412,
+      "ts": 105.11,
+      "ws": 0.4207,
+      "tb": 8.357,
+      "tsw": 90.55,
+      "a": 0.8005,
+      "skew": -0.06
+    },
+    "hs_ln_mu": [
+      0.8791,
+      0.8898,
+      0.6947,
+      0.2435,
+      0.1928,
+      0.0815,
+      0.0882,
+      0.2299,
+      0.2631,
+      0.609,
+      0.7635,
+      0.8975
+    ],
+    "hs_ln_sd": [
+      0.5194,
+      0.447,
+      0.5253,
+      0.533,
+      0.6163,
+      0.5851,
+      0.5101,
+      0.5101,
+      0.6234,
+      0.4379,
+      0.5726,
+      0.6008
+    ],
+    "w100_scale": [
+      12.918,
+      12.648,
+      11.507,
+      9.646,
+      9.518,
+      8.872,
+      9.049,
+      9.566,
+      9.896,
+      11.27,
+      12.5,
+      13.423
+    ],
+    "w100_k": [
+      2.427,
+      2.433,
+      2.335,
+      2.199,
+      2.205,
+      2.163,
+      2.393,
+      2.42,
+      2.341,
+      2.447,
+      2.426,
+      2.501
+    ],
+    "w100_over_u10": 1.2589,
+    "spinup_h": 720,
+    "air": {
+      "_ref": "ERA5 2005-2024 at the site (the Open-Meteo archive): the 2 m temperature (mean, the daily anomaly's spread, its persistence: lag-1-day autocorrelation 0.79, ~104 h; the day's swing, 14 against 05 UTC: small offshore) and the rain (wet hours >= 0.1 mm, how often a wet hour stays wet, the windiest third's wet hours against the rest, heavy hours >= 1 mm). A blade-repair day (6 h by daylight, the hub wind <= 10 m/s, dry, >= 15 C) comes on 24% of June's days, 50% of July's and August's, 34% of September's, 4% of October's and almost never otherwise.",
+      "t_mean": [
+        8.81,
+        8.24,
+        8.42,
+        9.69,
+        11.85,
+        14.51,
+        16.42,
+        16.58,
+        15.65,
+        13.91,
+        11.49,
+        9.9
+      ],
+      "t_anom_sd": [
+        1.94,
+        1.88,
+        1.66,
+        1.38,
+        1.41,
+        1.34,
+        1.36,
+        1,
+        1.25,
+        1.39,
+        1.81,
+        1.97
+      ],
+      "t_tau_h": 104,
+      "t_swing": [
+        0.12,
+        0.3,
+        0.4,
+        0.53,
+        0.6,
+        0.56,
+        0.48,
+        0.36,
+        0.43,
+        0.29,
+        0.19,
+        0.1
+      ],
+      "wet": [
+        0.264,
+        0.228,
+        0.203,
+        0.153,
+        0.142,
+        0.151,
+        0.181,
+        0.181,
+        0.183,
+        0.237,
+        0.319,
+        0.298
+      ],
+      "stay_wet": [
+        0.786,
+        0.77,
+        0.789,
+        0.775,
+        0.78,
+        0.783,
+        0.781,
+        0.756,
+        0.784,
+        0.788,
+        0.791,
+        0.784
+      ],
+      "windy_wet": [
+        2.35,
+        2.79,
+        2.98,
+        3.23,
+        2.98,
+        3.02,
+        3.76,
+        2.78,
+        2.76,
+        2.35,
+        2.18,
+        2.44
+      ],
+      "heavy": [
+        0.0405,
+        0.0336,
+        0.0271,
+        0.0179,
+        0.0214,
+        0.0244,
+        0.0299,
+        0.0299,
+        0.0353,
+        0.0453,
+        0.0524,
+        0.047
+      ]
+    },
+    "dir": {
+      "_ref": "ERA5 100 m, 2005-2024; chain [season: winter Oct-Mar, summer][sector now][next hour], tilt [season][third by speed][sector]; sectors of 30 deg from N. The farm turns with the wind.",
+      "sector_deg": 30,
+      "step_deg": 10,
+      "chain": [
+        [
+          [
+            0.8337,
+            0.0785,
+            0.0026,
+            0.001,
+            0.0004,
+            0.0002,
+            0,
+            0,
+            0.001,
+            0.0006,
+            0.0016,
+            0.0806
+          ],
+          [
+            0.0673,
+            0.8343,
+            0.0908,
+            0.0035,
+            0.0007,
+            0,
+            0,
+            0.0004,
+            0.0004,
+            0.0002,
+            0.0004,
+            0.002
+          ],
+          [
+            0.0025,
+            0.0679,
+            0.8405,
+            0.0827,
+            0.0037,
+            0.0012,
+            0.0008,
+            0,
+            0.0002,
+            0,
+            0.0002,
+            0.0002
+          ],
+          [
+            0.0004,
+            0.0018,
+            0.0585,
+            0.8666,
+            0.0696,
+            0.002,
+            0.0005,
+            0.0005,
+            0,
+            0,
+            0.0002,
+            0
+          ],
+          [
+            0.0002,
+            0.0005,
+            0.0014,
+            0.069,
+            0.8341,
+            0.0877,
+            0.005,
+            0.0014,
+            0,
+            0,
+            0.0002,
+            0.0007
+          ],
+          [
+            0.0004,
+            0,
+            0.0007,
+            0.0022,
+            0.0672,
+            0.8102,
+            0.1068,
+            0.0083,
+            0.0022,
+            0.0011,
+            0.0007,
+            0.0002
+          ],
+          [
+            0.0001,
+            0.0001,
+            0.0003,
+            0.0004,
+            0.001,
+            0.0624,
+            0.8116,
+            0.1135,
+            0.0089,
+            0.0016,
+            0.0001,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0.0002,
+            0.0003,
+            0.0012,
+            0.0694,
+            0.8279,
+            0.0936,
+            0.0058,
+            0.0014,
+            0.0003
+          ],
+          [
+            0.0003,
+            0.0001,
+            0,
+            0.0001,
+            0,
+            0.0005,
+            0.0012,
+            0.0818,
+            0.8193,
+            0.0912,
+            0.0048,
+            0.0007
+          ],
+          [
+            0.0006,
+            0.0002,
+            0,
+            0,
+            0.0001,
+            0.0001,
+            0.0003,
+            0.0017,
+            0.1024,
+            0.8184,
+            0.0724,
+            0.0038
+          ],
+          [
+            0.0034,
+            0.0002,
+            0.0001,
+            0.0001,
+            0.0001,
+            0.0001,
+            0.0002,
+            0,
+            0.0027,
+            0.0938,
+            0.8302,
+            0.0689
+          ],
+          [
+            0.074,
+            0.002,
+            0.0012,
+            0.0005,
+            0.0008,
+            0.0002,
+            0.0003,
+            0.0003,
+            0.0008,
+            0.002,
+            0.086,
+            0.832
+          ]
+        ],
+        [
+          [
+            0.8361,
+            0.0814,
+            0.003,
+            0.0006,
+            0.0005,
+            0,
+            0.0003,
+            0.0005,
+            0.0004,
+            0.0003,
+            0.0015,
+            0.0754
+          ],
+          [
+            0.0922,
+            0.8015,
+            0.0973,
+            0.0042,
+            0,
+            0.0005,
+            0,
+            0,
+            0.0002,
+            0,
+            0.0005,
+            0.0036
+          ],
+          [
+            0.0039,
+            0.089,
+            0.7884,
+            0.1106,
+            0.0028,
+            0.0017,
+            0.0007,
+            0.0002,
+            0.0006,
+            0.0004,
+            0.0006,
+            0.0013
+          ],
+          [
+            0.0006,
+            0.0037,
+            0.1,
+            0.7964,
+            0.0928,
+            0.0033,
+            0.0019,
+            0,
+            0.0008,
+            0,
+            0.0002,
+            0.0002
+          ],
+          [
+            0.0006,
+            0.0011,
+            0.0061,
+            0.0907,
+            0.7811,
+            0.1118,
+            0.0042,
+            0.0019,
+            0.0008,
+            0.0003,
+            0.0003,
+            0.0011
+          ],
+          [
+            0.0009,
+            0.0006,
+            0.0029,
+            0.005,
+            0.0878,
+            0.7561,
+            0.1324,
+            0.0088,
+            0.0029,
+            0.0012,
+            0.0012,
+            0.0003
+          ],
+          [
+            0.0002,
+            0.0004,
+            0.0005,
+            0.0011,
+            0.0018,
+            0.0663,
+            0.7815,
+            0.1377,
+            0.0089,
+            0.0005,
+            0.0002,
+            0.0009
+          ],
+          [
+            0.0001,
+            0.0001,
+            0.0003,
+            0.0005,
+            0.0002,
+            0.0026,
+            0.0712,
+            0.8187,
+            0.1016,
+            0.0039,
+            0.0008,
+            0
+          ],
+          [
+            0.0004,
+            0,
+            0.0001,
+            0.0001,
+            0.0002,
+            0.0005,
+            0.0014,
+            0.0768,
+            0.8274,
+            0.0894,
+            0.0032,
+            0.0006
+          ],
+          [
+            0.0004,
+            0.0001,
+            0.0003,
+            0.0001,
+            0.0002,
+            0.0004,
+            0.0005,
+            0.0018,
+            0.0783,
+            0.8437,
+            0.0727,
+            0.0015
+          ],
+          [
+            0.0028,
+            0.0008,
+            0.0005,
+            0.0001,
+            0.0001,
+            0,
+            0.0002,
+            0.0009,
+            0.0024,
+            0.097,
+            0.8061,
+            0.0891
+          ],
+          [
+            0.0907,
+            0.002,
+            0.0008,
+            0.0004,
+            0.0001,
+            0.0005,
+            0.0001,
+            0.0004,
+            0.0005,
+            0.0029,
+            0.0944,
+            0.807
+          ]
+        ]
+      ],
+      "tilt": [
+        [
+          [
+            0.705,
+            0.8609,
+            1,
+            0.8743,
+            0.8041,
+            0.468,
+            0.3081,
+            0.2202,
+            0.2055,
+            0.2498,
+            0.338,
+            0.4611
+          ],
+          [
+            0.834,
+            0.7485,
+            0.6518,
+            0.7944,
+            0.6552,
+            0.6276,
+            0.5693,
+            0.5784,
+            0.7334,
+            0.725,
+            0.9257,
+            1
+          ],
+          [
+            0.1782,
+            0.1032,
+            0.1357,
+            0.1694,
+            0.268,
+            0.5904,
+            0.9575,
+            1,
+            0.8298,
+            0.7306,
+            0.4683,
+            0.2579
+          ]
+        ],
+        [
+          [
+            0.9216,
+            0.901,
+            0.941,
+            0.8567,
+            0.9022,
+            0.8087,
+            0.5556,
+            0.4758,
+            0.4635,
+            0.5446,
+            0.8078,
+            1
+          ],
+          [
+            0.8464,
+            1,
+            0.8624,
+            0.6785,
+            0.5156,
+            0.3505,
+            0.278,
+            0.343,
+            0.4241,
+            0.5606,
+            0.71,
+            0.7753
+          ],
+          [
+            0.2224,
+            0.1548,
+            0.1978,
+            0.2914,
+            0.3527,
+            0.6597,
+            1,
+            0.9252,
+            0.7969,
+            0.5738,
+            0.3408,
+            0.2092
+          ]
+        ]
+      ]
+    }
+  },
+  "market": {
+    "_ref": "Elexon BMRS 2024-2025: the market index price (MID) and GB wind outturn. The price is a base by month, a shape by hour and weekday, minus 2.97 GBP/MWh per GW of GB wind, plus noise whose spread by month was fitted to 0.8 x MID's negative hours by month (~200 a year, near the day-ahead auction's counts). GB wind follows ours at r 0.58.",
+    "gbp_to_eur": 1.15,
+    "base_gbp": [
+      93,
+      80,
+      76,
+      63,
+      71,
+      69,
+      75,
+      65,
+      71,
+      77,
+      86,
+      81
+    ],
+    "by_hour_weekday_gbp": [
+      65,
+      61,
+      65,
+      86,
+      86,
+      76,
+      71,
+      75,
+      96,
+      105,
+      88,
+      74
+    ],
+    "by_hour_weekend_gbp": [
+      65,
+      59,
+      58,
+      61,
+      65,
+      61,
+      56,
+      59,
+      82,
+      94,
+      81,
+      67
+    ],
+    "gb_wind_gw": [
+      9,
+      9.5,
+      7.8,
+      7.1,
+      5.3,
+      6.5,
+      4.6,
+      6.5,
+      7.4,
+      8.3,
+      9.2,
+      10.8
+    ],
+    "gb_wind_sd_frac": 0.45,
+    "gb_wind_sd_min_gw": 2.5,
+    "gb_wind_tau_h": 30,
+    "per_gw_gbp": 2.97,
+    "site_r": 0.58,
+    "noise_sd_gbp": [
+      31.1,
+      24.3,
+      32.2,
+      34.1,
+      32.8,
+      38.5,
+      30.5,
+      37.7,
+      37,
+      30.4,
+      22.7,
+      26.7
+    ],
+    "noise_rho_h": 0.85,
+    "day_ahead_h": 11
+  },
+  "contract": {
+    "_ref": "CfD Allocation Round 7 (January 2026): fixed-bottom offshore wind at GBP 91.20/MWh (2024 prices) for 20 years; since AR4 nothing is paid in an hour the price is below zero",
+    "name": "CfD (AR7)",
+    "strike_eur": 105,
+    "years": 20
+  },
+  "faults": {
+    "_ref": "The ECN's five classes; rates from Carroll 2016 (6.8 minor repairs, 1.17 major repairs, 0.29 major replacements a turbine-year, 2-4 MW), Walgern 2025 (1.09 failures per MW-year offshore; 2.7 h per replacement, 1.5 h per other corrective visit on the turbine) and SPARTA (28.5 forced outages a turbine-year, most under 5 h: a remote reset). Our 15 MW turbine is beyond the datasets, so the rates are _tbc, tuned to land PBA in 92-97%. Parts after Walgern's most failure-prone subsystems offshore (pitch, control, lifting gear, converter) and Carroll's shares.",
+    "classes": {
+      "reset": {
+        "label": "Trip",
+        "per_turbine_year": 25,
+        "hours": [
+          3,
+          7
+        ],
+        "techs": 2,
+        "wind": 20,
+        "stop_share": 1,
+        "parts": [
+          "pitch system alarm",
+          "converter trip",
+          "grid fault ride-through",
+          "yaw misalignment",
+          "cooling pump trip",
+          "generator over-temperature",
+          "hydraulic pressure low",
+          "vibration sensor alarm",
+          "anemometer fault",
+          "pitch battery check"
+        ]
+      },
+      "inside": {
+        "label": "Repair inside",
+        "per_turbine_year": 5,
+        "hours": [
+          3,
+          7
+        ],
+        "techs": 2,
+        "wind": 20,
+        "stop_share": 0.5,
+        "parts": [
+          "pitch accumulator on blade A",
+          "pitch accumulator on blade B",
+          "pitch accumulator on blade C",
+          "converter IGBT module",
+          "cooling pump",
+          "slip ring",
+          "yaw brake pads",
+          "hydraulic hose",
+          "service lift",
+          "nacelle crane",
+          "contactor",
+          "UPS battery",
+          "fire detection",
+          "oil leak at the main bearing seal",
+          "nacelle hatch seal"
+        ]
+      },
+      "outside": {
+        "label": "Repair outside",
+        "per_turbine_year": 1,
+        "hours": [
+          3,
+          8
+        ],
+        "techs": 3,
+        "wind": 12,
+        "day": true,
+        "stop_share": 0.3,
+        "parts": [
+          "boat landing ladder",
+          "aviation light",
+          "anemometer on the nacelle roof",
+          "lightning receptor on a blade tip",
+          "transition piece door",
+          "helideck winch"
+        ]
+      },
+      "small": {
+        "label": "Small replacement",
+        "per_turbine_year": 0.7,
+        "hours": [
+          10,
+          24
+        ],
+        "techs": 3,
+        "wind": 10,
+        "stop_share": 1,
+        "parts": [
+          "yaw drive",
+          "cooling fan motor",
+          "main circuit breaker",
+          "pitch cylinder",
+          "hydraulic pump"
+        ]
+      },
+      "large": {
+        "label": "Large replacement",
+        "per_turbine_year": 0.07,
+        "hours": [
+          100,
+          130
+        ],
+        "techs": 9,
+        "wind": 12,
+        "stop_share": 1,
+        "jackup": true,
+        "parts": [
+          "blade",
+          "transformer in the nacelle",
+          "hub"
+        ]
+      },
+      "service": {
+        "label": "Annual service",
+        "per_turbine_year": 0,
+        "hours": [
+          96,
+          96
+        ],
+        "techs": 4,
+        "wind": 20,
+        "stop_share": 0,
+        "parts": [
+          "annual service"
+        ]
+      },
+      "drone": {
+        "label": "Blade inspection",
+        "per_turbine_year": 0,
+        "hours": [
+          1,
+          1
+        ],
+        "techs": 2,
+        "wind": 10,
+        "day": true,
+        "stop_share": 0,
+        "parts": [
+          "drone inspection of the blades"
+        ]
+      },
+      "blade": {
+        "label": "Blade repair",
+        "per_turbine_year": 0,
+        "hours": [
+          24,
+          24
+        ],
+        "techs": 3,
+        "wind": 10,
+        "day": true,
+        "warm": true,
+        "stop_share": 0,
+        "parts": [
+          "leading-edge repair"
+        ]
+      }
+    },
+    "year1_factor": 1.5,
+    "year1_classes": [
+      "reset",
+      "inside",
+      "outside",
+      "small"
+    ],
+    "_year1_note": "Year 1's infant mortality (Walgern's bathtub; SPARTA: forced outages fall through the first seven years from 2.6 a month): x1.5 _tbc; not the large replacements, which come with wear and peak in years 4-5, before the warranty ends (SPARTA)",
+    "reset": {
+      "delay_h": [
+        0.2,
+        0.6
+      ],
+      "success": 0.8,
+      "repeat_n": 3,
+      "repeat_h": 24,
+      "blind_damage": 0.15
+    },
+    "minor_stop_per_day": 0.02,
+    "_minor_note": "a minor left running (a leak, a hatch seal) stops the turbine after all at 2% a day _tbc: the price of waiting to bundle",
+    "_wear_note": "The main bearing and generator (large) and the converter's power module and the pitch motor (small) fail by wear (the wear block): the classes' random rates here are the rest (large 0.15 a turbine-year in all, small 1.2)",
+    "_scheduled_note": "service, drone and blade are the summer campaigns' work, never random: the annual service (~96 h of work for a team of 4 on a 15 MW turbine _tbc: Nordsee Ost took ~48 h per 6 MW turbine, Carroll's model 60 h with 3 technicians for 2-4 MW, scaled for 15 MW), a drone's blade inspection (~45 min: ORE Catapult) and a leading-edge repair by rope access (~1-2 days a blade; wind <= 10 m/s, dry and >= 15 C for epoxy)"
+  },
+  "jackup": {
+    "_ref": "Ziton's O&M jack-up standard rate, ~EUR 185k a day; 4-12 weeks' notice and ~5-8 days a job _tbc. She is on the map (Heron) and her booking is a standing order.",
+    "name": "Osprey",
+    "notice_days": 28,
+    "day_rate_eur": 185000,
+    "mobilisation_eur": 600000,
+    "jack_hs": 2,
+    "work_wind": 12,
+    "move_h": 10
+  },
+  "desk": {
+    "_ref": "The Ops desk plans the boats by its standing orders. A crew boat carries ~12 technicians in teams of 2-4 and gets ~7 useful hours of a 12-hour shift (Siemens Gamesa); Beacon is a hotel for ~40. The teams are called back as the sea reaches 95% of the boat's limit, or the forecast gives it under 60% as far ahead as fetching them all will take (an hour, and 45 minutes a team: the Watch's floor) _tbc.",
+    "orders": {
+      "resets": 2,
+      "blind": false,
+      "bundleCount": 3,
+      "bundleDays": 7,
+      "curtail": true,
+      "jackupBatch": 1,
+      "jackupDays": 0,
+      "strikeInspect": true,
+      "stormRide": true,
+      "cableOwn": true,
+      "margin": false,
+      "ladders": false
+    },
+    "ctv_techs": 12,
+    "sov_techs": 40,
+    "shift_h": 12,
+    "max_drops": 5,
+    "depart_before_sunrise_h": 1,
+    "last_depart_before_sunset_h": 5,
+    "recall_at": 0.95,
+    "plan_hour": 6,
+    "floors": [
+      0.8,
+      0.9,
+      0.95,
+      1
+    ],
+    "_plan_note": "The morning plan at 06:00 (UTC): the day runs from it to the next; a crew boat leaves no earlier (and no earlier than an hour before sunrise), so the summer's 12-hour shift is 06:00 to 18:00"
+  },
+  "story": {
+    "_ref": "The storyteller (after RimWorld's;: the rates set the averages, it decides when. It keeps the costly faults (the replacements) apart, and holds back a fault that would stop a turbine while too many are already down waiting; what it holds back comes later, so the year's counts stand. _tbc",
+    "default": "steady",
+    "personalities": {
+      "gentle": {
+        "rate": 0.8,
+        "gap_days": 6,
+        "pressure": 3
+      },
+      "steady": {
+        "rate": 1,
+        "gap_days": 2,
+        "pressure": 6
+      },
+      "hard": {
+        "rate": 1.25,
+        "gap_days": 0,
+        "pressure": 0
+      }
+    }
+  },
+  "wear": {
+    "_ref": "The fog of wear. Each turbine's drivetrain parts have a hidden health, falling with load (output / the mean load), more in a wake, less derated; at zero the part fails. Lives _tbc so the large failures stay ~0.15 a turbine-year and the small ~1.2 with the classes' random rest. Condition monitoring sees a failure months ahead (main bearing 12-24, generator 4-9), SCADA days ahead; its sensitivity trades misses for false alarms (a 2026 benchmark: 5 of 18 caught after cutting false alarms from 17 to 4).",
+    "parts": {
+      "main bearing": {
+        "cls": "large",
+        "life_years": 25,
+        "cms_months": [
+          12,
+          24
+        ],
+        "scada_days": [
+          7,
+          30
+        ],
+        "secondary": 0.3
+      },
+      "generator": {
+        "cls": "large",
+        "life_years": 25,
+        "cms_months": [
+          4,
+          9
+        ],
+        "scada_days": [
+          3,
+          14
+        ],
+        "secondary": 0.3
+      },
+      "converter power module": {
+        "cls": "small",
+        "life_years": 4,
+        "cms_months": [
+          0.5,
+          2
+        ],
+        "scada_days": [
+          1,
+          7
+        ],
+        "secondary": 0.2
+      },
+      "pitch motor": {
+        "cls": "small",
+        "life_years": 4,
+        "cms_months": [
+          1,
+          3
+        ],
+        "scada_days": [
+          2,
+          10
+        ],
+        "secondary": 0.2
+      }
+    },
+    "start_health": [
+      0.02,
+      1
+    ],
+    "mean_load": 0.55,
+    "wake_k": 0.1,
+    "derate": 0.7,
+    "derate_wear": 0.4,
+    "monitoring": {
+      "cms": true,
+      "cost_per_turbine_year": 6000,
+      "sensitivity": "calibrated",
+      "settings": {
+        "sensitive": {
+          "detect": 0.95,
+          "false_per_turbine_year": 0.3,
+          "label": "sensitive: sees nearly every failure, with many false alarms"
+        },
+        "calibrated": {
+          "detect": 0.6,
+          "false_per_turbine_year": 0.06,
+          "label": "calibrated: few false alarms, more misses"
+        }
+      },
+      "scada_detect": 0.5,
+      "forecast_sd": 0.35,
+      "band": [
+        0.5,
+        1.8
+      ]
+    },
+    "inspect_hours": 3,
+    "inspect_techs": 2
+  },
+  "spares": {
+    "_ref": "The large parts on the shelf (the OEM's pool under the service agreement holds one of each at the start) and the small kits. Without one a large part takes its lead time, and the jack-up can't start before it comes; a spare used is reordered. Lead times and holding costs _tbc.",
+    "large": {
+      "main bearing": {
+        "lead_days": 84,
+        "hold_eur_year": 45000
+      },
+      "generator": {
+        "lead_days": 112,
+        "hold_eur_year": 80000
+      },
+      "blade": {
+        "lead_days": 70,
+        "hold_eur_year": 40000
+      },
+      "transformer in the nacelle": {
+        "lead_days": 120,
+        "hold_eur_year": 30000
+      },
+      "hub": {
+        "lead_days": 150,
+        "hold_eur_year": 50000
+      },
+      "substation transformer": {
+        "lead_days": 300,
+        "hold_eur_year": 350000
+      }
+    },
+    "start": {
+      "main bearing": 1,
+      "generator": 1,
+      "blade": 1,
+      "transformer in the nacelle": 1,
+      "hub": 1,
+      "substation transformer": 0
+    },
+    "small_stock": 6,
+    "small_lead_days": 7,
+    "small_hold_eur_year": 3000
+  },
+  "birds": {
+    "_ref": "Migration curtailment after the Dutch rule (Borssele and Egmond aan Zee since 2023;: a forecast two days ahead calls a night-time migration peak, and the farm idles at <= 2 rpm for some hours (a consent condition: not paid). Our seasons, nights and hours _tbc for the Celtic Sea; nights are drawn among the calm ones, as birds fly in fair weather.",
+    "seasons": [
+      [
+        3,
+        20,
+        5,
+        20
+      ],
+      [
+        9,
+        15,
+        11,
+        15
+      ]
+    ],
+    "nights": 5,
+    "calm_ms": 8,
+    "from_h": 22,
+    "hours": 6,
+    "notice_h": 48
+  },
+  "campaigns": {
+    "_ref": "The summer campaigns. The annual service is the warranty's: one a turbine a year, ~96 h of a team of 4's work _tbc, the turbine stopped while they work; a turbine missing it costs the warranty's penalty _tbc, and a serviced turbine trips and needs repairs less (x0.8 _tbc). Blade leading-edge erosion: categories 0-5 (category 2 costs up to ~2% of energy, 4 up to ~5%), rising with rain at tip speed; each turbine's own rate (its coating), a new farm's start _tbc; repair wins back ~1.5-2% (ORE Catapult BLEEP). Erosion-safe mode slows the rotor in heavy rain (Ripoll et al. 2023).",
+    "service": {
+      "start": [
+        4,
+        15
+      ],
+      "deadline": [
+        9,
+        30
+      ],
+      "missed_eur": 40000,
+      "fault_factor": 0.8
+    },
+    "blades": {
+      "rate": 0.0005,
+      "heavy_k": 4,
+      "factor": [
+        0.5,
+        1.5
+      ],
+      "start_cat": [
+        0.4,
+        2.4
+      ],
+      "loss": [
+        0,
+        0.005,
+        0.015,
+        0.03,
+        0.05,
+        0.08
+      ],
+      "drones": [
+        6,
+        1
+      ],
+      "repair_at": 3,
+      "repair_h_per_cat": 12,
+      "repaired_cat": 0.5,
+      "warm_c": 15,
+      "safe_cap": 0.6,
+      "safe_wear": 0.3
+    }
+  },
+  "techs": {
+    "_ref": "Technicians on shift: a pool every boat's teams come from (the boats' seats and berths are the other limit): 16 of the farm's own on a shift _tbc, enough for a winter's corrective work, not for a summer's service besides. Summer contractors at GBP 300-400 a day, dearer booked late, and booked at the last moment only some come _tbc.",
+    "base": 16,
+    "rates": [
+      {
+        "days": 60,
+        "eur": 380
+      },
+      {
+        "days": 30,
+        "eur": 460
+      },
+      {
+        "days": 0,
+        "eur": 600
+      }
+    ],
+    "short_days": 14,
+    "short_share": 0.5,
+    "offers": [
+      8,
+      16,
+      24
+    ],
+    "boat": {
+      "id": "ctv3",
+      "name": "Kestrel",
+      "class": "ctv",
+      "berth": "G",
+      "techs": 12
+    },
+    "_boat_note": "A summer charter: a crew boat with a team of 12 contractors, at the yard's berth (free in operations), her day rate (rules' vessels ctv3) while the hire runs _tbc"
+  },
+  "crises": {
+    "_ref": "The crises. Cables: ~0.003 failures a km a year across European farms (Strathclyde 2019, via IMCA), 46% from installation damage (ORE Catapult): a cable's inherited record (days exposed, the sea at its lay, repairs) and a cover that storms wear away weight which cable, the farm's rate kept. Array repairs ~40 days, export ~60 (IMCA); the joint wants a 5-7 day window at Hs ~1-1.5 (Thanet). A spare transformer turns 8-12 months offshore into weeks. Lightning ~1 strike a turbine-year, ~8 damaging events per 100 turbine-years (TNO). A serial defect once in a warranty (Vineyard Wind 2024; Orsted's CPS 2021). Numbers marked _tbc are ballparks.",
+    "cables": {
+      "rate_km_year": 0.003,
+      "record": {
+        "exposed_days_mean": 6,
+        "lay_hs": [
+          0.6,
+          2
+        ],
+        "repaired_share": 0.06,
+        "cover_m": [
+          0.7,
+          1.8
+        ]
+      },
+      "risk": {
+        "per_exposed_day": 0.05,
+        "lay_hs_over": 1.2,
+        "per_lay_hs": 1.5,
+        "repaired": 2,
+        "exposed": 5,
+        "exposed_m": 0.3
+      },
+      "scour_m_per_storm_h": 0.002,
+      "storm_hs": 4,
+      "locate": {
+        "days": 2,
+        "hours": 18,
+        "hs": 2.5
+      },
+      "own": {
+        "days": 10,
+        "mobilisation_eur": 800000
+      },
+      "insurance": {
+        "days": 35,
+        "deductible_eur": 2500000
+      },
+      "joint": {
+        "hours": 120,
+        "limit": "cable_joint",
+        "mid": "cable_joint_mid"
+      },
+      "bury": {
+        "hours": 24,
+        "limit": "cable_bury"
+      },
+      "survey": {
+        "per_cable_h": 3,
+        "hs": 2.5,
+        "day_rate_eur": 35000,
+        "rock_eur": 400000,
+        "rock_k": 0.2
+      }
+    },
+    "export": {
+      "rate_km_year": 0.0015,
+      "circuits": 2,
+      "share": 0.5,
+      "days": 21,
+      "joint_h": 120,
+      "joint_hs": 2
+    },
+    "transformer": {
+      "per_year": 0.01,
+      "warn_months": [
+        3,
+        8
+      ],
+      "share": 0.5,
+      "spare_days": 30,
+      "lift_h": 72,
+      "lift_hs": 1.5
+    },
+    "lightning": {
+      "per_turbine_year": 1,
+      "damage": 0.08,
+      "worse": 0.4,
+      "repair_h": 30,
+      "worse_days": [
+        3,
+        30
+      ],
+      "inspect_h": 2
+    },
+    "storm": {
+      "hs": 4.5,
+      "ride_hs": 6,
+      "call_h": 24,
+      "tired": 0.85,
+      "tired_h": 24
+    },
+    "serial": {
+      "per_year": 0.15,
+      "bulletin_days": 14,
+      "inspect_h": 6,
+      "techs": 3,
+      "derate": 0.8,
+      "defective": 0.15,
+      "exchange": 0.03,
+      "fix_h": 24,
+      "oem_days": 30
+    }
+  },
+  "warranty": {
+    "_ref": "The OEM's service and availability agreement for years 1-5 (Clifford Chance 2017;: an annual fee (here the technicians' and parts' lines), a warranted time-based availability with liquidated damages below it, capped at a share of the fee; relief when the sea is worse than the contract assumed. At its end: renew with the OEM, an independent provider with an energy-based guarantee (Trianel Borkum to Deutsche Windtechnik, 2025), or in-house. Terms _tbc.",
+    "tba": 0.97,
+    "relief_hs": 2,
+    "ld_cap_share": 0.2,
+    "fee_lines": [
+      "technicians",
+      "parts"
+    ],
+    "renewal_fee_k": 1.1,
+    "isp_fee_k": 0.8,
+    "isp_pba": 0.95,
+    "inhouse_tech_eur_year": 95000,
+    "inhouse_parts_k": 0.9
+  },
+  "electrical_loss": 0.025,
+  "_electrical_note": "array, offshore substation and export cable losses, ~2-3% of output _tbc",
+  "fleet": [
+    "ctv1",
+    "ctv2",
+    "sov"
+  ],
+  "_fleet_note": "Swift and Tern (the crew boats) and Beacon (the SOV) on charter all year; the Ops desk plans their runs",
+  "costs": {
+    "_ref": ", the game's P&L for one year (540 MW off Cornwall), per MW a year _tbc; the vessels' day rates and fuel come from their terms (east-front.json)",
+    "per_mw_year": {
+      "transmission": 16000,
+      "insurance": 12000,
+      "control": 9300,
+      "technicians": 14000,
+      "parts": 10000,
+      "port": 4600
+    },
+    "seabed_rent_share": 0.02
+  },
+  "marine_steps": 1,
+  "charters": {
+    "_ref": "The fleet is the year's big decision. The ECN's study of a 720 MW farm 50 km out: CTVs alone 95.0% time-based availability, CTVs and a helicopter 95.8% (the cheapest), an SOV 95.9%. Off Cornwall the crew boats' winter is far worse (35% of days with a CTV window, 51-68% in the North Sea). A SWATH transfers to Hs 2.0-2.5 at ~EUR 7,000 a day _tbc. An SOV charter is changed on a month's notice, a crew boat's on two weeks' _tbc. Swift and Tern are the farm's own, on long-term charter.",
+    "winter": [
+      10,
+      3
+    ],
+    "vessels": {
+      "sov": {
+        "notice_days": 30,
+        "plan": {
+          "winter": true,
+          "summer": true
+        }
+      },
+      "swath": {
+        "notice_days": 14,
+        "plan": {
+          "winter": false,
+          "summer": false
+        }
+      }
+    },
+    "swath": {
+      "id": "swath",
+      "name": "Petrel",
+      "class": "ctv",
+      "berth": "C",
+      "hs": 2,
+      "hs_night": 1.6
+    }
+  },
+  "safety": {
+    "_ref": "G+ 2024: 245 high-potential incidents in 79 million hours worked; transfers and dropped objects lead. The near misses are G+'s categories: a transfer near the limit, a team picked up in the window's last hour (called back as the sea rose), a rough crossing (SPOWTT: 52% of CTV trips brought some seasickness, ~20% of technicians felt unsafe starting work; eta ~0.8), marine growth on a ladder (it grows through the warm months). The chances and the incident's weight are placeholders _tbc, set so that a careful year has a few near misses and seldom an incident.",
+    "margin": 0.9,
+    "near": {
+      "transfer": 0.12,
+      "late": 0.15,
+      "rough": 0.06,
+      "ladder": 0.1
+    },
+    "rough_hs": 1.2,
+    "rough_eta": 0.85,
+    "growth_day": [
+      0.001,
+      0.001,
+      0.002,
+      0.004,
+      0.008,
+      0.012,
+      0.014,
+      0.014,
+      0.01,
+      0.006,
+      0.003,
+      0.001
+    ],
+    "fouled": 0.5,
+    "clean_h": 1.5,
+    "incident": {
+      "per_near": 0.02,
+      "run": 5,
+      "window_days": 30,
+      "stand_down_h": 24,
+      "cost_eur": 150000
+    },
+    "remark_h": 48
+  }
+}

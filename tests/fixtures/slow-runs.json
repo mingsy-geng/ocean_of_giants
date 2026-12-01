@@ -1,0 +1,35 @@
+{
+ "careful-built": {
+  "aborts": 7,
+  "breaches": 0,
+  "cost": 101370978.14880146,
+  "days": 109.66666666663015,
+  "done": true,
+  "exportLiveDay": 16.85208333333437,
+  "faults": 22,
+  "firstPowerDay": 34.74375000000229,
+  "holds": 8,
+  "spreads": "4d66344b514de7c8",
+  "store": "a60fb5aa1f088f6c",
+  "storms": 8
+ },
+ "farm-tight": {
+  "aborts": 19,
+  "breaches": 0,
+  "cost": 135581738.83713463,
+  "days": 138.55208333329682,
+  "done": true,
+  "exportLiveDay": 18.993750000001523,
+  "faults": 32,
+  "firstPowerDay": 33.40416666666895,
+  "holds": 9,
+  "spreads": "1af0e2dbbcf33201",
+  "store": "37de4acd322fee84",
+  "storms": 12
+ },
+ "operate-year-7": {
+  "net": 166791919.61352706,
+  "report": "f702520438bd8a7c",
+  "store": "42052f017d7bade4"
+ }
+}

@@ -1,0 +1,4 @@
+{
+  "_about": "A patch on the core rules (east-front.json): only the keys named change.",
+  "limits": { "tow": { "hs": 3.0 } }
+}

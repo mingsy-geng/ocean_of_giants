@@ -1,0 +1,274 @@
+/* ---- the Watch: the planning table (in the board's place), the watch running, the handover ---- */
+#hud.mode-watch #board,
+#hud.mode-watch #fold {
+  display: none !important;
+}
+#watchplan .later {
+  border-top: 1px dashed color-mix(in srgb, var(--ink) 18%, transparent);
+  padding-top: 3px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+#watchplan .later a {
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: underline;
+  color: var(--ink);
+}
+#watchplan {
+  left: 10px;
+  right: 252px;
+  bottom: 9px;
+  max-height: 470px;
+  padding: 6px 10px 8px;
+  font-size: 11.5px;
+  display: flex;
+  flex-direction: column;
+}
+#watchplan .hd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+#watchplan .hd h3 {
+  margin: 0;
+}
+#watchplan .hd h3 small {
+  font: 400 11px var(--font-body);
+  color: var(--sepia);
+}
+#watchplan .hd .sp {
+  margin-left: auto;
+}
+#watchplan .tot {
+  color: var(--ink-2);
+}
+#watchplan b.no {
+  color: var(--red-2);
+}
+#watchplan .rows {
+  overflow-y: auto;
+}
+#watchplan .row {
+  display: grid;
+  grid-template-columns: 150px 270px 870px;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  border-top: 1px dashed color-mix(in srgb, var(--ink) 18%, transparent);
+}
+#watchplan .row.hdr {
+  border-top: 0;
+}
+#watchplan .row.down .tlc {
+  opacity: 0.55;
+}
+#watchplan .row.under .nm b::after {
+  content: ' ⚠';
+  color: var(--red-2);
+}
+#watchplan .row.off {
+  color: var(--muted);
+}
+#watchplan .nm {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+#watchplan .nm a {
+  cursor: pointer;
+  color: var(--ink);
+}
+#watchplan .nm small {
+  font-size: 10px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#watchplan .nm small.blk {
+  color: var(--red-2);
+}
+#watchplan .nm small a {
+  font-weight: 700;
+  text-decoration: underline;
+}
+#watchplan .ctl {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+}
+#watchplan .seg button {
+  font-size: 10.5px;
+  padding: 0 6px;
+  border-radius: 0;
+  margin-left: -2px;
+  box-shadow: none;
+}
+#watchplan .seg button:first-child {
+  border-radius: 7px 0 0 7px;
+  margin-left: 0;
+}
+#watchplan .seg button:last-child {
+  border-radius: 0 7px 7px 0;
+}
+#watchplan .num {
+  font-size: 10.5px;
+  color: var(--ink-2);
+}
+#watchplan .num a {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0 3px;
+  color: var(--ink);
+}
+#watchplan .num b {
+  color: var(--ink);
+}
+#watchplan svg.tl,
+#watchreport svg {
+  display: block;
+  font: 9.5px var(--font-body);
+}
+#watchplan svg .lab,
+#watchreport svg .lab {
+  fill: var(--ink-2);
+  font-size: 9.5px;
+}
+#watchplan svg text {
+  fill: var(--ink-2);
+}
+#watchplan svg .bl {
+  fill: var(--ink);
+  font-size: 9.5px;
+}
+#watchplan svg .sb {
+  fill: var(--muted);
+  font-size: 9px;
+}
+#watchrun {
+  left: 50%;
+  top: 72px;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+  border-radius: 10px;
+}
+#watchrun .bar {
+  display: block;
+  width: 160px;
+  height: 7px;
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+#watchrun .bar i {
+  display: block;
+  height: 100%;
+  background: var(--teal);
+}
+#watchreport {
+  width: 900px;
+  font-size: 12px;
+}
+#watchreport h2 {
+  font: 700 21px var(--display);
+  margin: 0 0 6px;
+}
+#watchreport .story {
+  margin: 0 0 6px;
+  line-height: 1.45;
+}
+#watchreport .sea {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+#watchreport .sea > div {
+  border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--surface-bright) 35%, transparent);
+}
+#watchreport .sw {
+  display: inline-block;
+  width: 16px;
+  height: 0;
+  vertical-align: middle;
+  margin: 0 4px 0 6px; /* (apart from the words either side) */
+}
+#watchreport .sw.ink {
+  border-top: 2.5px solid var(--ink);
+}
+#watchreport .sw.dash {
+  border-top: 2px dashed var(--teal);
+}
+#watchreport table {
+  width: 100%;
+  border-collapse: collapse;
+}
+#watchreport th,
+#watchreport td {
+  text-align: left;
+  padding: 2px 5px;
+  border-bottom: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent);
+  vertical-align: middle;
+}
+#watchreport th {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sepia);
+}
+#watchreport .n {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#watchplan [data-bar] {
+  cursor: grab;
+}
+#watchplan [data-bar]:hover rect {
+  stroke: var(--teal);
+  stroke-width: 2;
+}
+#watchplan.dragging,
+#watchplan.dragging * {
+  cursor: grabbing;
+}
+#hud > .dragtip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  padding: 2px 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 7px;
+  background: var(--surface-hi);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  z-index: 9;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 40%, transparent);
+}
+#watchplan .fold {
+  cursor: pointer;
+  display: inline-block;
+  width: 16px;
+  text-align: center;
+  color: var(--ink);
+}
+#watchplan.folded .row,
+#watchplan.folded .rows,
+#watchplan.folded .later {
+  display: none;
+}
+#watchplan.folded .hd {
+  margin-bottom: 0;
+}

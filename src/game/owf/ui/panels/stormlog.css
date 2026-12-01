@@ -1,0 +1,74 @@
+/* ---- the storm's logbook ---- */
+#stormlog {
+  width: 620px;
+  font-size: 12.5px;
+}
+#stormlog h2 {
+  font: 700 21px var(--display);
+  margin: 0 0 6px;
+}
+#stormlog .story {
+  margin: 0 0 8px;
+  line-height: 1.45;
+}
+#stormlog .slchart {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: color-mix(in srgb, var(--surface-bright) 35%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 8px;
+  font: 10px var(--font-body);
+  fill: var(--ink-2);
+}
+#stormlog .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 5px 0 8px;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+#stormlog .sw {
+  display: inline-block;
+  width: 16px;
+  height: 0;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+#stormlog .sw.ink {
+  border-top: 2.5px solid var(--ink);
+}
+#stormlog .sw.dash {
+  border-top: 2px dashed var(--teal);
+}
+#stormlog .sw.win {
+  height: 10px;
+  background: color-mix(in srgb, var(--highlight) 50%, transparent);
+}
+#stormlog .sw.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+#stormlog table {
+  width: 100%;
+  border-collapse: collapse;
+}
+#stormlog th,
+#stormlog td {
+  text-align: left;
+  padding: 2px 6px;
+  border-bottom: 1px dashed color-mix(in srgb, var(--ink) 25%, transparent);
+}
+#stormlog th {
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sepia);
+}
+#stormlog .n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

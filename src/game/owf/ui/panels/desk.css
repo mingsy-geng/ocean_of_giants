@@ -1,0 +1,121 @@
+/* ---- the command desk: your vessels by exception, on the left below the notices ---- */
+#desk {
+  left: 10px;
+  bottom: 318px;
+  width: 300px;
+  max-height: 430px;
+  overflow-y: auto;
+  padding: 7px 10px 8px;
+  font-size: 12px;
+}
+#desk h3 {
+  margin: 0 0 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+#desk h3 a.fold {
+  cursor: pointer;
+  width: 16px;
+  text-align: center;
+  color: var(--ink);
+}
+#desk.folded {
+  max-height: none;
+  padding-block: 4px;
+}
+#desk.folded h3 {
+  margin: 0;
+}
+#desk h3 b.hot {
+  color: var(--red-2);
+}
+#desk h3 small {
+  font: 400 11px var(--font-body);
+  color: var(--sepia);
+}
+#desk .row {
+  position: relative;
+  padding: 4px 0 4px 6px;
+  border-left: 3px solid transparent;
+  border-top: 1px dashed color-mix(in srgb, var(--ink) 25%, transparent);
+}
+#desk .row.call {
+  border-left-color: var(--sun-2);
+  background: color-mix(in srgb, var(--highlight) 16%, transparent);
+}
+#desk .row a {
+  cursor: pointer;
+  color: var(--ink);
+  text-decoration: none;
+}
+#desk .burn {
+  position: absolute;
+  right: 2px;
+  top: 4px;
+  font-variant-numeric: tabular-nums;
+  color: var(--sepia);
+}
+#desk .sub {
+  color: var(--ink-2);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+#desk .behind {
+  color: var(--red-2);
+}
+#desk a.ord {
+  display: inline-block;
+  margin-top: 2px;
+  border: 1.5px solid var(--line);
+  border-radius: 7px;
+  padding: 0 6px;
+  font-size: 11px;
+  background: var(--surface-hi);
+}
+#desk .sec {
+  margin-top: 6px;
+  border-top: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  padding-top: 5px;
+}
+#desk .cap {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: 10px;
+}
+#desk .chip {
+  margin-top: 4px;
+  padding: 3px 6px;
+  border: 1.5px solid var(--green-2);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--good) 18%, transparent);
+  font-size: 11.5px;
+}
+#desk .chip.armed {
+  background: color-mix(in srgb, var(--good) 42%, transparent);
+}
+#desk .chip a {
+  float: right;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--green-2);
+}
+#desk .watch {
+  margin-top: 6px;
+  padding: 4px 6px;
+  border: 1.5px solid var(--red-2);
+  border-radius: 8px;
+  background: var(--x-fbe7df);
+  font-size: 11.5px;
+}
+#desk .foot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--ink-2);
+  font-size: 11px;
+}
+#desk .foot a {
+  cursor: pointer;
+  text-decoration: underline;
+}

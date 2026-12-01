@@ -1,0 +1,196 @@
+/* The Chart Room's tour: the room dimmed but for the spotlight, and the advisor's card beside it. */
+#tour {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+.tour-block {
+  position: absolute;
+  inset: 0;
+}
+#tour.free .tour-block {
+  background: color-mix(in srgb, var(--x-05141c) 62%, transparent);
+}
+.tour-spot {
+  position: absolute;
+  border: 3px solid var(--sun);
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 200vmax color-mix(in srgb, var(--x-05141c) 62%, transparent),
+    0 0 24px 4px color-mix(in srgb, var(--highlight) 55%, transparent);
+  pointer-events: none;
+  transition:
+    left 0.35s ease,
+    top 0.35s ease,
+    width 0.35s ease,
+    height 0.35s ease;
+  animation: tourpulse 1.8s ease-in-out infinite;
+}
+#tour.free .tour-spot {
+  display: none;
+}
+@keyframes tourpulse {
+  50% {
+    border-color: var(--x-fff0b8);
+  }
+}
+.tour-card {
+  position: absolute;
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: 14px 16px 12px;
+  transition:
+    left 0.35s ease,
+    top 0.35s ease;
+}
+.tour-card.wide {
+  width: min(720px, calc(100vw - 24px));
+}
+.tour-card header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tour-card header small {
+  color: var(--sepia);
+  font-style: italic;
+}
+.tour-card h3 {
+  margin: 0;
+  font: 800 20px/1.15 var(--display);
+}
+.tour-n {
+  margin-left: auto;
+  align-self: flex-start;
+  font-size: 12px;
+  color: var(--muted);
+}
+.tour-face {
+  width: 58px;
+  height: 58px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper-2);
+  object-fit: cover;
+  flex: none;
+}
+.tour-card.speaking .tour-face {
+  animation: tourtalk 0.9s ease-in-out infinite;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-2) 45%, transparent);
+}
+@keyframes tourtalk {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-2) 20%, transparent);
+  }
+}
+.tour-card p {
+  margin: 10px 0 8px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.tour-img {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+.tour-road {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+.tour-road figure {
+  margin: 0;
+  text-align: center;
+  font: 700 12px var(--display);
+}
+.tour-road img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+}
+.tour-road figure.cr img {
+  border-color: var(--teal);
+  box-shadow: 0 3px 0 var(--teal);
+}
+.tour-road figure.sea img {
+  border-color: var(--orange);
+  box-shadow: 0 3px 0 var(--orange);
+}
+.tour-roadkey {
+  display: grid;
+  grid-template-columns: 5fr 2fr;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 11px;
+  text-align: center;
+}
+.tour-roadkey .cr {
+  border-top: 2px solid var(--teal);
+  color: var(--teal);
+}
+.tour-roadkey .sea {
+  border-top: 2px solid var(--orange);
+  color: var(--x-b4561a);
+}
+.tour-dots {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin: 4px 0 10px;
+}
+.tour-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 20%, transparent);
+}
+.tour-dots i.done {
+  background: var(--teal);
+}
+.tour-dots i.on {
+  background: var(--sun-2);
+  outline: 2px solid var(--ink);
+}
+.tour-card footer {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.tour-card footer span {
+  flex: 1;
+}
+#tour-offer {
+  position: fixed;
+  left: 50%;
+  /* (above the chart's hint line) */
+  bottom: 56px;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  max-width: calc(100vw - 24px);
+  font-size: 14px;
+  animation: tourin 0.5s ease;
+}
+#tour-offer img {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper-2);
+}
+@keyframes tourin {
+  from {
+    transform: translate(-50%, 30px);
+    opacity: 0;
+  }
+}

@@ -1,0 +1,2 @@
+# The fast test suite before a push.
+[ -d node_modules ] && npm test --silent

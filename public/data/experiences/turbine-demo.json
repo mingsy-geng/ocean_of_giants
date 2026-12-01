@@ -1,0 +1,205 @@
+{
+  "id": "turbine-demo",
+  "name": "A turbine goes in",
+  "about": "A three-minute guided demo of a turbine going in, for a kiosk: the seabed surveyed, the pile loaded and driven (the noise, the bubble curtain), Sea Giant lifting the tower, the nacelle and the blades. Beats as data, played by the director (src/shell/experience.ts); each beat's narration is public/voice/demo/<beat>.mp3.",
+  "kind": "demo",
+  "address": "?mode=classic&seed=5&rings=3&play&paused&noon",
+  "auto": 0.6,
+  "kiosk": {
+    "idle_s": 45,
+    "pause_s": 6,
+    "title": "Ocean of Giants · a turbine goes in"
+  },
+  "beats": [
+    {
+      "id": "intro",
+      "seconds": 17,
+      "rate": 0.3,
+      "orbit": 0.048,
+      "zoom": -110,
+      "camera": {
+        "at": "farm",
+        "dist": 4300,
+        "yaw": -0.95,
+        "pitch": 0.4
+      },
+      "caption": "Day one, at dawn: the open sea where thirty-six giants will stand.",
+      "say": "Day one, at dawn. Forty kilometres out, this is the open sea where thirty-six giants will stand."
+    },
+    {
+      "id": "survey",
+      "seconds": 18,
+      "rate": 0.6,
+      "orbit": 0.03,
+      "cut": {
+        "crew": "survey",
+        "step": "line",
+        "into": 1.0
+      },
+      "lens": [
+        "survey"
+      ],
+      "camera": {
+        "at": "vessel:survey",
+        "follow": true,
+        "dist": 950,
+        "yaw": -0.4,
+        "pitch": 0.75
+      },
+      "caption": "Sounder maps the seabed first: every turbine needs ground it can stand on.",
+      "say": "First, Sounder maps the seabed. Every turbine needs ground it can stand on, and the sea hides boulders, sand waves and wrecks."
+    },
+    {
+      "id": "quay",
+      "seconds": 17,
+      "rate": 0.6,
+      "orbit": 0.036,
+      "cut": {
+        "crew": "fiv",
+        "step": "load",
+        "into": 1.2
+      },
+      "camera": {
+        "at": "quay"
+      },
+      "caption": "At the quay, the monopiles come in by barge, and Anvil loads them.",
+      "say": "At the quay, the monopiles come in by barge. Anvil, the installation vessel, takes four on deck at a time."
+    },
+    {
+      "id": "piling",
+      "seconds": 17,
+      "rate": 0.06,
+      "orbit": 0.036,
+      "cut": {
+        "crew": "fiv",
+        "step": "soft"
+      },
+      "lens": [
+        "noise"
+      ],
+      "camera": {
+        "at": "vessel:fiv",
+        "dist": 2300,
+        "yaw": -0.5,
+        "pitch": 0.62
+      },
+      "caption": "The hammer drives each pile into the seabed. Its noise travels far under water.",
+      "say": "Then the hammer. It drives each pile thirty metres into the seabed, and its noise carries for miles under water."
+    },
+    {
+      "id": "curtain",
+      "seconds": 17,
+      "rate": 0.06,
+      "orbit": 0.06,
+      "lens": [
+        "under",
+        "noise"
+      ],
+      "camera": {
+        "at": "vessel:fiv",
+        "dist": 520,
+        "yaw": 0.4,
+        "pitch": 0.22
+      },
+      "caption": "A curtain of bubbles round the pile softens the sound for the porpoises.",
+      "say": "Below the surface, a curtain of bubbles rings the pile. It softens the sound for the porpoises and the seals."
+    },
+    {
+      "id": "tower",
+      "seconds": 18,
+      "rate": 1.5,
+      "orbit": 0.06,
+      "cut": {
+        "crew": "wtiv",
+        "step": "tower",
+        "into": 2.3
+      },
+      "camera": {
+        "at": "turbine",
+        "dx": -50,
+        "dz": 20,
+        "y": 60,
+        "dist": 700,
+        "yaw": -0.9,
+        "pitch": 0.22
+      },
+      "caption": "Sea Giant jacks herself out of the sea beside the pile, and lifts the tower.",
+      "say": "Now Sea Giant. She jacks herself up out of the water beside the pile, a steady platform, and lifts the tower into place."
+    },
+    {
+      "id": "nacelle",
+      "seconds": 17,
+      "rate": 1.5,
+      "orbit": 0.06,
+      "cut": {
+        "crew": "wtiv",
+        "step": "nacelle",
+        "into": 2.8
+      },
+      "camera": {
+        "at": "turbine",
+        "dx": -50,
+        "dz": 20,
+        "y": 110,
+        "dist": 640,
+        "yaw": -0.4,
+        "pitch": 0.18
+      },
+      "caption": "Then the nacelle: the generator, as heavy as a jumbo jet, a hundred metres up.",
+      "say": "Then the nacelle: the generator, as heavy as a jumbo jet, set down a hundred metres above the waves."
+    },
+    {
+      "id": "blade",
+      "seconds": 20,
+      "rate": 0.24,
+      "orbit": 0.024,
+      "cut": {
+        "crew": "wtiv",
+        "step": "blade1",
+        "into": 1.0
+      },
+      "camera": {
+        "at": "turbine",
+        "dx": 10,
+        "dz": -10,
+        "y": 125,
+        "dist": 400,
+        "yaw": 2.3,
+        "pitch": 0.14
+      },
+      "caption": "And the blades, one by one, root first into the hub. The wind must be gentle.",
+      "say": "And the blades, one at a time, root first into the hub. Each is longer than a football pitch, so the wind must be gentle."
+    },
+    {
+      "id": "standing",
+      "seconds": 17,
+      "rate": 0.9,
+      "orbit": 0.036,
+      "cut": {
+        "hours": 10
+      },
+      "camera": {
+        "at": "here",
+        "dist": 1500,
+        "yaw": 0.3,
+        "pitch": 0.3
+      },
+      "caption": "Jacked down and on to the next: one turbine standing.",
+      "say": "She jacks down, and moves on to the next. One turbine is standing."
+    },
+    {
+      "id": "farm",
+      "seconds": 20,
+      "rate": 3,
+      "orbit": 0.05,
+      "camera": {
+        "at": "farm",
+        "dist": 3800,
+        "yaw": 0.4,
+        "pitch": 0.5
+      },
+      "caption": "Thirty-five to go: a summer of weather windows, storms and calls to make.",
+      "say": "Thirty-five to go. A summer of weather windows, storms and calls to make, and you make them. This is Ocean of Giants."
+    }
+  ]
+}

@@ -1,0 +1,686 @@
+/* The paper theme: the tokens,
+   fonts and the base elements every panel uses. The tokens are the paper skin's: every colour in the
+   interface is one of them, so a skin (public/data/skins/) restyles it all; the older names stay as aliases. */
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/Fraunces.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson';
+  src: url('/fonts/AtkinsonHyperlegible-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+:root {
+  /* role tokens (docs/architecture.md section 12): what a skin sets */
+  --surface: #f4e9d8;
+  --surface-2: #ebdcc2;
+  --surface-board: #f4e8d8;
+  --surface-hi: #fbf4e6;
+  --surface-bright: #ffffff;
+  --ink: #1c2b3a;
+  --ink-2: #3a4150;
+  --line: #24383c;
+  --ink-muted: #6f6a62;
+  --sepia: #7a6448;
+  --accent: #175b66;
+  --accent-2: #3fb8af;
+  --highlight: #f5c542;
+  --highlight-2: #e2ae2e;
+  --warn: #e8762c;
+  --good: #71be70;
+  --good-2: #2f7d3a;
+  --bad: #e0645a;
+  --bad-2: #b2453c;
+  --backdrop: #0b1b24;
+  /* text drawn straight on the key art or the world (the menu's title): light in every skin */
+  --on-art: #f4e9d8;
+  --on-art-2: #f1dfbf;
+  /* text on a bright fill (a bar, a chip, the control that is on, a GO): dark in every skin, as the fills stay bright */
+  --on-fill: #1c2b3a;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Atkinson', system-ui, sans-serif;
+  --font-number: 'Fraunces', Georgia, serif;
+  /* the scrollbars: their gutter (the browser's own width, so no text moves), and their colours from the roles (a skin
+     may set them, and shape them in its sheet) */
+  --scroll-size: 15px;
+  --scroll-track: var(--surface-2);
+  --scroll-thumb: var(--surface-hi);
+  --scroll-thumb-hover: var(--highlight);
+  --scroll-line: var(--line);
+  --radius: 12px;
+  --border: 2px;
+  /* the chart palette: a running turbine's green (by output, low to high), the sites by stage, the cables by phase */
+  --run-lo: #badbb3;
+  --run-hi: #52a329;
+  --site-future: #a9d6cf;
+  --site-monopile: #b0552f;
+  --site-tp: #f5b13d;
+  --site-building: #f26b21;
+  --site-installed: #d9e4e6;
+  --site-live: #eef6f3;
+  --cable-planned: #f4e9d8;
+  --cable-laid: #f26b21;
+  --cable-buried: #0b4a56;
+  --cable-live: #ffc94a;
+  --cable-damaged: #d7262b;
+  /* paper's other colours, by value: a skin may set them (night-watch derives them) */
+  --x-000000: #000000;
+  --x-041016: #041016;
+  --x-05141c: #05141c;
+  --x-071f29: #071f29;
+  --x-0a141e: #0a141e;
+  --x-0e4652: #0e4652;
+  --x-0e5e6f: #0e5e6f;
+  --x-10505e: #10505e;
+  --x-1b6e78: #1b6e78;
+  --x-1b7482: #1b7482;
+  --x-1d2b20: #1d2b20;
+  --x-1e6f7b: #1e6f7b;
+  --x-22343a: #22343a;
+  --x-24386e: #24386e;
+  --x-283c78: #283c78;
+  --x-2c6e73: #2c6e73;
+  --x-2c959b: #2c959b;
+  --x-2f4b52: #2f4b52;
+  --x-2f5d34: #2f5d34;
+  --x-3a2a1a: #3a2a1a;
+  --x-3a3a36: #3a3a36;
+  --x-3c6ea0: #3c6ea0;
+  --x-46969b: #46969b;
+  --x-4e8b57: #4e8b57;
+  --x-4e9e57: #4e9e57;
+  --x-4f6a80: #4f6a80;
+  --x-4f9aa0: #4f9aa0;
+  --x-507896: #507896;
+  --x-5b8fc7: #5b8fc7;
+  --x-5cb8b0: #5cb8b0;
+  --x-5d5850: #5d5850;
+  --x-5d6b7a: #5d6b7a;
+  --x-5f5546: #5f5546;
+  --x-6b5236: #6b5236;
+  --x-6d4f93: #6d4f93;
+  --x-7846a0: #7846a0;
+  --x-785a3c: #785a3c;
+  --x-7e93b8: #7e93b8;
+  --x-83aa66: #83aa66;
+  --x-8a5a10: #8a5a10;
+  --x-8a6a1a: #8a6a1a;
+  --x-8a6fb5: #8a6fb5;
+  --x-8a8478: #8a8478;
+  --x-8f6fb5: #8f6fb5;
+  --x-8fa3b5: #8fa3b5;
+  --x-8fb0b8: #8fb0b8;
+  --x-95be73: #95be73;
+  --x-990000: #990000;
+  --x-9a5a00: #9a5a00;
+  --x-9fb8bc: #9fb8bc;
+  --x-9fc3e6: #9fc3e6;
+  --x-9fd08a: #9fd08a;
+  --x-9fd49c: #9fd49c;
+  --x-a0a0a0: #a0a0a0;
+  --x-a3302a: #a3302a;
+  --x-a3c77c: #a3c77c;
+  --x-b4561a: #b4561a;
+  --x-b4741f: #b4741f;
+  --x-b8392f: #b8392f;
+  --x-b8432c: #b8432c;
+  --x-b8433a: #b8433a;
+  --x-b86e00: #b86e00;
+  --x-b8893a: #b8893a;
+  --x-b9a6d6: #b9a6d6;
+  --x-b9c3c8: #b9c3c8;
+  --x-bfcb92: #bfcb92;
+  --x-bfe3df: #bfe3df;
+  --x-c08a2b: #c08a2b;
+  --x-c4453b: #c4453b;
+  --x-c84a40: #c84a40;
+  --x-c8503c: #c8503c;
+  --x-c9a24a: #c9a24a;
+  --x-c9a66b: #c9a66b;
+  --x-c9b48a: #c9b48a;
+  --x-c9b86a: #c9b86a;
+  --x-c9d3d6: #c9d3d6;
+  --x-cfc6b2: #cfc6b2;
+  --x-cfc6b4: #cfc6b4;
+  --x-cfe2e0: #cfe2e0;
+  --x-cfe6e4: #cfe6e4;
+  --x-d0574a: #d0574a;
+  --x-d25e3c: #d25e3c;
+  --x-d8ccb6: #d8ccb6;
+  --x-d9901a: #d9901a;
+  --x-dde6e2: #dde6e2;
+  --x-ddf0f5: #ddf0f5;
+  --x-e0a030: #e0a030;
+  --x-e2a92e: #e2a92e;
+  --x-e6f4df: #e6f4df;
+  --x-e7d27a: #e7d27a;
+  --x-e7d5ae: #e7d5ae;
+  --x-e7f0dc: #e7f0dc;
+  --x-e8b04a: #e8b04a;
+  --x-e8c27a: #e8c27a;
+  --x-e8d5a8: #e8d5a8;
+  --x-e8f2f2: #e8f2f2;
+  --x-e98d63: #e98d63;
+  --x-e9c77b: #e9c77b;
+  --x-eb9a4a: #eb9a4a;
+  --x-efe3c9: #efe3c9;
+  --x-efe4cc: #efe4cc;
+  --x-f1dfbf: #f1dfbf;
+  --x-f26b21: #f26b21;
+  --x-f3eedf: #f3eedf;
+  --x-f6f0e2: #f6f0e2;
+  --x-f7c548: #f7c548;
+  --x-f8edd5: #f8edd5;
+  --x-faf4e6: #faf4e6;
+  --x-fbe7df: #fbe7df;
+  --x-fbefe4: #fbefe4;
+  --x-fbf4e8: #fbf4e8;
+  --x-fdf0c8: #fdf0c8;
+  --x-ffd25a: #ffd25a;
+  --x-ffe08a: #ffe08a;
+  --x-ffe7a8: #ffe7a8;
+  --x-fff0b8: #fff0b8;
+  --x-fff0c8: #fff0c8;
+  --x-fff4e0: #fff4e0;
+  --x-fff6df: #fff6df;
+  --x-fff9ee: #fff9ee;
+  /* the older names, kept as aliases of the roles */
+  --paper: var(--surface);
+  --paper-2: var(--surface-2);
+  --board: var(--surface-board);
+  --teal: var(--accent);
+  --turq: var(--accent-2);
+  --sun: var(--highlight);
+  --sun-2: var(--highlight-2);
+  --orange: var(--warn);
+  --green: var(--good);
+  --green-2: var(--good-2);
+  --red: var(--bad);
+  --red-2: var(--bad-2);
+  --muted: var(--ink-muted);
+  --display: var(--font-display);
+  --k: 1;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--backdrop);
+  color: var(--ink);
+  font: 13px/1.3 var(--font-body);
+  -webkit-user-select: none;
+  user-select: none;
+}
+canvas#view {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+.hidden {
+  display: none !important;
+}
+#hud {
+  position: fixed;
+  inset: 0;
+  zoom: var(--k);
+  pointer-events: none;
+}
+#hud > * {
+  pointer-events: auto;
+}
+#hud > #tags {
+  pointer-events: none;
+}
+/* A window's shape is tokens (a skin sets them in its skin.json; these defaults are paper's): its frame's
+   background, border, corners and shadow. */
+.paper {
+  position: absolute;
+  background: var(--frame-bg, radial-gradient(120% 90% at 30% 20%, var(--paper) 55%, var(--paper-2) 100%));
+  border: var(--frame-border, 2px solid var(--ink));
+  border-radius: var(--frame-radius, 12px);
+  box-shadow: var(
+    --frame-shadow,
+    0 3px 0 color-mix(in srgb, var(--ink) 45%, transparent),
+    0 10px 22px color-mix(in srgb, var(--x-000000) 25%, transparent)
+  );
+}
+h3 {
+  font: 700 15px var(--display);
+  margin: 0;
+}
+small {
+  font-size: 11px;
+  color: var(--sepia);
+}
+b {
+  font-weight: 700;
+}
+/* A button's shape is tokens too: its face, border, corners and shadow, pressed and on. */
+button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--button-bg, var(--surface-hi));
+  border: var(--button-border, 2px solid var(--line));
+  border-radius: var(--button-radius, 9px);
+  padding: 2px 9px;
+  box-shadow: var(--button-shadow, 0 2px 0 var(--line));
+  cursor: pointer;
+}
+button:hover {
+  background: var(--button-bg-hover, var(--surface-bright));
+}
+button:active {
+  transform: var(--button-press, translateY(1px));
+  box-shadow: var(--button-shadow-pressed, 0 1px 0 var(--line));
+}
+button.on {
+  background: var(--button-on-bg, var(--sun));
+  color: var(--button-on-ink, var(--on-fill));
+  box-shadow: var(--button-on-shadow, var(--button-shadow, 0 2px 0 var(--line)));
+  font-weight: 700;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* a dropdown and its list in the skin's colours: the browser's own is white on every skin */
+select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface-bright);
+  border: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+  border-radius: 4px;
+}
+select option {
+  color: var(--ink);
+  background: var(--surface-bright);
+}
+/* The scrollbars, a primitive of the kit: paper's is a groove with a paper slider outlined in ink, which takes
+   the sun when it's held, both drawn narrower than the gutter (transparent borders). Chromium and WebKit (the desktop build's webviews) draw them from these pseudo-elements;
+   Firefox takes the colours alone. */
+::-webkit-scrollbar {
+  width: var(--scroll-size);
+  height: var(--scroll-size);
+}
+::-webkit-scrollbar-track {
+  border: 3px solid transparent;
+  border-radius: var(--scroll-track-radius, 999px);
+  background: var(--scroll-track) padding-box;
+  box-shadow: var(--scroll-track-shadow, inset 0 1px 2px color-mix(in srgb, var(--scroll-line) 25%, transparent));
+}
+/* (clear of a window's rounded corners) */
+::-webkit-scrollbar-track:vertical {
+  margin: var(--scroll-track-inset, 10px) 0;
+}
+::-webkit-scrollbar-track:horizontal {
+  margin: 0 var(--scroll-track-inset, 10px);
+}
+::-webkit-scrollbar-thumb {
+  min-height: 28px;
+  min-width: 28px;
+  border: var(--scroll-thumb-border, 2px solid transparent);
+  border-radius: var(--scroll-thumb-radius, 999px);
+  background: var(--scroll-thumb) padding-box;
+  box-shadow: var(--scroll-thumb-shadow, inset 0 0 0 2px var(--scroll-line));
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scroll-thumb-hover);
+}
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--highlight-2);
+}
+::-webkit-scrollbar-button,
+::-webkit-scrollbar-corner {
+  display: none;
+  background: none;
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-line) var(--scroll-track);
+  }
+}
+.k {
+  display: inline-block;
+  font-size: 9.5px;
+  border: 1.5px solid var(--x-8a8478);
+  border-radius: 4px;
+  padding: 0 3px;
+  line-height: 12px;
+  margin-left: 3px;
+  font-weight: 400;
+}
+.ok {
+  color: var(--green-2);
+  font-weight: 700;
+}
+.no {
+  color: var(--red-2);
+  font-weight: 700;
+}
+.warn {
+  color: var(--x-b86e00);
+  font-weight: 700;
+}
+.sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 9px 0;
+  background: color-mix(in srgb, var(--ink) 25%, transparent);
+  flex: none;
+}
+
+/* ---- modals, pop-ups, the tooltip and the toast ---- */
+.modal {
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  padding: 16px 20px;
+  z-index: 5;
+  max-height: 86%;
+  overflow: auto;
+}
+.pop {
+  right: 10px;
+  top: 70px;
+  padding: 12px 14px;
+  z-index: 6;
+  width: 300px;
+}
+#storm {
+  width: 560px;
+}
+#storm h2,
+#report h2,
+#help h2 {
+  font: 700 21px var(--display);
+  margin: 0 0 6px;
+}
+#storm table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin: 8px 0;
+}
+#storm td {
+  padding: 3px 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+#storm .seg2 {
+  display: inline-flex;
+}
+#storm .seg2 button {
+  border-radius: 0;
+  margin-left: -2px;
+  font-size: 11.5px;
+  padding: 1px 8px;
+}
+#storm .seg2 button:first-child {
+  border-radius: 8px 0 0 8px;
+  margin-left: 0;
+}
+#storm .seg2 button:last-child {
+  border-radius: 0 8px 8px 0;
+}
+#report {
+  width: 760px;
+  font-size: 12.5px;
+}
+#report table {
+  border-collapse: collapse;
+  width: 100%;
+}
+#report td {
+  padding: 2px 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+}
+#report td.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#report .cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+#report .big {
+  font: 700 30px var(--display);
+}
+#help {
+  width: 640px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+/* (clear of the top bar, and its buttons always in view however long the card) */
+#help.modal {
+  top: calc(50% + 34px);
+  max-height: calc(100% - 128px);
+  padding-bottom: 0;
+}
+#help .cta {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 8px -20px 0;
+  padding: 10px 20px 14px;
+  background: linear-gradient(transparent, var(--paper) 30%);
+}
+/* (a key, wherever it is named: the help, the fleet's hints, the cards) */
+kbd,
+#help kbd {
+  color: var(--ink);
+  font: 11px var(--font-body);
+  border: 1.5px solid var(--x-8a8478);
+  border-radius: 4px;
+  padding: 0 4px;
+  background: var(--surface-bright);
+}
+#help ul {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+#settings label,
+#audioMenu label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0;
+  font-size: 12.5px;
+}
+#settings .row,
+#audioMenu .row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 6px 0;
+}
+#audioMenu input[type='range'] {
+  flex: 1;
+}
+#why {
+  width: 360px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+#tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 9;
+}
+#toast {
+  position: absolute;
+  left: 50%;
+  bottom: 330px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 7px 14px;
+  border-radius: 9px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  z-index: 9;
+}
+#toast.show {
+  opacity: 0.94;
+}
+.fatal {
+  position: fixed;
+  inset: 20px;
+  background: var(--surface-bright);
+  color: var(--x-990000);
+  padding: 16px;
+  overflow: auto;
+  z-index: 101; /* (over the loading screen, which stays to show the message) */
+  font: 12px monospace;
+  white-space: pre-wrap;
+}
+.fatal-back {
+  font: 700 14px sans-serif;
+}
+/* the loading screen */
+#loading {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(90% 80% at 50% 40%, var(--x-1b6e78) 0%, var(--x-0e4652) 55%, var(--x-071f29) 100%);
+  transition: opacity 0.7s ease;
+}
+#loading.done {
+  opacity: 0;
+  pointer-events: none;
+}
+#loading .ld-card {
+  /* sized by the window: as easy to read maximised on a big screen as in a small window */
+  width: clamp(520px, 38vw, 860px);
+  max-width: calc(100vw - 32px);
+  padding: clamp(26px, 3.4vh, 48px) clamp(30px, 2.6vw, 56px) clamp(20px, 2.6vh, 36px);
+  text-align: center;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: radial-gradient(120% 90% at 30% 20%, var(--paper) 55%, var(--paper-2) 100%);
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--ink) 50%, transparent),
+    0 18px 40px color-mix(in srgb, var(--x-000000) 35%, transparent);
+}
+#loading .ld-rose {
+  width: clamp(54px, 7vh, 96px);
+  height: clamp(54px, 7vh, 96px);
+  animation: ldspin 9s linear infinite;
+}
+@keyframes ldspin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+#loading .ld-title {
+  font: 800 clamp(40px, 6.4vh, 84px) / 1.1 var(--display);
+  margin-top: 6px;
+  letter-spacing: 0.01em;
+}
+#loading .ld-sub {
+  font: 400 clamp(14px, 2vh, 22px) var(--display);
+  color: var(--sepia);
+  margin: 3px 0 clamp(18px, 2.6vh, 32px);
+  font-style: italic;
+}
+#loading .ld-bar {
+  height: clamp(14px, 1.8vh, 22px);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--surface-hi);
+  overflow: hidden;
+}
+#loading .ld-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: repeating-linear-gradient(135deg, var(--teal) 0 10px, var(--x-1e6f7b) 10px 20px);
+  transition: width 0.35s ease;
+}
+#loading .ld-step {
+  margin-top: 9px;
+  font-size: clamp(13px, 1.8vh, 19px);
+  color: var(--ink-2);
+  min-height: 17px;
+}
+#loading .ld-tip {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+  font-size: clamp(12px, 1.6vh, 17px);
+  color: var(--muted);
+  min-height: 32px;
+}
+#loading .ld-waves {
+  position: absolute;
+  left: -10%;
+  bottom: 0;
+  width: 120%;
+  height: 60px;
+  fill: color-mix(in srgb, var(--accent-2) 25%, transparent);
+  animation: ldwave 6s ease-in-out infinite alternate;
+}
+@keyframes ldwave {
+  from {
+    transform: translateX(-4%);
+  }
+  to {
+    transform: translateX(4%);
+  }
+}
+.warnc {
+  color: var(--x-b86e00);
+  font-weight: 700;
+}
+/* the storm call's forecast band; docked at the side in the fleet mode */
+#storm .band {
+  margin: 4px 0 2px;
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent-2) 14%, transparent);
+  font-size: 12px;
+}
+#storm b.ok {
+  color: var(--green-2);
+}
+#storm b.mid {
+  color: var(--sepia);
+}
+#storm b.no {
+  color: var(--red-2);
+}
+#storm.docked {
+  left: 10px;
+  bottom: 120px;
+  width: 430px;
+  padding: 8px 12px;
+  z-index: 4;
+  max-height: 60%;
+  overflow: auto;
+  font-size: 12px;
+}
+#storm.docked h2 {
+  font-size: 16px;
+}

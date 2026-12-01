@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+tests/fixtures/shots/p06/
+tests/fixtures/shots/diff/
+desktop/bin/
+desktop/dist/
+desktop/resources/
+*.cpuprofile
+desktop/release/
+public/mods/*/code/
+# an agent's scratch modules, until promoted
+mods/.scratch/
+.oog/
+# a study's CSV (node tools/oog.ts study <id>)
+studies/

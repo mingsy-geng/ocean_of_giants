@@ -1,0 +1,452 @@
+{
+  "_about": "The North Sea East map (region, moved out of geo.js, bathymetry.js, world.js and campaign.js): world metres are the diorama's drawn metres (x east, z south; the sim's distances are these times the campaign's sim_km_per_visual_km). The marshalling port's own frame ('port-local': x along the quay face, +z seaward) is turned to face the farm at the origin. Off-map places are where vessels go when they leave the map (the fabricator, the quarry, the yards).",
+  "id": "north-sea-east",
+  "name": "North Sea East",
+  "bounds": {
+    "x0": -19000,
+    "x1": 7000,
+    "z0": -7000,
+    "z1": 17000
+  },
+  "farmFrame": {
+    "x0": -2600,
+    "x1": 2600,
+    "z0": -2400,
+    "z1": 2400
+  },
+  "quay": {
+    "x": -11000,
+    "z": 12000,
+    "face": {
+      "x": 0,
+      "z": 0
+    }
+  },
+  "coastLocal": [
+    [
+      -26000,
+      2600
+    ],
+    [
+      -18000,
+      900
+    ],
+    [
+      -12500,
+      2400
+    ],
+    [
+      -8000,
+      700
+    ],
+    [
+      -4200,
+      1700
+    ],
+    [
+      -1800,
+      450
+    ],
+    [
+      -640,
+      -4
+    ],
+    [
+      660,
+      -4
+    ],
+    [
+      1700,
+      350
+    ],
+    [
+      3800,
+      -700
+    ],
+    [
+      7600,
+      1500
+    ],
+    [
+      11500,
+      350
+    ],
+    [
+      17000,
+      2700
+    ],
+    [
+      26000,
+      1300
+    ],
+    [
+      26000,
+      -42000
+    ],
+    [
+      -26000,
+      -42000
+    ]
+  ],
+  "coastClosure": 2,
+  "island": {
+    "x": -900,
+    "z": -2500,
+    "r": 640
+  },
+  "harbour": {
+    "quay": [
+      -620,
+      660
+    ],
+    "apron": 300,
+    "depth": 13,
+    "arms": [
+      [
+        [
+          -670,
+          -20
+        ],
+        [
+          -670,
+          640
+        ],
+        [
+          -160,
+          700
+        ]
+      ],
+      [
+        [
+          700,
+          -20
+        ],
+        [
+          700,
+          580
+        ],
+        [
+          240,
+          660
+        ]
+      ]
+    ],
+    "armW": 24,
+    "basin": [
+      [
+        -645,
+        0
+      ],
+      [
+        675,
+        0
+      ],
+      [
+        675,
+        572
+      ],
+      [
+        240,
+        636
+      ],
+      [
+        -160,
+        676
+      ],
+      [
+        -645,
+        616
+      ]
+    ],
+    "channel": {
+      "lx": 40,
+      "half": 190,
+      "from": 600,
+      "to": 3200
+    },
+    "inside": {
+      "halfWidth": 720,
+      "z0": -20,
+      "z1": 760
+    },
+    "pilotOutZ": 900
+  },
+  "berths": [
+    {
+      "id": "A",
+      "lx": -510,
+      "lz": 37
+    },
+    {
+      "id": "B",
+      "lx": -280,
+      "lz": 40,
+      "flip": true
+    },
+    {
+      "id": "C",
+      "lx": -90,
+      "lz": 24
+    },
+    {
+      "id": "D",
+      "lx": 70,
+      "lz": 21
+    },
+    {
+      "id": "E",
+      "lx": 215,
+      "lz": 17
+    },
+    {
+      "id": "F",
+      "lx": 320,
+      "lz": 14
+    },
+    {
+      "id": "G",
+      "lx": 420,
+      "lz": 14
+    },
+    {
+      "id": "H",
+      "lx": 500,
+      "lz": 8
+    },
+    {
+      "id": "I",
+      "lx": 545,
+      "lz": 8
+    }
+  ],
+  "moorings": [
+    [
+      -180,
+      300,
+      130
+    ],
+    [
+      300,
+      290,
+      120
+    ],
+    [
+      -480,
+      290,
+      110
+    ],
+    [
+      -340,
+      500,
+      100
+    ],
+    [
+      470,
+      490,
+      95
+    ]
+  ],
+  "anchorages": {
+    "default": [
+      1900,
+      3100
+    ],
+    "fpv": [
+      -1400,
+      2600
+    ],
+    "tsv": [
+      1500,
+      2400
+    ],
+    "tpj": [
+      -900,
+      3300
+    ],
+    "eclv": [
+      2600,
+      1500
+    ]
+  },
+  "landfall": {
+    "lx": 2600,
+    "back": 10,
+    "hddRun": 960
+  },
+  "oss": {
+    "x": 0,
+    "z": 0
+  },
+  "rcs": {
+    "alongExport": 0.5
+  },
+  "offMap": {
+    "factory": {
+      "fromWest": 250,
+      "z": 1000
+    },
+    "quarry": {
+      "x": 6600,
+      "z": -6600
+    },
+    "yard": {
+      "fromEast": 250,
+      "z": -2600
+    },
+    "east": {
+      "fromEast": 400
+    }
+  },
+  "surveyedAtStart": [
+    {
+      "portPath": [
+        [
+          40,
+          600
+        ],
+        [
+          40,
+          3000
+        ]
+      ],
+      "w": 260
+    },
+    {
+      "portDisc": [
+        20,
+        330
+      ],
+      "r": 760
+    },
+    {
+      "hddRoute": true,
+      "w": 120
+    }
+  ],
+  "chartRoute": {
+    "waypoints": [
+      [
+        -2600,
+        3900
+      ],
+      [
+        -6400,
+        7600
+      ]
+    ],
+    "portWaypoints": [
+      [
+        60,
+        1500
+      ],
+      [
+        60,
+        380
+      ]
+    ],
+    "berthApproach": [
+      130,
+      60
+    ]
+  },
+  "bathymetry": {
+    "cell": 50,
+    "shelf": {
+      "landRise": 0.006,
+      "landMax": 8,
+      "base": 1.2,
+      "depth": 36.5,
+      "scale": 4200
+    },
+    "shoal": {
+      "rFactor": 0.9,
+      "landRise": 0.02,
+      "landMax": 6,
+      "base": 0.6,
+      "depth": 31,
+      "scale": 620
+    },
+    "blend": 4,
+    "roughness": [
+      {
+        "scale": 900,
+        "seed": 7,
+        "amp": 2.4
+      },
+      {
+        "scale": 220,
+        "seed": 11,
+        "amp": 0.8
+      }
+    ],
+    "sandWaves": {
+      "dir": [
+        0.7071067811865476,
+        -0.7071067811865476
+      ],
+      "wavelength": 110,
+      "amp": 1.8,
+      "patch": {
+        "scale": 1800,
+        "seed": 23,
+        "from": 0.47,
+        "to": 0.68
+      },
+      "depth": [
+        12,
+        18
+      ],
+      "phase": {
+        "scale": 700,
+        "seed": 31,
+        "amp": 9.4
+      }
+    },
+    "banks": [
+      {
+        "name": "Long Bank",
+        "x": -4400,
+        "z": 4800,
+        "axis": [
+          0.737,
+          0.676
+        ],
+        "half": 4500,
+        "lee": 280,
+        "stoss": 560,
+        "crest": 5.5,
+        "gap": {
+          "at": 0.45,
+          "w": 0.09,
+          "crest": 16
+        }
+      },
+      {
+        "name": "North Ridge",
+        "x": 3600,
+        "z": -4300,
+        "axis": [
+          0.707,
+          -0.707
+        ],
+        "half": 3000,
+        "lee": 260,
+        "stoss": 480,
+        "crest": 17
+      },
+      {
+        "name": "Outer Bank",
+        "x": 5200,
+        "z": 3800,
+        "axis": [
+          0.8,
+          -0.6
+        ],
+        "half": 3500,
+        "lee": 300,
+        "stoss": 520,
+        "crest": 20
+      }
+    ]
+  }
+}

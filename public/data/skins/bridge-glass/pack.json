@@ -1,0 +1,55 @@
+{
+  "_about": "Bridge Glass: a modern ship's bridge and ECDIS console. Frosted slate-glass panels over the view with chamfered corners and a luminous teal edge, signal orange on the control that is on, toggles for the standing orders and segmented tabs; the chart an ECDIS chart by night. Paper's other colours follow one rule: light papers become the slate glass, tinted by their hue, dark inks its pale display text, the colours between keep their hue and come up as on a lit console. Its type: Oxanium (squared, chamfered, its figures all one width) for the titles and the numbers, Exo 2 for the text, each sized and given paper's line box so no panel reflows.",
+  "id": "bridge-glass",
+  "version": "1.0.0",
+  "name": "Bridge Glass",
+  "api": "^1.0",
+  "kind": "skin",
+  "files": {
+    "skin": "skin.json"
+  },
+  "assets": {
+    "fonts": {
+      "display": {
+        "url": "fonts/Oxanium.woff2",
+        "source": "Oxanium, from google/fonts (ofl/oxanium), subset to Latin, punctuation, currency, arrows and maths (pyftsubset, fontTools; woff2)",
+        "licence": "OFL-1.1 (fonts/OFL-Oxanium.txt)",
+        "face": {
+          "family": "Oxanium",
+          "weight": "200 800",
+          "sizeAdjust": "103.5%",
+          "ascentOverride": "94.5%",
+          "descentOverride": "24.6%",
+          "lineGapOverride": "0%"
+        }
+      },
+      "body": {
+        "url": "fonts/Exo2.woff2",
+        "source": "Exo 2, from google/fonts (ofl/exo2), subset to Latin, punctuation, currency, arrows and maths (pyftsubset, fontTools; woff2)",
+        "licence": "OFL-1.1 (fonts/OFL-Exo2.txt)",
+        "face": {
+          "family": "Exo 2",
+          "weight": "100 900",
+          "sizeAdjust": "96%",
+          "ascentOverride": "99.0%",
+          "descentOverride": "30.2%",
+          "lineGapOverride": "0%"
+        }
+      },
+      "body-italic": {
+        "url": "fonts/Exo2-Italic.woff2",
+        "source": "Exo 2 Italic, from google/fonts (ofl/exo2), subset to Latin, punctuation, currency, arrows and maths (pyftsubset, fontTools; woff2)",
+        "licence": "OFL-1.1 (fonts/OFL-Exo2.txt)",
+        "face": {
+          "family": "Exo 2",
+          "weight": "100 900",
+          "style": "italic",
+          "sizeAdjust": "96%",
+          "ascentOverride": "99.0%",
+          "descentOverride": "30.2%",
+          "lineGapOverride": "0%"
+        }
+      }
+    }
+  }
+}

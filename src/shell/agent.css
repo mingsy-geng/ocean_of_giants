@@ -1,0 +1,13 @@
+/* The agent badge: an agent attached through the dev bridge, its level, and the way to take it back. */
+#agentBadge {
+  position: fixed;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  z-index: 120;
+  padding: 4px 10px;
+  font-size: 12px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}

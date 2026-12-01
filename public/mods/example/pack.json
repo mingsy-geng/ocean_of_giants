@@ -1,0 +1,16 @@
+{
+  "_about": "The example mod (docs/MODDING.md): a pack that patches the core pack's rules (a stronger tug tows in Hs 3 m, not 2.5) and adds a theme (the HUD's paper tokens, a chart room by lamplight). Its plugin (mods/example/index.ts) adds a sim system and a HUD panel. Load it with ?mods=example.",
+  "id": "example",
+  "version": "0.1.0",
+  "name": "Example mod: a stronger tug and the chart room by lamplight",
+  "api": "^1.0",
+  "kind": "code",
+  "dependsOn": {
+    "core": "^1.0"
+  },
+  "files": {
+    "rules": "rules.json",
+    "theme": "theme.json"
+  },
+  "code": "code/index.js"
+}

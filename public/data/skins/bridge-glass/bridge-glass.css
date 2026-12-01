@@ -1,0 +1,256 @@
+/* Bridge Glass : a modern ship's bridge and ECDIS console. Its colours are its
+   tokens (skin.json); this sheet changes only shapes, lines and materials, all under .skin-bridge-glass. Every panel
+   is a pane of frosted slate glass over the view, cut at two corners, lit along its top edge; the control that is on
+   takes the signal orange; checkboxes are toggles. No panel's own ::before or ::after is taken: the chamfers' edges
+   are background layers. */
+.skin-bridge-glass {
+  --bg-cut: 10px;
+  --bg-edge: color-mix(in srgb, var(--line) 55%, transparent);
+  /* the pane: cut at the top left and the bottom right */
+  --bg-shape: polygon(
+    var(--bg-cut) 0,
+    100% 0,
+    100% calc(100% - var(--bg-cut)),
+    calc(100% - var(--bg-cut)) 100%,
+    0 100%,
+    0 var(--bg-cut)
+  );
+  --bg-glass:
+    linear-gradient(
+        to bottom right,
+        transparent calc(50% - 1px),
+        var(--bg-edge) calc(50% - 1px) calc(50% + 0.5px),
+        transparent calc(50% + 0.5px)
+      )
+      top left / var(--bg-cut) var(--bg-cut) no-repeat border-box,
+    linear-gradient(
+        to bottom right,
+        transparent calc(50% - 1px),
+        var(--bg-edge) calc(50% - 1px) calc(50% + 0.5px),
+        transparent calc(50% + 0.5px)
+      )
+      bottom right / var(--bg-cut) var(--bg-cut) no-repeat border-box,
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--surface-hi) 80%, transparent) 0%,
+      color-mix(in srgb, var(--surface) 74%, transparent) 45%,
+      color-mix(in srgb, var(--surface-2) 84%, transparent) 100%
+    );
+}
+
+.skin-bridge-glass .paper,
+.skin-bridge-glass #board,
+.skin-bridge-glass #controlRoom,
+.skin-bridge-glass .mm-phase,
+.skin-bridge-glass #loading .ld-card {
+  border: 1px solid var(--bg-edge);
+  border-radius: 0;
+  clip-path: var(--bg-shape);
+  background: var(--bg-glass);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
+  /* lit along the top edge, a little light caught inside */
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--accent) 65%, transparent),
+    inset 0 0 22px color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+/* the window that is open is lit all round */
+.skin-bridge-glass .paper.pop,
+.skin-bridge-glass .paper.modal,
+.skin-bridge-glass #cr-card,
+.skin-bridge-glass #morning {
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--accent-2),
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent),
+    inset 0 0 28px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.skin-bridge-glass #cr-main,
+.skin-bridge-glass #minimap {
+  border: 1px solid var(--bg-edge);
+  border-radius: 2px;
+}
+
+.skin-bridge-glass .mm-phase:hover {
+  border-color: var(--accent);
+}
+
+.skin-bridge-glass .sep {
+  background: linear-gradient(transparent, var(--bg-edge) 20% 80%, transparent);
+}
+
+/* the console's keys: flat, edged, the one that is on in the signal orange */
+.skin-bridge-glass button {
+  border: 1px solid var(--bg-edge);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--surface-hi) 85%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.skin-bridge-glass button:hover {
+  border-color: var(--accent);
+  background: var(--surface-bright);
+}
+
+.skin-bridge-glass button:active {
+  transform: none;
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--backdrop) 60%, transparent);
+}
+
+.skin-bridge-glass button.on {
+  border-color: var(--highlight);
+  background: var(--highlight);
+  color: var(--backdrop);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--highlight) 50%, transparent);
+}
+
+/* segmented tabs: one bar, keys joined */
+.skin-bridge-glass .seg2 button,
+.skin-bridge-glass #storm .seg2 button {
+  border-radius: 0;
+}
+
+.skin-bridge-glass .seg2 button:first-child,
+.skin-bridge-glass #storm .seg2 button:first-child {
+  border-radius: 3px 0 0 3px;
+}
+
+.skin-bridge-glass .seg2 button:last-child,
+.skin-bridge-glass #storm .seg2 button:last-child {
+  border-radius: 0 3px 3px 0;
+}
+
+.skin-bridge-glass h2,
+.skin-bridge-glass h3 {
+  letter-spacing: 0.03em;
+}
+
+.skin-bridge-glass kbd,
+.skin-bridge-glass .k {
+  border-color: var(--bg-edge);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--backdrop) 40%, transparent);
+}
+
+/* (on a lit control the key shows the control's colour: its dark well made the dark letter unreadable) */
+.skin-bridge-glass button.on .k {
+  border-color: currentColor;
+  background: transparent;
+}
+
+/* (a call's row on the board: a lighter amber wash, as the board's slate turns a strong one muddy under its text) */
+.skin-bridge-glass #board .row.call {
+  background: color-mix(in srgb, var(--highlight) 16%, transparent);
+}
+
+.skin-bridge-glass #tip {
+  border: 1px solid var(--bg-edge);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+}
+
+.skin-bridge-glass #toast {
+  border-radius: 2px;
+  background: var(--surface-hi);
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 var(--accent);
+}
+
+/* checkboxes are toggles: a track that lights teal, a knob that slides */
+.skin-bridge-glass input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 22px;
+  height: 12px;
+  margin: 2px 1px 2px 0;
+  vertical-align: -1px;
+  border: 1px solid var(--bg-edge);
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 5px 50%, var(--ink-muted) 0 3.5px, transparent 4px),
+    color-mix(in srgb, var(--backdrop) 50%, transparent);
+  cursor: pointer;
+}
+
+.skin-bridge-glass input[type='checkbox']:checked {
+  border-color: var(--accent);
+  background:
+    radial-gradient(circle at calc(100% - 5px) 50%, var(--surface-bright) 0 3.5px, transparent 4px),
+    var(--accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.skin-bridge-glass input[type='range'] {
+  accent-color: var(--accent);
+}
+
+/* the ribbon's speed pills and its clock switch: one segmented bar, the setting that is on in the signal orange */
+.skin-bridge-glass .pills button {
+  margin-left: -1px;
+}
+
+.skin-bridge-glass .pills button:first-child {
+  border-radius: 3px 0 0 3px;
+  margin-left: 0;
+}
+
+.skin-bridge-glass .pills button:last-child {
+  border-radius: 0 3px 3px 0;
+}
+
+.skin-bridge-glass .switch {
+  border: 1px solid var(--bg-edge);
+  border-radius: 3px;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--backdrop) 40%, transparent);
+}
+
+.skin-bridge-glass .switch span.on {
+  background: var(--highlight);
+  color: var(--backdrop);
+}
+
+.skin-bridge-glass .round {
+  border-color: var(--bg-edge);
+}
+
+/* the scrollbars: a dark channel with a lit rail, and a glass slider edged in teal that lights when it's held */
+.skin-bridge-glass ::-webkit-scrollbar-track {
+  border: 0 solid transparent;
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+.skin-bridge-glass ::-webkit-scrollbar-track:vertical {
+  border-width: 0 4px;
+  background:
+    linear-gradient(var(--bg-edge), var(--bg-edge)) center / 1px 100% no-repeat,
+    var(--scroll-track);
+  background-clip: padding-box;
+}
+
+.skin-bridge-glass ::-webkit-scrollbar-track:horizontal {
+  border-width: 4px 0;
+  background:
+    linear-gradient(var(--bg-edge), var(--bg-edge)) center / 100% 1px no-repeat,
+    var(--scroll-track);
+  background-clip: padding-box;
+}
+
+.skin-bridge-glass ::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 3px;
+  background: var(--scroll-thumb) padding-box;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--scroll-line) 80%, transparent);
+}
+
+.skin-bridge-glass ::-webkit-scrollbar-thumb:hover,
+.skin-bridge-glass ::-webkit-scrollbar-thumb:active {
+  background-color: var(--scroll-thumb-hover);
+  box-shadow:
+    inset 0 0 0 1px var(--accent-2),
+    0 0 6px color-mix(in srgb, var(--accent) 60%, transparent);
+}

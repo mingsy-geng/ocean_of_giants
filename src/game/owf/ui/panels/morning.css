@@ -1,0 +1,175 @@
+/* ---- the morning plan's card, over the sea at a morning worth planning ---- */
+#morning {
+  left: 50%;
+  top: 64px;
+  transform: translateX(-50%);
+  width: 840px;
+  max-height: 720px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px 9px;
+  font-size: 12px;
+  z-index: 5;
+}
+#morning .hd,
+#morning .ft,
+#morning .bh {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#morning .sp {
+  flex: 1;
+}
+#morning .body {
+  overflow-y: auto;
+  margin-top: 4px;
+  padding-right: 4px;
+}
+#morning.folded .body,
+#morning.folded .ft {
+  display: none;
+}
+#morning.folded {
+  width: 560px;
+}
+#morning .hand {
+  background: var(--surface-hi);
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 8px;
+  padding: 4px 8px;
+  line-height: 1.5;
+}
+#morning .hand .hb {
+  margin-right: 10px;
+}
+#morning .hand .ok {
+  color: var(--green-2);
+}
+#morning .hand .no {
+  color: var(--red-2);
+}
+#morning .hand .ex,
+#morning .hand .sum,
+#morning .none,
+#morning .st {
+  color: var(--muted);
+  font-size: 11px;
+}
+#morning .why {
+  margin: 6px 0 2px;
+  padding: 4px 8px;
+  border-left: 4px solid var(--sun-2);
+  background: color-mix(in srgb, var(--highlight) 14%, transparent);
+}
+#morning .sec {
+  font-weight: 700;
+  margin: 8px 0 3px;
+}
+#morning .sec small {
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 4px;
+}
+#morning .boat {
+  border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: 8px;
+  padding: 4px 7px;
+  margin-bottom: 5px;
+  background: color-mix(in srgb, var(--surface-hi) 70%, transparent);
+}
+#morning .boat.held {
+  opacity: 0.65;
+}
+#morning .bh small {
+  margin-left: 4px;
+}
+#morning .bh button {
+  padding: 0 7px;
+  font-size: 11px;
+}
+#morning .no {
+  color: var(--red-2);
+}
+#morning .chips {
+  margin-top: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#morning .chips i {
+  color: var(--muted);
+}
+#morning .chip {
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 1px 4px 1px 8px;
+  background: var(--x-fff9ee);
+  cursor: pointer;
+  white-space: nowrap;
+}
+#morning .chip.down {
+  border-color: var(--red-2);
+}
+#morning .chip .x {
+  margin-left: 5px;
+  padding: 0 4px;
+  border-radius: 8px;
+  color: var(--red-2);
+  font-weight: 700;
+}
+#morning .chip .x:hover {
+  background: color-mix(in srgb, var(--bad-2) 15%, transparent);
+}
+#morning table {
+  width: 100%;
+  border-collapse: collapse;
+}
+#morning td {
+  padding: 3px 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  vertical-align: top;
+}
+#morning td.t {
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+}
+#morning tr.down td.t {
+  border-left-color: var(--red);
+}
+#morning tr.runs td.t {
+  border-left-color: var(--x-b4741f);
+}
+#morning td.n {
+  text-align: right;
+  white-space: nowrap;
+}
+#morning td.acts {
+  white-space: nowrap;
+  text-align: right;
+}
+#morning td.acts button {
+  padding: 0 6px;
+  font-size: 11px;
+  margin-left: 2px;
+}
+#morning td.acts label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 4px;
+}
+#morning b.loss {
+  color: var(--red-2);
+}
+#morning .ft {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+}
+#morning .ft button.go {
+  background: var(--sun);
+  color: var(--on-fill);
+  font-weight: 700;
+}

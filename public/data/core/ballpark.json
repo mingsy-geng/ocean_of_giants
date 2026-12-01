@@ -1,0 +1,306 @@
+{
+  "_about": "Real-world ballpark numbers the game's content draws on. Units are SI unless the key says otherwise; ranges are [low, high] with a working value.",
+  "_version": "2026-09-28",
+  "turbine": {
+    "_ref": "IEA 15 MW reference turbine (IEA-15-240-RWT); typical 2024-26 offshore class",
+    "rated_power_mw": 15,
+    "rotor_diameter_m": 240,
+    "hub_height_m": 150,
+    "blade_length_m": 117,
+    "blade_max_chord_m": 5.2,
+    "tower_base_diameter_m": 10.0,
+    "tower_top_diameter_m": 6.5,
+    "nacelle_size_m": [
+      20,
+      9,
+      9
+    ],
+    "cut_in_ms": 3.0,
+    "rated_wind_ms": 10.6,
+    "cut_out_ms": 25.0,
+    "rpm_min": 5.0,
+    "rpm_max": 7.56,
+    "mass_t": {
+      "tower": 860,
+      "nacelle": 630,
+      "hub": 190,
+      "blade": 65
+    }
+  },
+  "foundation": {
+    "_ref": "XL monopile with transition piece (TP), 20-40 m water depth",
+    "monopile_diameter_m": 10.0,
+    "water_depth_m": 30,
+    "tp_top_above_msl_m": 20,
+    "tp_colour": "#F7C548"
+  },
+  "farm": {
+    "spacing_rotor_diameters": [
+      7,
+      10
+    ],
+    "spacing_m_real": 1900,
+    "_scale_fudge": "Diorama view compresses spacing to ~1.75 D (as in the key art) so a farm reads as a cluster; simulation distances use spacing_m_real",
+    "spacing_m_visual": 420,
+    "port_distance_km": 60,
+    "_port_fudge": "The chart and the 3D world put the marshalling quay ~16 km from the farm so both fit one map; sailing time and the chart's distance label use port_distance_km",
+    "port_distance_visual_km": 16
+  },
+  "wtiv": {
+    "_ref": "Jack-up wind turbine installation vessel, next generation (Voltaire class; model: models/vessel-wtiv-xl.glb, specs in vessels.json)",
+    "name": "Sea Giant",
+    "length_m": 179.5,
+    "beam_m": 60,
+    "leg_length_m": 130,
+    "crane_capacity_t": 3000,
+    "transit_speed_kn": 11.5,
+    "sets_per_loadout": 4,
+    "day_rate_eur": [
+      250000,
+      400000,
+      300000
+    ],
+    "limits": {
+      "_note": "Hs = significant wave height; wind = 10-min mean at hook height",
+      "transit_hs_m": 3.5,
+      "jacking_hs_m": 2.0,
+      "tower_wind_ms": 15.0,
+      "nacelle_wind_ms": 12.0,
+      "blade_wind_ms": 10.0
+    },
+    "durations_h": {
+      "move_between_sites": 2,
+      "jack_up_incl_preload": 6,
+      "tower": 5,
+      "nacelle": 5,
+      "blade_each": 4,
+      "jack_down": 4,
+      "port_transit_each_way": 6,
+      "port_loadout_per_set": 9
+    }
+  },
+  "campaign": {
+    "_ref": "A build-out: the full construction sequence. Sites 6 north were built last season (foundation, TP, turbine, buried cable) and wait for grid; 8 sites start at bare seabed; the substation (OSS), the reactive compensation station (RCS), the export cable and its landfall jointing are all in this campaign",
+    "deadline_days": 35,
+    "_deadline_note": "all spreads on the contractors' 70% auto-go rule finish in 22-47 days (median ~29) over 12 weather seeds",
+    "turbines_to_energise": 14,
+    "contractor_auto_go_confidence": 0.7,
+    "sim_km_per_visual_km": 4.0,
+    "_sim_km_note": "the diorama compresses distance (farm spacing 420 m visual vs 1.9 km real; quay 16 km visual vs 60 km real); travel and lay times use visual distance x 4"
+  },
+  "spreads": {
+    "_ref": "Durations and limits: NREL ORBIT defaults (github.com/WISDEM/ORBIT, process_times.yaml, example vessel files) and the BVG guide (guidetoanoffshorewindfarm.com, installation and commissioning). Hs = significant wave height; wind = 10-min mean at hook height for crane lifts",
+    "fiv": {
+      "_ref": "Floating DP monopile installer: upending frame, motion-compensated pile gripper, hydraulic hammer (DEME Orion / Boskalis Bokalift 2 class; model vessel-hlv.glb)",
+      "name": "Anvil",
+      "day_rate_eur": 250000,
+      "speed_kn": 11,
+      "monopiles_per_trip": 4,
+      "limits": {
+        "transit_hs_m": 3.0,
+        "hs_m": 2.5,
+        "lift_wind_ms": 15
+      },
+      "durations_h": {
+        "position": 2,
+        "upend_lower": 3,
+        "drive": 6,
+        "load_per_monopile": 12,
+        "port_transit_each_way": 6
+      },
+      "_drive_note": "BVG: 6 h driving per monopile incl. hammer handling; ORBIT: 30 m embedment at 20 m/h = 1.5 h of blows; ~3,500 blows over 1.5-4.5 h"
+    },
+    "tpj": {
+      "_ref": "Jack-up installing bolted transition pieces (Seajacks Scylla class, as at Deutsche Bucht; model vessel-wtiv-m.glb)",
+      "name": "Heron",
+      "day_rate_eur": 150000,
+      "speed_kn": 10,
+      "tps_per_trip": 4,
+      "limits": {
+        "transit_hs_m": 3.0,
+        "jacking_hs_m": 2.0,
+        "lift_wind_ms": 15
+      },
+      "durations_h": {
+        "move": 2,
+        "jack_up": 4,
+        "lift_tp": 2,
+        "bolt_tp": 4,
+        "jack_down": 3,
+        "load_per_tp": 8,
+        "port_transit_each_way": 6
+      }
+    },
+    "sscv": {
+      "_ref": "Semi-submersible crane vessel (Heerema Sleipnir class, 2 x 10,000 t; model vessel-sscv.glb). Jackets and topsides arrive from the yard on a barge towed by an AHTS",
+      "name": "Atlas",
+      "day_rate_eur": 600000,
+      "speed_kn": 10,
+      "limits": {
+        "transit_hs_m": 3.5,
+        "hs_m": 2.5,
+        "lift_wind_ms": 15,
+        "tow_hs_m": 2.5
+      },
+      "durations_h": {
+        "barge_tow": 10,
+        "jacket_lift_set": 12,
+        "pile_leg": 16,
+        "grout": 8,
+        "topside_lift_set": 8,
+        "topside_secure": 6
+      },
+      "_pile_note": "ORBIT per jacket leg: position pile 6 h + drive 6 h + reposition 4 h"
+    },
+    "clv": {
+      "_ref": "Array cable-lay vessel with a carousel (Nexans Aurora class; model vessel-clv.glb)",
+      "name": "Spindle",
+      "day_rate_eur": 150000,
+      "speed_kn": 11,
+      "lay_km_h": 0.4,
+      "segment_km": 1.9,
+      "limits": {
+        "hs_m": 2.0,
+        "transit_hs_m": 3.0
+      },
+      "durations_h": {
+        "position": 1,
+        "pull_in": 5.5
+      }
+    },
+    "tsv": {
+      "_ref": "Trenching support vessel launching a 1,200 hp jet trencher over the stern (Grand Canyon + T-1200 class; model vessel-tsv.glb)",
+      "name": "Mole",
+      "day_rate_eur": 120000,
+      "speed_kn": 11,
+      "bury_km_h": 0.4,
+      "burial_depth_m": [
+        1,
+        3
+      ],
+      "limits": {
+        "launch_hs_m": 2.0,
+        "trench_hs_m": 2.5,
+        "transit_hs_m": 3.0
+      },
+      "durations_h": {
+        "launch": 1,
+        "recover": 1
+      },
+      "_rate_note": "ORBIT cable_bury_speed 0.4 km/h; jetting in North Sea sand 0.5-3 km/day, cutting stiff clay 100-150 m/h"
+    },
+    "eclv": {
+      "_ref": "Export cable-lay vessel laying and ploughing in one pass from the landfall to the RCS and on to the OSS",
+      "name": "Lodestar",
+      "day_rate_eur": 180000,
+      "speed_kn": 11,
+      "lay_bury_km_h": 0.35,
+      "limits": {
+        "hs_m": 2.0,
+        "shore_hs_m": 1.5,
+        "transit_hs_m": 3.0
+      },
+      "durations_h": {
+        "shore_pull_in": 12,
+        "pull_in": 5.5
+      },
+      "_rate_note": "compressed: simultaneous lay-and-plough is often slower (ORBIT 0.0625 km/h); 0.35 km/h keeps the export cable inside a 45-day campaign"
+    },
+    "sov": {
+      "_ref": "Service operation vessel with a walk-to-work gangway, carrying the hook-up and commissioning teams (model vessel-sov.glb)",
+      "name": "Beacon",
+      "day_rate_eur": 40000,
+      "speed_kn": 12,
+      "limits": {
+        "hs_m": 3.0
+      },
+      "durations_h": {
+        "oss_hook_up": 48,
+        "rcs_hook_up": 36,
+        "commission_turbine": 12
+      },
+      "_note": "hook-up is compressed (real OSS hook-up and commissioning takes weeks); a turbine takes two teams about a day, and cable termination and testing (5.5 h per end, ORBIT) is folded in"
+    },
+    "crew": {
+      "_ref": "Onshore jointing team at the transition joint bay (TJB), where the three-core subsea cable meets three onshore cables",
+      "name": "Landfall crew",
+      "day_rate_eur": 15000,
+      "durations_h": {
+        "joint": 48
+      },
+      "_note": "ORBIT offshore cable splice 48 h; the HDD ducts and the TJB itself were built before the campaign"
+    }
+  },
+  "export": {
+    "_ref": "HVAC export: landfall (HDD ducts + TJB) to a reactive compensation station halfway (as Hornsea One's 4,000 t RCS), then to the OSS",
+    "landfall_to_rcs_km": 30,
+    "rcs_to_oss_km": 30,
+    "_note": "an RCS is normally justified on longer HVAC routes (Hornsea One: ~120 km); included here to show the sequence"
+  },
+  "ctv": {
+    "length_m": 27,
+    "hs_limit_m": 1.5,
+    "day_rate_eur": 4000,
+    "speed_kn": 25
+  },
+  "risk": {
+    "blade_damage_on_abort": {
+      "_note": "chance per blade lift aborted by wind, rising with how far the gust at that moment exceeds the limit (gust = 10-min mean x 1.1-1.35)",
+      "p_max": 0.35,
+      "gust_factor": [
+        1.1,
+        1.35
+      ],
+      "cost_eur": 1200000,
+      "repair_h": 24
+    },
+    "hold_loss_h": {
+      "_note": "cable lay and trenching pause instead of aborting when the weather turns: the end is secured or the trencher parked, losing this many hours of progress",
+      "value": 2
+    }
+  },
+  "climate_summer_north_sea": {
+    "_ref": "Central/southern North Sea, June-August; 10 m wind and significant wave height",
+    "u10_mean_ms": 7.0,
+    "u10_std_synoptic_ms": 2.2,
+    "synoptic_time_h": 36,
+    "front_interval_days": 5.5,
+    "front_peak_extra_ms": [
+      4,
+      9
+    ],
+    "front_rise_h": 10,
+    "front_fall_h": 20,
+    "diurnal_amp_ms": 0.6,
+    "shear_hook_over_10m": 1.31,
+    "_shear_note": "power law alpha ~0.1 offshore: (150/10)^0.1",
+    "hs_windsea_coeff": 0.02,
+    "_hs_note": "fetch-limited North Sea wind sea; a fully developed sea (Pierson-Moskowitz) would be 0.0246 * U10^2",
+    "hs_build_time_h": 8,
+    "hs_decay_time_h": 16,
+    "swell_mean_m": 0.5,
+    "swell_std_m": 0.2
+  },
+  "forecast": {
+    "_ref": "Typical skill of operational marine forecasts; the confidence strip follows it",
+    "issue_every_h": 6,
+    "horizon_days": 7,
+    "u10_error_std_ms": {
+      "at_0d": 0.5,
+      "per_day": 0.45
+    },
+    "hs_log_error_std": {
+      "at_0d": 0.06,
+      "per_day": 0.055
+    },
+    "confidence_by_day_pct": [
+      95,
+      90,
+      75,
+      60,
+      50,
+      45,
+      40
+    ]
+  }
+}

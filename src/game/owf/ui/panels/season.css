@@ -1,0 +1,174 @@
+/* ---- the season board: the summer's campaigns, weeks across and turbines down ---- */
+#seasonBoard {
+  width: 1120px;
+  max-width: calc(100% - 24px);
+  /* (clear of the top bar, within the window) */
+  top: calc(50% + 34px);
+  max-height: min(860px, calc(100% - 128px));
+  overflow-y: auto;
+  font-size: 12px;
+}
+#seasonBoard .hd {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+#seasonBoard .hd h2 {
+  font: 700 21px var(--display);
+  margin: 0 0 6px;
+}
+#seasonBoard .hd h2 small {
+  font: 400 12px var(--font-body);
+  color: var(--sepia);
+  margin-left: 8px;
+}
+#seasonBoard .sp {
+  flex: 1;
+}
+#seasonBoard .cols {
+  display: grid;
+  /* (five boxes fit one row at the board's width: no orphan below) */
+  grid-template-columns: repeat(auto-fit, minmax(196px, 1fr));
+  gap: 10px;
+  margin-bottom: 8px;
+}
+#seasonBoard .box {
+  border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: 9px;
+  padding: 5px 9px 7px;
+  background: color-mix(in srgb, var(--surface-hi) 75%, transparent);
+}
+#seasonBoard .box h3 {
+  margin: 0 0 4px;
+}
+#seasonBoard .set {
+  margin: 3px 0;
+}
+#seasonBoard .set button,
+#seasonBoard .offers button {
+  padding: 0 7px;
+  font-size: 11px;
+}
+#seasonBoard .set button {
+  text-align: left;
+}
+#seasonBoard select {
+  font: inherit;
+  font-size: 11.5px;
+}
+#seasonBoard .pace {
+  margin-top: 5px;
+  color: var(--ink-2);
+  font-size: 11.5px;
+}
+#seasonBoard .offers div {
+  margin: 2px 0;
+}
+#seasonBoard b.no,
+#seasonBoard .due {
+  color: var(--red-2);
+}
+#seasonBoard .grid {
+  width: 100%;
+  max-width: 760px;
+  display: block;
+  margin: 0 auto;
+}
+#seasonBoard .grid .wk,
+#seasonBoard .grid .lab {
+  font-size: 8px;
+  fill: var(--muted);
+}
+#seasonBoard .grid .lab[data-site] {
+  cursor: pointer;
+  fill: var(--ink);
+}
+#seasonBoard .grid .due {
+  font-size: 8px;
+  fill: var(--red-2);
+}
+#seasonBoard .grid .ctv {
+  fill: var(--x-5b8fc7);
+}
+#seasonBoard .grid .sov {
+  fill: var(--accent);
+}
+#seasonBoard .grid .work {
+  fill: var(--x-c9a24a);
+}
+#seasonBoard .grid .bird {
+  font-size: 9px;
+  fill: var(--x-8a6fb5);
+}
+#seasonBoard .grid .now {
+  fill: color-mix(in srgb, var(--highlight) 22%, transparent);
+}
+#seasonBoard .grid .svc {
+  fill: var(--good);
+}
+#seasonBoard .grid .inSvc {
+  fill: var(--x-9fc3e6);
+}
+#seasonBoard .grid .cat {
+  stroke: var(--ink);
+  stroke-width: 0.6;
+  fill: var(--surface);
+}
+#seasonBoard .grid .cat.c2 {
+  fill: var(--x-e8c27a);
+}
+#seasonBoard .grid .cat.c3 {
+  fill: var(--warn);
+}
+#seasonBoard .grid .cat.c4,
+#seasonBoard .grid .cat.c5 {
+  fill: var(--bad-2);
+}
+#seasonBoard .grid .rep {
+  stroke: var(--x-6d4f93);
+  stroke-width: 2;
+  fill: none;
+}
+#seasonBoard .key {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+#seasonBoard .key i {
+  display: inline-block;
+  width: 10px;
+  height: 9px;
+  margin: 0 2px 0 8px;
+  vertical-align: -1px;
+  border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
+}
+#seasonBoard .key .k-svc {
+  background: var(--good);
+}
+#seasonBoard .key .k-in {
+  background: var(--x-9fc3e6);
+}
+#seasonBoard .key .k-cat {
+  background: var(--warn);
+  border-radius: 50%;
+}
+#seasonBoard .key .k-rep {
+  border: 2px solid var(--x-6d4f93);
+}
+#seasonBoard .key .k-ctv {
+  background: var(--x-5b8fc7);
+}
+#seasonBoard .key .k-sov {
+  background: var(--accent);
+}
+#seasonBoard .key .k-work {
+  background: var(--x-c9a24a);
+}
+/* (a box keeps each checkbox beside its words, and the words wrap inside the box) */
+#seasonBoard .set label {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

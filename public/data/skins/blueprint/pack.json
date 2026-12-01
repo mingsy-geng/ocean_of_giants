@@ -1,0 +1,55 @@
+{
+  "_about": "Blueprint: the engineer's drafting table. Cyanotype blue panels on a faint drafting grid, white line work, outlined rectangular buttons that fill white, dimension lines as dividers and over the window that is open, safety orange for warnings; the chart a blueprint. Paper's other colours follow one rule: light papers become the sheet's blues, faintly tinted by their hue, dark inks its white line work, the colours between keep their hue and come up to read on the blue. Its type: Saira for the titles and the numbers, Archivo for the text, each sized and given paper's line box so no panel reflows.",
+  "id": "blueprint",
+  "version": "1.0.0",
+  "name": "Blueprint",
+  "api": "^1.0",
+  "kind": "skin",
+  "files": {
+    "skin": "skin.json"
+  },
+  "assets": {
+    "fonts": {
+      "display": {
+        "url": "fonts/Saira.woff2",
+        "source": "Saira, from google/fonts (ofl/saira): width pinned at 100 (fontTools varLib.instancer), subset to Latin, punctuation, currency, arrows and maths (pyftsubset, fontTools; woff2)",
+        "licence": "OFL-1.1 (fonts/OFL-Saira.txt)",
+        "face": {
+          "family": "Saira",
+          "weight": "100 900",
+          "sizeAdjust": "104.5%",
+          "ascentOverride": "93.6%",
+          "descentOverride": "24.4%",
+          "lineGapOverride": "0%"
+        }
+      },
+      "body": {
+        "url": "fonts/Archivo.woff2",
+        "source": "Archivo, from google/fonts (ofl/archivo): width pinned at 100 (fontTools varLib.instancer), subset to Latin, punctuation, currency, arrows and maths (pyftsubset, fontTools; woff2)",
+        "licence": "OFL-1.1 (fonts/OFL-Archivo.txt)",
+        "face": {
+          "family": "Archivo",
+          "weight": "100 900",
+          "sizeAdjust": "99%",
+          "ascentOverride": "96.0%",
+          "descentOverride": "29.3%",
+          "lineGapOverride": "0%"
+        }
+      },
+      "body-italic": {
+        "url": "fonts/Archivo-Italic.woff2",
+        "source": "Archivo Italic, from google/fonts (ofl/archivo): width pinned at 100 (fontTools varLib.instancer), subset to Latin, punctuation, currency, arrows and maths (pyftsubset, fontTools; woff2)",
+        "licence": "OFL-1.1 (fonts/OFL-Archivo.txt)",
+        "face": {
+          "family": "Archivo",
+          "weight": "100 900",
+          "style": "italic",
+          "sizeAdjust": "99%",
+          "ascentOverride": "96.0%",
+          "descentOverride": "29.3%",
+          "lineGapOverride": "0%"
+        }
+      }
+    }
+  }
+}

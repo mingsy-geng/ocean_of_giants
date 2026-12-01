@@ -1,0 +1,98 @@
+{
+  "layers": {
+    "jacking": {
+      "duration_s": 20,
+      "loop": true,
+      "hp_hz": 30,
+      "crossfade_s": 2.0
+    },
+    "crane-winch": {
+      "duration_s": 20,
+      "loop": true,
+      "hp_hz": 40,
+      "crossfade_s": 2.0
+    },
+    "fallpipe-rock": {
+      "duration_s": 20,
+      "loop": true,
+      "hp_hz": 35,
+      "crossfade_s": 2.0
+    },
+    "trencher-jets": {
+      "duration_s": 20,
+      "loop": true,
+      "hp_hz": 22,
+      "crossfade_s": 2.0
+    },
+    "hdd-rig": {
+      "duration_s": 20,
+      "loop": true,
+      "hp_hz": 30,
+      "crossfade_s": 2.0
+    }
+  },
+  "oneshots": {
+    "cue-call": {
+      "hp_hz": 150,
+      "gain_db": 3,
+      "takes": [
+        {},
+        {}
+      ]
+    },
+    "cue-go": {
+      "hp_hz": 200,
+      "gain_db": 0,
+      "takes": [
+        {},
+        {}
+      ]
+    },
+    "cue-abort": {
+      "duration_s": 2.5,
+      "hp_hz": 120,
+      "gain_db": 0,
+      "takes": [
+        {},
+        {}
+      ]
+    },
+    "cue-damage": {
+      "duration_s": 3,
+      "hp_hz": 40,
+      "gain_db": 3,
+      "takes": [
+        {},
+        {}
+      ]
+    },
+    "cue-storm": {
+      "duration_s": 6,
+      "hp_hz": 25,
+      "gain_db": 5,
+      "takes": [
+        {}
+      ]
+    },
+    "wave-break": {
+      "duration_s": 6,
+      "hp_hz": 40,
+      "gain_db": 0,
+      "takes": [
+        {},
+        {},
+        {}
+      ]
+    },
+    "wave-lap": {
+      "duration_s": 4,
+      "hp_hz": 60,
+      "gain_db": 0,
+      "takes": [
+        {},
+        {},
+        {}
+      ]
+    }
+  }
+}

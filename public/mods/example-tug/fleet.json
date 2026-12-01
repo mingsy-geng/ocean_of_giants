@@ -1,0 +1,7 @@
+{
+  "classes": {
+    "tug2": { "model": "tug2", "draft": 4.5, "hull": 32, "radius": 30, "clearance": 35, "speed": 12, "rot": 2.2, "accel": 3, "label": "Harbour tug", "roll": 0.8 }
+  },
+  "roles": { "tug2": { "label": "Patrol tug", "noOrders": "she keeps her patrol by herself" } },
+  "roster": { "$by": "id", "items": [{ "id": "tug2", "name": "Puffin", "class": "tug2", "role": "tug2", "start": { "port": [300, 330], "yawFromQuay": 1.5707963267948966 } }] }
+}

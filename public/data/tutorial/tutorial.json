@@ -1,0 +1,142 @@
+{
+  "_about": "The Chart Room's tour: each step spotlights a part of the real Chart Room and is spoken by an advisor (public/voice/tutorial/<id>.mp3). `target` is a CSS selector (none, or missing on the page: the card sits in the middle); `open` opens a Chart Room card first when the top bar offers it (only harmless views); `image` is a picture from public/art/; `only: lease` or `only: after` keeps a step to the lease round or to after it (a replay later skips the Bid Room); `demo: draft` has the Chief Engineer lay a draft when the chart is empty (one stroke: Undo takes it back).",
+  "steps": [
+    {
+      "id": "t01-welcome",
+      "who": "cfo",
+      "title": "Welcome to the Chart Room",
+      "text": "Welcome aboard. We have about four years to turn an empty patch of sea into a wind farm the bank will lend on. Every month you'll spend money on things we can't yet see: the wind, the seabed, the birds. Pay to narrow the doubt, then commit.",
+      "road": [
+        "bid",
+        "develop",
+        "engineer",
+        "procure",
+        "fid",
+        "construct",
+        "operate"
+      ]
+    },
+    {
+      "id": "t02-top",
+      "who": "cfo",
+      "title": "The month and the money",
+      "target": "#cr-top",
+      "text": "Up top: the month, the stage, the option fee and the budget. The strip below is the calendar. Shaded months are the summer survey season, and our clocks, the lidar, the bird counts and the consent, run along it."
+    },
+    {
+      "id": "t03-bid",
+      "who": "cfo",
+      "title": "First, win the seabed",
+      "target": "#cr-card",
+      "open": "lease",
+      "image": "bid",
+      "text": "First we need the seabed. The Crown runs a sealed round: the highest option fee wins, and we pay it every year until the final investment decision. My estimate has a wide spread. The desk study narrows it. Bid what the zone is worth to us, not what it takes to win.",
+      "only": "lease"
+    },
+    {
+      "id": "t04-month",
+      "who": "cfo",
+      "title": "Time moves a month at a time",
+      "target": "[data-next]",
+      "text": "Next month runs the clock until the board has something to hear. Then the advisors bring you their calls, each with its price now and what it's worth at the decision. Press N to do the same."
+    },
+    {
+      "id": "t05-board",
+      "who": "cfo",
+      "title": "The board meeting",
+      "target": "[data-card='meeting']",
+      "text": "The board is where those calls wait. Say yes, say no, or let them ride. A call you ignore usually costs time, and time costs the fee."
+    },
+    {
+      "id": "t06-surveys",
+      "who": "chief-engineer",
+      "title": "Surveys: the clocks money can't shorten",
+      "target": "[data-card='surveys']",
+      "image": "develop",
+      "text": "We can't see the seabed or the wind yet. Start the floating lidar and the bird counts early: they take one or two years whatever we pay. In summer, Sounder maps the ground, and the CPTs, the cone tests, check it under each turbine."
+    },
+    {
+      "id": "t07-chart",
+      "who": "chief-engineer",
+      "title": "The chart",
+      "target": "#cr-main",
+      "text": "This is our zone. The grey hatching is fog: nobody has surveyed there yet. Drag the open sea to pan, and use the wheel to zoom. The faces that pop up are people telling you what worries them, and where."
+    },
+    {
+      "id": "t08-lenses",
+      "who": "chief-engineer",
+      "title": "The lenses",
+      "target": "#cr-lenses",
+      "text": "The lenses, keys one to nine, show what lies under the chart: the wind and the wakes, the ground and the depth, the birds and the fish, the shipping lanes, and what the town of Saint Ives can see from its harbour."
+    },
+    {
+      "id": "t09-tools",
+      "who": "chief-engineer",
+      "title": "The Drawing Board",
+      "target": "#cr-tools",
+      "image": "engineer",
+      "text": "You draw the farm here. Row and Fill drop turbines at the spacing you set. String connects them back to the substation, and Export runs the cable ashore. Control Z undoes anything."
+    },
+    {
+      "id": "t10-auto",
+      "who": "chief-engineer",
+      "title": "Ask for a draft",
+      "target": "[data-card='auto']",
+      "demo": "draft",
+      "text": "Not sure where to start? Ask me for a draft: the cheapest, the most energy, or the kindest to our neighbours. If the chart is empty, I'll lay one now for you to start from. Then make it yours. There's no right answer, only trades."
+    },
+    {
+      "id": "t11-ledger",
+      "who": "cfo",
+      "title": "The ledger prices every stroke",
+      "target": "#cr-ledger",
+      "text": "The ledger prices every stroke you draw. Green helps, red hurts, and the question mark says why. Watch the strike floor: the lowest price we could bid in the auction and still earn the board's return."
+    },
+    {
+      "id": "t12-compass",
+      "who": "cfo",
+      "title": "The compass",
+      "target": "#cr-ledger .compass",
+      "text": "The compass has four points: yield, value, resilience and harmony. No design reaches all four. Choose which ones you're willing to give up."
+    },
+    {
+      "id": "t13-consent",
+      "who": "community-officer",
+      "title": "The consent has faces",
+      "target": "[data-card='consent']",
+      "text": "Once the birds are counted, we apply for consent. The fishers, the mayor, the biologist and others will raise concerns. Answer some with a mitigation, contest the one you must, and keep an eye on the examiner's deadlines."
+    },
+    {
+      "id": "t14-procure",
+      "who": "cfo",
+      "title": "The auction and the contracts",
+      "target": "[data-card='procure']",
+      "image": "procure",
+      "text": "Each April the government runs its price auction. Bid near your floor against the other projects: the clearing price is our income for fifteen years. Then fix the supply contracts before steel prices run, and book a jack up vessel's summer before a rival does."
+    },
+    {
+      "id": "t15-fid",
+      "who": "cfo",
+      "title": "The final investment decision",
+      "target": "[data-card='fid']",
+      "image": "fid",
+      "text": "When the checklist is green, the bank makes its offer. Go, delay, renegotiate, or walk away. Say go, and the farm you drew is built in the sea, the way you designed it, and then you run it."
+    },
+    {
+      "id": "t16-end",
+      "who": "cfo",
+      "title": "Over to you",
+      "target": "[data-tutorial]",
+      "text": "That's the tour. The Tutorial button replays it any time, and the question mark beside it lists the keys. Now, let's go and win some seabed.",
+      "only": "lease"
+    },
+    {
+      "id": "t16-end-after",
+      "who": "cfo",
+      "title": "Over to you",
+      "target": "[data-tutorial]",
+      "only": "after",
+      "text": "That's the tour. The Tutorial button replays it any time, and the question mark beside it lists the keys. Now, back to work."
+    }
+  ]
+}

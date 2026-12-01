@@ -1,0 +1,11 @@
+{
+  "_about": "The paper skin: look as tokens, the game's default. Its values are paper.css's:root, which a test keeps equal.",
+  "id": "paper",
+  "version": "1.0.0",
+  "name": "Paper",
+  "api": "^1.0",
+  "kind": "skin",
+  "files": {
+    "skin": "skin.json"
+  }
+}

@@ -1,0 +1,230 @@
+/* The main menu: the key art under a sea-dark wash, the title, and the road of three phases. Sized by the
+   window (clamp), so it reads the same in a small window and a maximised one. */
+#mm {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  row-gap: clamp(8px, 2vh, 18px);
+  align-items: center;
+  justify-items: center;
+  padding: clamp(14px, 3vh, 40px) clamp(14px, 3vw, 56px) clamp(10px, 2vh, 24px);
+  overflow: auto;
+  color: var(--on-art);
+  background: var(--backdrop);
+}
+.mm-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--x-071f29) 35%, transparent) 0%,
+      color-mix(in srgb, var(--x-071f29) 55%, transparent) 45%,
+      color-mix(in srgb, var(--x-071f29) 92%, transparent) 100%
+    ),
+    url('/art/key-art.jpg') center / cover no-repeat;
+  animation: mmdrift 60s ease-in-out infinite alternate;
+}
+@keyframes mmdrift {
+  from {
+    transform: scale(1.03) translate(-0.6%, 0);
+  }
+  to {
+    transform: scale(1.08) translate(0.6%, -0.8%);
+  }
+}
+.mm-head {
+  text-align: center;
+  text-shadow: 0 2px 10px color-mix(in srgb, var(--backdrop) 55%, transparent);
+}
+.mm-rose {
+  width: clamp(40px, 5vh, 64px);
+  height: clamp(40px, 5vh, 64px);
+  color: var(--on-art);
+  animation: ldspin 30s linear infinite;
+}
+.mm-head h1 {
+  margin: 4px 0 0;
+  font: 800 clamp(40px, 7vh, 92px) / 1 var(--display);
+  letter-spacing: 0.01em;
+}
+.mm-tag {
+  margin-top: 8px;
+  font: italic 400 clamp(14px, 2vh, 22px) var(--display);
+  color: var(--on-art-2);
+}
+.mm-road {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(8px, 1.2vw, 22px);
+  width: min(100%, 2100px);
+}
+.mm-arrow {
+  align-self: center;
+  font-size: clamp(22px, 3vh, 36px);
+  color: var(--sun);
+  text-shadow: 0 2px 6px color-mix(in srgb, var(--backdrop) 60%, transparent);
+}
+.mm-phase {
+  flex: 1 1 0;
+  max-width: clamp(360px, 27vw, 660px);
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 30% 20%, var(--paper) 55%, var(--paper-2) 100%);
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--ink) 50%, transparent),
+    0 18px 40px color-mix(in srgb, var(--backdrop) 40%, transparent);
+  transition: transform 0.18s ease;
+}
+.mm-phase:hover {
+  transform: translateY(-4px);
+}
+.mm-art {
+  position: relative;
+  aspect-ratio: 46 / 21;
+  background: center / cover no-repeat;
+  border-bottom: 2px solid var(--ink);
+}
+.mm-n {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  padding: 1px 9px;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  background: var(--sun);
+  color: var(--on-fill);
+  font: 800 15px var(--display);
+}
+.mm-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: clamp(10px, 1.6vh, 18px) clamp(12px, 1.2vw, 20px) clamp(12px, 1.6vh, 18px);
+}
+.mm-body h2 {
+  margin: 0;
+  font: 800 clamp(22px, 3.2vh, 34px) / 1.05 var(--display);
+}
+.mm-sub {
+  font: italic 400 clamp(13px, 1.7vh, 17px) var(--display);
+  color: var(--sepia);
+}
+.mm-body p {
+  margin: 8px 0 12px;
+  font-size: clamp(13px, 1.65vh, 16px);
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.mm-acts {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mm-acts button,
+.mm-foot button {
+  font-size: clamp(13px, 1.7vh, 16px);
+  padding: 6px 12px;
+}
+.mm-acts button small {
+  font-weight: 400;
+  opacity: 0.8;
+}
+/* a new development's options: the stakes, and the copilot */
+.mm-opts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+}
+.mm-opts > span {
+  margin-right: 4px;
+  color: var(--sepia);
+}
+.mm-acts .mm-opts button {
+  font-size: 12.5px;
+  padding: 2px 9px;
+}
+label.mm-opts {
+  cursor: pointer;
+}
+label.mm-opts input {
+  margin: 0 4px 0 0;
+}
+.mm-foot {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--on-art-2);
+  text-shadow: 0 1px 4px var(--backdrop);
+}
+.mm-scrim {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--x-041016) 60%, transparent);
+}
+.mm-farms {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 18px 22px 20px;
+  color: var(--ink);
+}
+.mm-farms h2 {
+  margin: 0 0 4px;
+  font: 800 26px var(--display);
+}
+.mm-farms > p {
+  margin: 0 0 12px;
+  color: var(--ink-2);
+}
+.mm-farms .x {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+.mm-farm {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 400;
+}
+.mm-farm b {
+  font: 700 17px var(--display);
+}
+.mm-farm small {
+  color: var(--teal);
+  font-weight: 700;
+}
+@media (max-width: 860px) {
+  .mm-road {
+    flex-direction: column;
+    align-items: center;
+  }
+  .mm-phase {
+    /* (a column: each card its own height, not a share of none) */
+    flex: none;
+    width: 100%;
+    max-width: 560px;
+  }
+  .mm-arrow {
+    transform: rotate(90deg);
+  }
+}

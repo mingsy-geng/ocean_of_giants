@@ -1,0 +1,179 @@
+/* ---- the operations report card ---- */
+/* (below the ribbon, and no taller than the room under it, as the start card) */
+#opsReport.modal {
+  top: calc(50% + 34px);
+  max-height: calc(100% - 92px);
+}
+#opsReport {
+  width: 1180px;
+  overflow-y: auto;
+  font-size: 12px;
+}
+#opsReport h2 small {
+  font: 400 12px var(--font-body);
+  color: var(--sepia);
+  margin-left: 8px;
+}
+#opsReport h3 {
+  margin: 10px 0 4px;
+}
+#opsReport .avail {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 6px 0 4px;
+}
+#opsReport .avail > div {
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 10px;
+  background: var(--surface-hi);
+}
+#opsReport .avail b {
+  display: block;
+  font: 700 26px var(--display);
+  color: var(--teal);
+}
+#opsReport .avail .net b {
+  color: var(--green-2);
+}
+#opsReport .avail span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.25;
+}
+#opsReport .cols {
+  display: grid;
+  grid-template-columns: 580px 1fr;
+  gap: 20px;
+}
+#opsReport table {
+  width: 100%;
+  border-collapse: collapse;
+}
+#opsReport td,
+#opsReport th {
+  padding: 2px 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+}
+#opsReport th {
+  font-weight: 700;
+  color: var(--sepia);
+  text-align: right;
+}
+#opsReport td.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#opsReport .fall {
+  width: 560px;
+}
+#opsReport .fall .lab,
+#opsReport .fall .val {
+  font-size: 11px;
+  fill: var(--ink);
+}
+#opsReport .fall .val {
+  fill: var(--ink-2);
+}
+#opsReport .fall rect.total {
+  fill: var(--teal);
+}
+#opsReport .fall rect.wake {
+  fill: var(--x-8fb0b8);
+}
+#opsReport .fall rect.faults {
+  fill: var(--red);
+}
+#opsReport .fall rect.stops {
+  fill: var(--orange);
+}
+#opsReport .fall rect.price {
+  fill: var(--x-8fa3b5);
+}
+#opsReport .fall rect.derate {
+  fill: var(--x-c9a24a);
+}
+#opsReport .fall rect.erosion {
+  fill: var(--x-b4741f);
+}
+#opsReport .fall rect.birds {
+  fill: var(--x-b9a6d6);
+}
+#opsReport b.no {
+  color: var(--red-2);
+}
+#opsReport .fall rect.electrical {
+  fill: var(--sun-2);
+}
+/* the export's outages and limits: it had no colour, so it drew black */
+#opsReport .fall rect.grid {
+  fill: var(--sepia);
+}
+#opsReport .bar {
+  display: flex;
+  width: 120px;
+  height: 9px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--surface-hi);
+}
+#opsReport .bar i {
+  display: block;
+  height: 100%;
+}
+#opsReport .bar .w {
+  background: var(--green-2);
+}
+#opsReport .bar .t {
+  background: var(--turq);
+}
+#opsReport .bar .q {
+  background: var(--red);
+}
+#opsReport .btns {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+#opsReport ul.desk {
+  margin: 2px 0 0;
+  padding-left: 16px;
+  font-size: 12px;
+}
+#opsReport ul.desk li {
+  margin-bottom: 3px;
+}
+/* the warranty card: the OEM's count and the damages, then the end of the warranty previewed */
+#opsReport .wcard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+#opsReport .wcard > div {
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 10px;
+  background: var(--surface-hi);
+}
+#opsReport .wcard b {
+  display: block;
+  font: 700 22px var(--display);
+  color: var(--teal);
+}
+#opsReport .wcard span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.25;
+}
+#opsReport table.warranty tr.best td {
+  background: var(--x-e7f0dc);
+}
+#opsReport .wcard b.no {
+  color: var(--red-2);
+}

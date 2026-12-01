@@ -1,0 +1,136 @@
+{
+  "_about": "The core content pack: everything the game plays with (manifest v2). Later packs (mods) patch these files by key and may add or replace assets by key (src/platform/content/packs.ts).",
+  "id": "core",
+  "version": "1.0.0",
+  "name": "Ocean of Giants: the whole farm",
+  "api": "^1.0",
+  "kind": "data",
+  "files": {
+    "ballpark": "ballpark.json",
+    "rules": "east-front.json",
+    "fleet": "fleet.json",
+    "species": "species.json",
+    "captains": "captains.json",
+    "audio": "audio.json",
+    "audioV03": "audio-v03.json",
+    "music": "music.json",
+    "vesselSpecs": "vessels.json",
+    "maps": {
+      "north-sea-east": "maps/north-sea-east.json"
+    },
+    "scenarios": {
+      "whole-farm": "scenarios/whole-farm.json",
+      "operate-year": "scenarios/operate-year.json",
+      "operate-summer": "scenarios/operate-summer.json",
+      "operate-winter": "scenarios/operate-winter.json"
+    },
+    "operations": "operations.json",
+    "develop": "develop.json"
+  },
+  "assets": {
+    "models": {
+      "turbine": {
+        "url": "../../models/turbine-15mw.glb"
+      },
+      "wtiv": {
+        "url": "../../models/vessel-wtiv-xl.glb"
+      },
+      "clv": {
+        "url": "../../models/vessel-clv.glb"
+      },
+      "sov": {
+        "url": "../../models/vessel-sov.glb"
+      },
+      "ahts": {
+        "url": "../../models/vessel-ahts.glb"
+      },
+      "survey": {
+        "url": "../../models/vessel-survey.glb"
+      },
+      "ctv": {
+        "url": "../../models/vessel-ctv.glb"
+      },
+      "hlv": {
+        "url": "../../models/vessel-hlv.glb"
+      },
+      "barge": {
+        "url": "../../models/barge-feeder.glb"
+      },
+      "port": {
+        "url": "../../models/port-xl.glb"
+      },
+      "oss": {
+        "url": "../../models/oss.glb"
+      },
+      "rcs": {
+        "url": "../../models/rcs.glb"
+      },
+      "landfall": {
+        "url": "../../models/landfall.glb"
+      },
+      "buildings": {
+        "url": "../../models/buildings-cornwall.glb"
+      },
+      "fpv": {
+        "url": "../../models/vessel-fpv.glb"
+      },
+      "tsv": {
+        "url": "../../models/vessel-tsv.glb"
+      },
+      "wtivM": {
+        "url": "../../models/vessel-wtiv-m.glb"
+      },
+      "sscv": {
+        "url": "../../models/vessel-sscv.glb"
+      },
+      "jbarge": {
+        "url": "../../models/barge.glb"
+      }
+    },
+    "turbines": {
+      "turbine-12mw": {
+        "url": "../../models/turbine-12mw.glb"
+      },
+      "turbine-15mw": {
+        "url": "../../models/turbine-15mw.glb"
+      },
+      "turbine-18mw": {
+        "url": "../../models/turbine-18mw.glb"
+      }
+    },
+    "textures": {
+      "seaweed": {
+        "url": "../../textures/seaweed.png",
+        "meta": "../../textures/seaweed.json"
+      }
+    },
+    "sounds": {
+      "whoosh": {
+        "url": "../../audio/turbine-whoosh-loop.wav"
+      }
+    },
+    "folders": {
+      "audio-p02": {
+        "url": "../../audio/p02"
+      },
+      "audio-ambience": {
+        "url": "../../audio/ambience"
+      },
+      "audio-v03": {
+        "url": "../../audio/v03"
+      },
+      "music": {
+        "url": "../../music"
+      },
+      "voice": {
+        "url": "../../voice"
+      },
+      "portraits": {
+        "url": "../../portraits"
+      },
+      "art": {
+        "url": "../../art"
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "tracks": {
+    "calm": {},
+    "busy": {},
+    "storm": {},
+    "night": {},
+    "fanfare": {
+      "loop": false,
+      "trim_s": 16
+    }
+  }
+}

@@ -1,0 +1,96 @@
+// The engine host in a Node process (the `--headless` target of `oog mcp` and `oog call`): the game's packs
+// read from public/data and public/mods, sessions without a view. `oog` bundles this file with esbuild and imports it.
+// Mods and scripts load into its sessions as they do into a page: a pack's data patched in as revisions, its
+// code (built by `oog`) imported from its text and its sim plugins registered; unloaded, the game is as it was.
+import { readFileSync } from 'node:fs';
+import { loadPacksSync, type Content } from '../src/game/owf/content';
+import { fromJSON, type Json } from '../src/kernel';
+import { manifestOf } from '../src/platform/content';
+import { EngineHost, type Level } from '../src/agent/protocol';
+import { addCalls } from '../src/agent/calls';
+import { HeadlessWorld, gameOf, type ModsPort } from '../src/agent/world';
+import { GameCode } from '../src/agent/code';
+import { oogApi, type ModFactory } from '../src/shell/mod-api';
+import { PACK_DIRS, packFile } from '../src/platform/content/folders';
+
+export interface Headless {
+  host: EngineHost;
+  world: HeadlessWorld;
+}
+
+/** An ES module from its text (a data: URL: a fresh module each time). */
+async function importText(code: string): Promise<{ default?: unknown }> {
+  // SAFETY: built by `oog` (module.load, script.run); its default export is checked by the caller before it is used
+  return (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)) as { default?: unknown };
+}
+
+/** Mods and scripts in the headless world's session (agent/code.ts: each logged in the session's log). */
+function headlessMods(world: HeadlessWorld): ModsPort {
+  const code = new GameCode(importText);
+
+  const game = () => {
+    const g = gameOf(world);
+
+    if (!g) throw new Error('no 3D world in this session: mods load from construction on');
+
+    return g;
+  };
+
+  return {
+    list: () => code.list(),
+    load: (p) => code.load(game(), p),
+    unload: (id) => code.unload(game(), id),
+    logs: (id) => code.logs.get(id) ?? [],
+    exec: (src) => code.exec(gameOf(world), src),
+  };
+}
+
+/** The host over a headless world; `root` is the project's folder (with public/ in it). */
+export function headless(root: string, level: Level = 'direct'): Headless {
+  const read = (p: string): Json => fromJSON(readFileSync(`${root}/public/${p}`, 'utf8'));
+
+  const load = (mods: string[]): Content =>
+    loadPacksSync(read, '', [PACK_DIRS.core, ...mods.map((m) => packFile('mods', m))]);
+
+  // (a mod with code, from public/mods/<id>/: its built code imported, its factory handed the API)
+  const plugins = async (mods: string[]) => {
+    const out = [];
+
+    for (const id of mods) {
+      const m = manifestOf(read(packFile('mods', `${id}/pack.json`)), packFile('mods', id));
+
+      if (!m.code) continue;
+      const code = await importText(readFileSync(`${root}/public/${packFile('mods', `${id}/${m.code}`)}`, 'utf8'));
+
+      if (!(code.default instanceof Function)) throw new Error(`mod ${id}: its code exports no factory`);
+      // SAFETY: a mod's built module exports its factory, checked to be a function above
+      const factory = code.default as ModFactory;
+      out.push(...(factory(oogApi).sim ?? []));
+    }
+
+    return out;
+  };
+
+  const world = new HeadlessWorld(load, plugins);
+  world.mods = headlessMods(world);
+  world.importer = importText;
+  const host = new EngineHost(level);
+  addCalls(host, world);
+
+  return { host, world };
+}
+
+/** A module's pack checked as the loader checks a mod: over the core pack, each file against its key's schema.
+ *  `folder` is the module's, from the project's root ('mods/.scratch/guard-boat'). Why not, or null. */
+export function checkPack(root: string, folder: string): string | null {
+  const read = (p: string): Json =>
+    fromJSON(readFileSync(p.startsWith(`${PACK_DIRS.core}/`) ? `${root}/public/${p}` : `${root}/${p}`, 'utf8'));
+
+  try {
+    loadPacksSync(read, '', [PACK_DIRS.core, folder]);
+
+    return null;
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e);
+  }
+}

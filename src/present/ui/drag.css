@@ -1,0 +1,29 @@
+/* A window's grip: an "=" at the middle of its top edge, kept in view as the window scrolls. Hidden until
+   the cursor is over it, and kept while it's held (a fast drag can leave it), so it covers no title. */
+.grip {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  width: 46px;
+  height: 14px;
+  margin: -10px auto -4px;
+  border-radius: 0 0 7px 7px;
+  background: var(--paper-2, var(--x-efe4cc));
+  color: var(--ink, var(--ink));
+  font: 700 15px/12px sans-serif;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.grip:hover,
+.grip:active {
+  opacity: 1;
+}
+body.dragging-window,
+body.dragging-window .grip {
+  cursor: grabbing;
+  user-select: none;
+}
