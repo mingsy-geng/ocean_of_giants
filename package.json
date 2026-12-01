@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Ocean of Giants: build an offshore wind farm from the seabed to its first years of power",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22.12"

@@ -83,5 +83,5 @@ Imports point down the list; ESLint's zones enforce it (`eslint.config.js`).
 
 ## Licence
 
-All rights reserved: see [`LICENSE`](LICENSE). Third-party components and fonts keep their own licences:
+MIT: see [`LICENSE`](LICENSE). Third-party components and fonts keep their own licences:
 [`THIRD_PARTY.md`](THIRD_PARTY.md).
