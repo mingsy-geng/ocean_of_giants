@@ -1,0 +1,44 @@
+# Hosted macOS runners run short at times: GitHub holds the job about 15 minutes, then cancels it before its first step
+# ("The job was not acquired by Runner of type hosted"), and the release waits on it. When that is all that went wrong
+# in a desktop release, this re-runs the failed jobs, up to three attempts in all. Any other failure is left alone.
+# GitHub runs this file from the default branch only: a change to it takes effect once merged.
+name: Retry unacquired jobs
+
+on:
+  workflow_run:
+    workflows: [Desktop release]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    name: Re-run, if no runner took a job
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+    steps:
+      - name: Re-run the failed jobs
+        shell: bash
+        run: |
+          jobs="$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | .id')"
+          if [ -z "$jobs" ]; then
+            echo "no failed job: nothing to re-run"
+            exit 0
+          fi
+          for job in $jobs; do
+            notes="$(gh api "repos/$GH_REPO/check-runs/$job/annotations" --jq '.[].message')"
+            if ! grep -q 'was not acquired by Runner' <<<"$notes"; then
+              echo "job $job failed for a reason of its own: not re-running"
+              exit 0
+            fi
+          done
+          gh run rerun "$RUN_ID" --failed
+          echo "::notice::Re-running run $RUN_ID: no runner took a job on attempt $ATTEMPT"

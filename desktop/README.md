@@ -26,6 +26,10 @@ a WebGL canvas on screen, so its screenshot has the HUD over an empty sea; the g
 same.) The macOS bundle is made and signed on macOS. A pull request that touches this folder, or a manual run, does
 the same without publishing. The release's text: `release-notes.md`.
 
+GitHub's macOS runners run short at times, and a job no runner takes is cancelled after about 15 minutes. When that is
+all that failed, `.github/workflows/retry-unacquired.yml` re-runs the failed jobs, up to three attempts in all. If those
+run out, re-run them by hand within 5 days, while the builds are still kept: `gh run rerun <run-id> --failed`.
+
 Neither the Windows nor the macOS build is signed with a paid certificate, so players allow each one once (the release
 notes say how): SmartScreen's **More info → Run anyway**, macOS's **Privacy & Security → Open Anyway**.
 

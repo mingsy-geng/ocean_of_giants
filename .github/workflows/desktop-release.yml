@@ -70,7 +70,7 @@ jobs:
         with:
           name: mac-binary
           path: ${{ env.APP }}/desktop/dist/OceanOfGiants/OceanOfGiants-mac_universal
-          retention-days: 1
+          retention-days: 5 # as long as the packages: a late re-run of the macOS job still finds it
 
   linux:
     name: Test (Linux, in a window)
