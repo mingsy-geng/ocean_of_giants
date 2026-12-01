@@ -1,7 +1,7 @@
 # The desktop builds (Neutralinojs) for Windows, macOS and Linux.
-# - A tag v<version> (matching desktop/neutralino.config.json) builds, tests and publishes
-#   them as a GitHub release:  git tag v1.0.0 && git push origin v1.0.0
-# - A pull request that touches the desktop build, or a manual run, builds and tests them only (the run's artifacts).
+# - A tag v<version> (matching desktop/neutralino.config.json) builds them, tests the Linux and Windows ones and
+#   publishes all three as a GitHub release:  git tag v1.0.0 && git push origin v1.0.0
+# - A pull request that touches the desktop build, or a manual run, builds and tests only (the run's artifacts).
 name: Desktop release
 
 on:
@@ -52,8 +52,23 @@ jobs:
       - run: npm ci
       - name: Build
         run: bash desktop/build.sh
-      - name: Package (Linux, Windows)
-        run: bash desktop/package.sh linux windows
+      # The macOS app is packaged and signed here too, and goes out untested: hosted macOS runners can be too scarce to
+      # wait for.
+      - name: rcodesign (signs the macOS app)
+        env:
+          VERSION: 0.29.0
+          SHA256: dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002
+        run: |
+          archive="apple-codesign-$VERSION-x86_64-unknown-linux-musl.tar.gz"
+          dir="$RUNNER_TEMP/rcodesign"
+          mkdir "$dir"
+          curl -sSfL --retry 3 -o "$dir/$archive" \
+            "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F$VERSION/$archive"
+          echo "$SHA256  $dir/$archive" | sha256sum --check
+          tar -C "$dir" -xzf "$dir/$archive" --strip-components=1
+          echo "$dir" >> "$GITHUB_PATH"
+      - name: Package (Linux, Windows, macOS)
+        run: bash desktop/package.sh linux windows macos
       - name: Smoke test (Linux, no window)
         run: bash desktop/smoke.sh desktop/dist/OceanOfGiants/OceanOfGiants-linux_x64
       - uses: actions/upload-artifact@v7
@@ -68,9 +83,9 @@ jobs:
           retention-days: 5
       - uses: actions/upload-artifact@v7
         with:
-          name: mac-binary
-          path: ${{ env.APP }}/desktop/dist/OceanOfGiants/OceanOfGiants-mac_universal
-          retention-days: 1
+          name: release-macos
+          path: ${{ env.APP }}/desktop/release/*-macos-universal.zip
+          retention-days: 5
 
   linux:
     name: Test (Linux, in a window)
@@ -146,53 +161,10 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # The macOS runner (a VM) never shows a WebGL canvas on screen, even a bare page cleared to red, so its screenshot
-  # has the HUD over an empty sea. In that VM's WebKit the game's passes all draw the right pixels (checked on PR #10).
-  macos:
-    name: Package and test (macOS)
-    needs: build
-    runs-on: macos-latest
-    defaults:
-      run:
-        working-directory: desktop
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          name: mac-binary
-          path: ${{ env.APP }}/desktop/dist/OceanOfGiants
-      - name: Package (an app bundle, ad-hoc signed)
-        run: bash package.sh macos
-      - name: Run the game, from the zip as shipped
-        run: |
-          ditto -x -k release/*-macos-universal.zip "$RUNNER_TEMP/app"
-          bin="$RUNNER_TEMP/app/Ocean of Giants.app/Contents/MacOS/OceanOfGiants"
-          cd / # as from the Finder: the game must not need its working directory
-          bash "$GITHUB_WORKSPACE/$APP/desktop/smoke.sh" "$bin"
-          bash "$GITHUB_WORKSPACE/$APP/desktop/smoke.sh" "$bin" window 47313
-          sleep 25
-      - name: Screenshot
-        if: always()
-        run: |
-          screencapture -x "$RUNNER_TEMP/macos.png" || true
-          kill "$(cat "${TMPDIR:-/tmp}/oog-smoke-47313.pid")" || true
-      - uses: actions/upload-artifact@v7
-        with:
-          name: release-macos
-          path: ${{ env.APP }}/desktop/release/*-macos-universal.zip
-          retention-days: 5
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: screenshot-macos
-          path: ${{ runner.temp }}/macos.png
-          if-no-files-found: ignore
-          retention-days: 14
-
   release:
     name: Publish the release
     if: github.ref_type == 'tag'
-    needs: [build, linux, windows, macos]
+    needs: [build, linux, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write

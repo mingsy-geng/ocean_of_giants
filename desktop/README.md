@@ -20,11 +20,12 @@ git tag v1.0.0 && git push origin v1.0.0
 | `OceanOfGiants-v1.0.0-linux-x64.tar.gz`    | the binary and a `README.txt` (`README-linux.txt`: WebKitGTK, the fallback) |
 | `SHA256SUMS.txt`                           | checksums                                                                   |
 
-The workflow builds everything on Linux, then starts each build on its own system: as a server (no window), then in a
-window (Linux under a virtual display), and keeps a screenshot of each as a run artifact. (The macOS runner never shows
-a WebGL canvas on screen, so its screenshot has the HUD over an empty sea; the game draws correctly there all the
-same.) The macOS bundle is made and signed on macOS. A pull request that touches this folder, or a manual run, does
-the same without publishing. The release's text: `release-notes.md`.
+The workflow builds and packages everything on Linux, then starts the Linux and Windows builds on their own systems:
+as a server (no window), then in a window (Linux under a virtual display), and keeps a screenshot of each as a run
+artifact. The macOS build is signed on Linux ([rcodesign](https://github.com/indygreg/apple-platform-rs)) and published
+without being run: hosted macOS runners can be too scarce to wait for. Try it on a Mac before relying on a release. A
+pull request that touches this folder, or a manual run, does the same without publishing. The release's text:
+`release-notes.md`.
 
 Neither the Windows nor the macOS build is signed with a paid certificate, so players allow each one once (the release
 notes say how): SmartScreen's **More info → Run anyway**, macOS's **Privacy & Security → Open Anyway**.
@@ -33,7 +34,7 @@ notes say how): SmartScreen's **More info → Run anyway**, macOS's **Privacy & 
 
 ```bash
 bash desktop/build.sh                    # dist/OceanOfGiants/: every platform's binary
-bash desktop/package.sh linux windows    # release/ (macos: on a Mac)
+bash desktop/package.sh linux windows    # release/ (and macos, on a Mac or with rcodesign installed)
 bash desktop/smoke.sh desktop/dist/OceanOfGiants/OceanOfGiants-linux_x64
 ```
 

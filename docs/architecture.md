@@ -669,7 +669,8 @@ every mod's code, `vite build` into `dist/`) in a Neutralino executable on the s
 macOS (universal) and Linux x64. `build.sh` builds the game, fetches Neutralino's binaries on the first run, copies
 `dist/` into the app's resources, stamps the Windows executable with its icon and version, and builds the executables
 with their resources embedded; `package.sh linux|windows|macos` packs one for release (the Linux archive with its
-launcher, `play-in-browser.sh` and a README; the macOS `.app`, signed ad hoc and zipped); `smoke.sh <binary>
+launcher, `play-in-browser.sh` and a README; the macOS `.app`, signed ad hoc and zipped, on a Mac or, with
+`rcodesign`, on Linux); `smoke.sh <binary>
 [cloud|window]` starts a build and checks that it serves the game and the core pack. `neutralino.config.json` serves
 the game from the embedded resources on a local port, with Neutralino's native APIs off. A desktop build is a
 production build: it has no dev bridge, its page grants an agent no more than `play`, and it carries neither the `oog`
