@@ -2,7 +2,23 @@
 
 The game as a desktop app for Windows, macOS and Linux, with nothing to install: a
 [Neutralinojs](https://neutralino.js.org) shell on the system's own web view (WebView2 on Windows, WKWebView on macOS,
-WebKitGTK on Linux), with the production build (`npm run build`) embedded in the executable. Native APIs are off.
+WebKitGTK on Linux), with the production build (`npm run build`) embedded in the executable. Native APIs are off but
+for the window's full screen.
+
+## Full screen
+
+F11 (on every page), the main menu's **Full screen** and the 3D game's settings put the window over the whole screen,
+with no title bar and no taskbar (`src/present/ui/fullscreen.ts`). Maximize is not full screen: it keeps both. The web
+view's own HTML full screen would not do either: on Windows, WebView2 fills only the window unless its host handles
+it, and Neutralino does not. So the page calls Neutralino's `window.setFullScreen()`, and `neutralino.config.json`:
+
+- turns the native API on, with `nativeAllowList` naming the six window calls the page makes and nothing else;
+- injects the client library into the page (`modes.window.injectClientLibrary`), which brings Neutralino's globals
+  with it. Do not add `injectGlobals` too: under `tokenSecurity: "one-time"` the server gives the token out once, so
+  the second injection would carry an empty token and every native call would fail.
+
+On Windows a maximized window keeps its taskbar when it goes full screen, so the game restores it first and maximizes
+it again when it comes back.
 
 ## Releases
 

@@ -17,5 +17,7 @@ game (or, in Terminal, `xattr -dr com.apple.quarantine "/Applications/Ocean of G
 **Linux.** `tar xzf OceanOfGiants-@VERSION@-linux-x64.tar.gz`, then `OceanOfGiants/OceanOfGiants`. It needs
 WebKitGTK (`libwebkit2gtk-4.1-0` on Debian and Ubuntu); the `README.txt` inside says more.
 
+**Full screen**: F11, or **Full screen** at the foot of the main menu (Maximize keeps the title bar and the taskbar).
+
 Saves and volume settings are kept per launch and may not carry from one launch to the next. Checksums:
 `SHA256SUMS.txt`.

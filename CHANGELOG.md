@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- **Full screen** in the desktop builds: F11 on every page, a button on the main menu and a box in the 3D game's
+  settings put the window over the whole screen, with no title bar or taskbar (Maximize kept both). In a browser, the
+  button and the box use the page's full screen, and F11 stays the browser's.
+
 ## 1.0.0
 
 The first release: an offshore wind farm from the seabed to its first years of power.
