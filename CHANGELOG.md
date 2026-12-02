@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1
 
 - **Full screen** in the desktop builds: F11 on every page, a button on the main menu and a box in the 3D game's
   settings put the window over the whole screen, with no title bar or taskbar (Maximize kept both). In a browser, the
