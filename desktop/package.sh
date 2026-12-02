@@ -3,8 +3,8 @@
 #   linux    OceanOfGiants-v<version>-linux-x64.tar.gz     the binary and a README, in a folder
 #   windows  OceanOfGiants-v<version>-windows-x64.exe      the one file, as built
 #   macos    OceanOfGiants-v<version>-macos-universal.zip  an app bundle (Intel and Apple silicon), ad-hoc signed
-#            (macOS only: it needs codesign and ditto)
-#   bash desktop/package.sh linux windows [macos]
+#            (on macOS with codesign and ditto; elsewhere with rcodesign, on the PATH, and zip)
+#   bash desktop/package.sh linux windows macos
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$here"
@@ -31,7 +31,8 @@ windows() {
 }
 
 macos() {
-  local stage app
+  local stage app zipfile
+  zipfile="$here/$out/$name-v$version-macos-universal.zip"
   stage="$(mktemp -d)"
   app="$stage/Ocean of Giants.app"
   mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
@@ -60,9 +61,15 @@ macos() {
 PLIST
   # Apple silicon runs only signed code; embedding the resources broke the binary's own (linker) signature.
   # Ad-hoc, not notarised: Gatekeeper still asks the player to allow it once (README.md).
-  codesign --force --sign - "$app"
-  codesign --verify --strict --verbose=2 "$app"
-  ditto -c -k --sequesterRsrc --keepParent "$app" "$out/$name-v$version-macos-universal.zip"
+  if [ "$(uname -s)" = Darwin ]; then
+    codesign --force --sign - "$app"
+    codesign --verify --strict --verbose=2 "$app"
+    ditto -c -k --sequesterRsrc --keepParent "$app" "$zipfile"
+  else
+    rcodesign sign "$app" # with no certificate given: ad-hoc
+    rm -f "$zipfile"      # zip would add to an old one
+    (cd "$stage" && zip -qry "$zipfile" "$(basename "$app")") # keeps the binary executable
+  fi
   rm -rf "$stage"
 }
 
