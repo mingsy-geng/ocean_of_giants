@@ -21,6 +21,7 @@ import { applyTheme } from '../present/theme/theme';
 import { SoundPanel } from '../present/ui/sound-panel';
 import { playerSettings, skinName, switchSkin, wearChosen } from './skins';
 import { SkinPanel } from '../present/ui/skin-panel';
+import { pageFullScreen } from '../present/ui/fullscreen';
 import { go } from '../present/ui/dom';
 import { packFile } from '../platform/content';
 
@@ -109,10 +110,12 @@ export class MenuApp {
         skin: skinName(this.skin),
         stakes: STAKES_CHOICES.find((s) => s.id === this.settings.get(STAKES_SETTING))?.id ?? 'relaxed',
         copilot: copilotOn(this.settings, true),
+        fullScreen: pageFullScreen().available,
       },
       (p) => {
         if (p.go === 'music') sound.toggle();
         else if (p.go === 'skins') skins.toggle();
+        else if (p.go === 'fullscreen') void pageFullScreen().toggle();
         else this.go(p);
       },
       this.life.signal,
@@ -178,7 +181,7 @@ export class MenuApp {
     });
   }
 
-  private go(p: Exclude<MenuPick, { go: 'music' } | { go: 'skins' }>): void {
+  private go(p: Exclude<MenuPick, { go: 'music' } | { go: 'skins' } | { go: 'fullscreen' }>): void {
     this.music.stop();
 
     const mods = modsTail();

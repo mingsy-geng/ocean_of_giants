@@ -1,6 +1,6 @@
-// The ribbon's pop-ups: settings (the art style, how calls work, tags; developer: the wind, the whole seabed), save
-// and load (the autosave, a quick save and three slots in this browser; files to keep or share), and the sound menu
-// (a volume per channel, mute, music).
+// The ribbon's pop-ups: settings (the art style, how calls work, tags, full screen; developer: the wind, the whole
+// seabed), save and load (the autosave, a quick save and three slots in this browser; files to keep or share), and the
+// sound menu (a volume per channel, mute, music).
 import './saves.css';
 import { JOBS, WIND } from '../../queries';
 import type { Hud, Panel } from '../../../../present/ui/hud';
@@ -9,6 +9,7 @@ import { draw, html, icon, nothing, type View } from '../../../../present/ui/kit
 import { ART_STYLES } from '../../../../present/ui/context';
 import { lookup } from '../../../../kernel';
 import { skinChoices } from '../../../../present/ui/skin-panel';
+import { pageFullScreen } from '../../../../present/ui/fullscreen';
 
 /** A settings checkbox: its key (data-set), ticked or not (the attribute for the markup, the property for a redraw
  *  after the player has clicked it). */
@@ -30,7 +31,8 @@ export function makeSettings(hud: Hud): Panel & { open(): void } {
     const g = ctx.game(),
       t = ctx.time,
       wind = g.store.resource(WIND).from,
-      tags = hud.get('tags');
+      tags = hud.get('tags'),
+      fs = pageFullScreen();
 
     draw(
       el,
@@ -41,6 +43,7 @@ export function makeSettings(hud: Hud): Panel & { open(): void } {
       <label>${check('hold', t.autoPause)} A call holds the clock</label>
       <label>${check('tempo', t.adaptive)} Adaptive tempo (slow for your lifts)</label>
       <label>${check('tags', !!tags?.on)} Tags on the sea (I)</label>
+      ${fs.available ? html`<label>${check('fullscreen', fs.on)} Full screen (F11)</label>` : nothing}
       <h3 style="margin-top:8px">Developer</h3>
       <label>Wind from <input type="range" data-set="wind" min="0" max="359" value="${wind}" .value=${String(wind)}> <span>${wind}°</span></label>
       <label>${check('reveal', ctx.view.revealAll)} Reveal the whole seabed</label>
@@ -72,6 +75,9 @@ export function makeSettings(hud: Hud): Panel & { open(): void } {
     }
 
     if (k === 'reveal') ctx.view.revealAll = inp.checked;
+
+    // (the box then shows what the screen did: a browser may refuse, or the window was already full screen)
+    if (k === 'fullscreen') void pageFullScreen().toggle().finally(fill);
   });
   el.addEventListener('click', (e) => {
     if (closest(e, '[data-newseed]')) {

@@ -3,7 +3,7 @@
 // map's reference farm) and Operate (the built farm's year). Each leads on to the next: FID builds the farm, the
 // finished campaign runs it. The menu only shows and asks; the app (src/app/menu.ts) goes where it is told.
 import { closest } from '../../../present/ui/dom';
-import { draw, html, icon, nothing, type View } from '../../../present/ui/kit';
+import { draw, html, icon, key, nothing, type View } from '../../../present/ui/kit';
 import '../../../present/theme/paper.css';
 import './menu.css';
 import { inFolder } from '../../../platform/content';
@@ -39,6 +39,8 @@ export interface MenuModel {
   musicOn: boolean;
   /** The skin worn, by name (the footer's button opens the chooser). */
   skin: string;
+  /** Whether the game can fill the screen here (the footer's Full screen button). */
+  fullScreen: boolean;
 }
 
 export type MenuPick =
@@ -46,7 +48,8 @@ export type MenuPick =
   | { go: 'construct'; farm: string }
   | { go: 'operate' }
   | { go: 'music' }
-  | { go: 'skins' };
+  | { go: 'skins' }
+  | { go: 'fullscreen' };
 
 const PHASES = [
   {
@@ -137,7 +140,7 @@ export class MainMenu {
         <div class="mm-tag">An offshore wind farm, from the seabed to the first power and beyond</div>
       </header>
       <main class="mm-road">${PHASES.map((p, i) => html`${i ? html`<div class="mm-arrow" aria-hidden="true">➜</div>` : nothing}${card(p)}`)}</main>
-      <footer class="mm-foot"><button data-music title="The music, the voices, mute (M, J)">${icon('sound')} Sound</button><button data-skins title="The look of the panels: the skin">${icon('skin')} Skin: ${m.skin}</button><span>v1.0</span></footer>
+      <footer class="mm-foot"><button data-music title="The music, the voices, mute (M, J)">${icon('sound')} Sound</button><button data-skins title="The look of the panels: the skin">${icon('skin')} Skin: ${m.skin}</button>${m.fullScreen ? html`<button data-fullscreen title="The game over the whole screen, or back in its window (F11)">Full screen ${key('F11')}</button>` : nothing}<span>v1.0</span></footer>
       ${sub === 'construct' ? html`<div class="mm-scrim" data-back></div>${farms}` : nothing}
     </div>`,
     );
@@ -178,6 +181,8 @@ export class MainMenu {
     if (closest(e, '[data-music]')) this.onPick({ go: 'music' });
 
     if (closest(e, '[data-skins]')) this.onPick({ go: 'skins' });
+
+    if (closest(e, '[data-fullscreen]')) this.onPick({ go: 'fullscreen' });
   }
 
   /** Another skin worn: the footer names it. */

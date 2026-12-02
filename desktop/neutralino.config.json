@@ -11,13 +11,20 @@
   "documentRoot": "/resources/",
   "url": "/",
   "enableServer": true,
-  "enableNativeAPI": false,
+  "enableNativeAPI": true,
   "tokenSecurity": "one-time",
   "logging": {
     "enabled": false,
     "writeToLogFile": false
   },
-  "nativeAllowList": [],
+  "nativeAllowList": [
+    "window.setFullScreen",
+    "window.exitFullScreen",
+    "window.isFullScreen",
+    "window.isMaximized",
+    "window.maximize",
+    "window.unmaximize"
+  ],
   "modes": {
     "window": {
       "title": "Ocean of Giants",
@@ -34,6 +41,7 @@
       "hidden": false,
       "enableInspector": false,
       "exitProcessOnClose": true,
+      "injectClientLibrary": true,
       "icon": "/resources/icon.png"
     }
   },

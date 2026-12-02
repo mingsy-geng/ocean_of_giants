@@ -15,6 +15,7 @@ import { beforeOf, startMods } from './shell/mod-manager';
 import { fromJSON, toJSON, type Json } from './kernel';
 import { SaveSlots, webStorage } from './shell/persistence';
 import { draggableWindows } from './present/ui/drag';
+import { fullScreenKey } from './present/ui/fullscreen';
 import { openBridge, pageHost } from './shell/agent-page';
 import { bootExperience } from './shell/experience';
 import { WORKSPACE_KEY, WORKSPACE_MOD, workspaceFile } from './editor/workspace';
@@ -138,6 +139,7 @@ async function contentFor(mods: string[]): Promise<Content> {
 
 async function boot(): Promise<void> {
   draggableWindows(page.signal); // every pop-up window moves by its = grip
+  fullScreenKey(page.signal); // F11: the desktop window over the whole screen, and back
 
   const shell: Shell = new Shell(mountFor, contentFor, page.signal, fatal, (id) => {
     void openExperience(shell, id);
