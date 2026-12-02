@@ -16,6 +16,13 @@ then run it through a year of storms, faults and markets.
 
 The design is in [`design/`](design/README.md); the developer docs are in [`docs/`](docs/architecture.md).
 
+|                                                                                                       |                                                                                                          |
+| ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| ![The main menu](docs/screenshots/menu.jpg)<br>**The main menu**: the three phases                    | ![The Chart Room](docs/screenshots/develop.jpg)<br>**Develop**: the Consent Table, the copilot's options |
+| ![Construct](docs/screenshots/construct.jpg)<br>**Construct**: Sea Giant's call, the board of windows | ![Operate](docs/screenshots/operate.jpg)<br>**Operate**: the Ops desk and the Control Room               |
+
+_In the Instrument skin._
+
 ## Play
 
 Desktop builds for Windows, macOS and Linux are on the [releases](https://github.com/ckming102/ocean_of_giants/releases) page (see
