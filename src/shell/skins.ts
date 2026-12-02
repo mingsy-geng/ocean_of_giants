@@ -1,5 +1,5 @@
 // Which skin the player wears: `?skin=` first, then their setting (saved with the player's settings, not
-// the game); every page applies it as it boots, and Settings switches it live.
+// the game), then the default (Instrument); every page applies it as it boots, and Settings switches it live.
 import { fromJSON } from '../kernel';
 import { SKINS, applySkin, loadSkin, wornSkin } from '../present/theme/skin';
 
@@ -13,13 +13,17 @@ import { PACK_DIRS } from '../platform/content';
 
 const SKIN_SETTING = 'skin';
 
+/** The skin a player wears who never chose one. (Paper, the stylesheet's own, is still what a skin that won't load
+ *  falls back to.) */
+export const DEFAULT_SKIN = 'instrument';
+
 /** A skin the game ships, or a mod's (`mod:<id>`, its pack in mods/<id>/). */
 const known = (id: string | null): string | null =>
   id && (SKINS.some((s) => s.id === id) || /^mod:[a-z0-9][a-z0-9.-]*$/.test(id)) ? id : null;
 
 /** The skin to wear on this page. */
 export const chosenSkin = (params: URLSearchParams, settings: Settings): string =>
-  known(params.get('skin')) ?? known(settings.get(SKIN_SETTING)) ?? 'paper';
+  known(params.get('skin')) ?? known(settings.get(SKIN_SETTING)) ?? DEFAULT_SKIN;
 
 /** A skin's file (a dev server answers a missing one with the page itself: no skin). */
 const read = async (url: string) => {
