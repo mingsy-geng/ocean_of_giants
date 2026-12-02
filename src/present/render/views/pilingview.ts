@@ -55,7 +55,8 @@ export class PilingView {
     models: Models,
     world: THREE.Object3D,
     scene: THREE.Object3D,
-    private v: VesselView | undefined,
+    /** Anvil's view as it is now (asked each frame: a vessel's view is made again when her class's model changes). */
+    private anvil: () => VesselView | undefined,
   ) {
     const tube = models.turbine.getObjectByName('MonopileTube');
     this.top = tube ? new THREE.Box3().setFromObject(tube).max.y : 10; // the finished pile's head above the sea
@@ -87,7 +88,7 @@ export class PilingView {
 
   /** Her cargo (the piles still aboard), and the pile in hand: off the deck, upended, driven. */
   private drawJob(j: PileJob | null, dt: number): void {
-    const v = this.v,
+    const v = this.anvil(),
       fiv = crewByRole(this.ctx, 'fiv'),
       left = fiv?.onHire ? fiv.cargo : 0;
 
@@ -111,7 +112,7 @@ export class PilingView {
     this.pileBody.scale.y = len;
     this.pileFlange.position.y = len - 0.4;
     this.pile.visible = true;
-    v.model.updateMatrixWorld(true);
+    v.model.updateWorldMatrix(true, false); // (her hull and her rock as moved this frame, not as last drawn)
 
     const { root, axis } =
       j.phase === 'upend'

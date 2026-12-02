@@ -201,20 +201,16 @@ export class Presenter implements WorksHost {
     this.world.add(this.island.group);
     this.mainland = makeMainland(models);
     this.world.add(this.mainland.group, this.mainland.floating);
-    this.vessels = ctx.store
-      .all(VESSEL)
-      .filter((a) => !a.onshore)
-      .map((a) => new VesselView(a, ctx.cls(a), models, this.world, registries.gear));
-    this.views = Object.fromEntries(this.vessels.map((v) => [v.id, v]));
+    // (made as syncVessels makes them, with the model each was made with: else the first frame takes every model
+    // for a changed one, and makes every view again)
+    this.vessels = [];
+    this.views = {};
+
+    for (const a of ctx.store.all(VESSEL)) if (!a.onshore) this.addVessel(a, ctx.cls(a).model ?? '');
     this.wake = makeWakeView({ x: 0, z: 0 }, ctx.wakeOpts.scale, ctx.wakeOpts.turbine);
     this.scene.add(this.wake.mesh);
-    this.piling = new PilingView(
-      ctx,
-      models,
-      this.world,
-      this.scene,
-      this.vessels.find((v) => v.kind === 'fiv'),
-    );
+    // Anvil's view as it is each frame (a view is made again when her class's model changes)
+    this.piling = new PilingView(ctx, models, this.world, this.scene, () => this.vessels.find((v) => v.kind === 'fiv'));
     this.works = new Works(this, models, registries.work);
     this.marine = new MarineView(ctx, this.world); // (in the mirrored world: blows and backs reflect)
     this.vegetation = new VegetationView(ctx, this.scene, set.seaweed.tex, set.seaweed.meta);
