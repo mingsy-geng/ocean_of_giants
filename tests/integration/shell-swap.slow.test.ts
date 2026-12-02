@@ -2,9 +2,10 @@
 // back, to the 3D game and back, each comes up. A regression test: the menu and the Chart Room both draw into the
 // HUD, and once the shell emptied it in place (leaving the renderer's record of the old nodes), the next one threw
 // as it drew and the page stayed on its loading screen. And each wears its own skin: a skin for one address only
-// (`?skin=`) comes off at the next, though the shell swaps in place (paper, the stylesheet's own, once went on
-// without taking the last skin's stylesheets and icons off). Driven in headless Chrome (a fresh profile: no skin
-// saved) through the protocol's `ui.activity`, which opens an address as a link in the game does.
+// (`?skin=`) comes off at the next, back to the default (Instrument), though the shell swaps in place (paper, the
+// stylesheet's own, once went on without taking the last skin's stylesheets and icons off). Driven in headless Chrome
+// (a fresh profile: no skin saved) through the protocol's `ui.activity`, which opens an address as a link in the game
+// does.
 import { describe, expect, it } from 'vitest';
 import { valueAt } from '../../src/kernel';
 import { browserTarget } from '../../tools/targets';
@@ -15,12 +16,13 @@ describe('the shell swaps activities', () => {
 
     try {
       const steps = [
-        ['?skin=instrument', 'menu', 'instrument'],
-        ['?mode=develop&new', 'chartroom', 'paper'],
+        ['?skin=blueprint', 'menu', 'blueprint'],
+        ['?mode=develop&new', 'chartroom', 'instrument'],
         ['?skin=logbook', 'menu', 'logbook'],
-        ['?mode=operate&seed=7&play&paused', '3d', 'paper'],
-        ['', 'menu', 'paper'],
-        ['?mode=develop', 'chartroom', 'paper'],
+        ['?mode=operate&seed=7&play&paused', '3d', 'instrument'],
+        ['?skin=paper', 'menu', 'paper'],
+        ['', 'menu', 'instrument'],
+        ['?mode=develop', 'chartroom', 'instrument'],
       ] as const;
 
       for (const [query, activity, skin] of steps) {

@@ -598,8 +598,8 @@ skin file (`files.skin`) and its fonts (`assets.fonts`: a file and its face, wit
   isn't one, or a file that isn't an SVG in the skin's folder, is refused as the skin loads. Wearing a skin swaps the
   pictures by one generated stylesheet: every icon on the page changes at once, and no panel redraws.
 
-The shipped skins are **paper** (the default), **Instrument**, **Night Watch**, **Bridge Glass**, **Blueprint** and
-**Logbook**. Text drawn straight on the key art takes `on-art`, light in every skin; text on a bright fill (the board's
+The shipped skins are **paper** (the stylesheet's own), **Instrument** (the default), **Night Watch**, **Bridge
+Glass**, **Blueprint** and **Logbook**. Text drawn straight on the key art takes `on-art`, light in every skin; text on a bright fill (the board's
 bars and chips, the control that is on) takes `on-fill`, dark in every skin; a label over the 3D world takes `on-art`
 on a `backdrop` halo.
 
@@ -610,7 +610,8 @@ theme over the worn skin (`extra.theme`, `applyTheme`; the Look tab edits it). *
 doesn't touch the diorama (the NPR pipeline, the three art styles, the sea, the turbines, the portraits); only the 3D
 chart (the far zoom) takes the skin's palette.
 
-**Choosing.** `?skin=<id>` first, then the player's setting, then paper (`shell/skins.ts`); the menu and the Chart Room
+**Choosing.** `?skin=<id>` first, then the player's setting, then Instrument (`DEFAULT_SKIN`, `shell/skins.ts`; a skin
+that won't load falls back to paper); the menu and the Chart Room
 have a skin chooser (`present/ui/skin-panel.ts`), and an experience may fix one. The skin's class sits on the page's
 root, so one choice covers every activity. A mod's skin is `mod:<id>`.
 

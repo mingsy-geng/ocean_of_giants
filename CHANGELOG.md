@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2
+
+- **Instrument** is the default skin: a player who never chose one wears it (Paper and the others are in the skin
+  chooser, as before).
+- In construction, the monopile Anvil upends (and her crane's hook on it) stays with Anvil: it was drawn at the
+  substation, where Atlas works on its jacket and topside.
+
 ## 1.0.1
 
 - **Full screen** in the desktop builds: F11 on every page, a button on the main menu and a box in the 3D game's
