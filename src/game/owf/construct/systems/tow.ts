@@ -112,10 +112,18 @@ function towIn(ctx: SimContext, s: Site): void {
   a.note = `towing the ${t.piece?.kind ?? 'jacket'} in to Atlas at ${s.name}`;
 }
 
-/** Back to the harbour: for the next piece, or out of a storm. */
+/** Back to the harbour: for the next piece, or out of a storm. (Already in it, off the map, she is home at once: sent
+ *  in for a storm while Atlas had her piece on the hook, and Atlas has set it since.) */
 export function towBack(ctx: SimContext, shelter = false): void {
   const t = tow(ctx),
     a = towVessel(ctx);
+
+  if (a.hidden) {
+    t.moor = null;
+    towArrivals.towHome(ctx, a);
+
+    return;
+  }
 
   t.mode = 'back';
   a.hold = 0;
