@@ -65,6 +65,7 @@ What the plugins registered: each entry's key, its owner (the plugin that regist
 - `topside` (owf.construct)
 - `cableAshore` (owf.construct)
 - `targetStopped` (owf.construct)
+- `clearOfWorks` (owf.construct)
 
 ## resolvers
 

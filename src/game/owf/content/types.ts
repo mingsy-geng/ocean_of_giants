@@ -156,6 +156,7 @@ export const Rules = Type.Object(
       covered: Type.Number(),
       export_corridor_m: Type.Number(),
       ties: Type.Number(),
+      keep_clear_m: Type.Number(),
     }),
     endurance: Type.Object({
       fuel_d: Type.Record(Type.String(), Type.Number()),
