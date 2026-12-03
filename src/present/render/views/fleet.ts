@@ -333,6 +333,46 @@ export class TugGear {
   }
 }
 
+/** A walk-to-work gangway's telescope: the inner section slides in the outer, the rails run the whole length (each
+ *  measured along the gangway from its slew ring, as modelled). */
+interface Telescope {
+  inner: THREE.Object3D;
+  innerX: number;
+  rails: THREE.Object3D;
+  railsX: number;
+  /** The rails' geometry, from and to (along the gangway, in their own frame). */
+  from: number;
+  to: number;
+  /** As modelled (the reach, from the slew ring), and its stroke: the inner section's end in the outer, out to its tip. */
+  rest: number;
+  min: number;
+  max: number;
+}
+
+function telescopeOf(inner: THREE.Object3D | undefined, rails: THREE.Object3D | undefined): Telescope | undefined {
+  if (!inner || !rails || !isMesh(inner) || !isMesh(rails)) return undefined;
+
+  inner.geometry.computeBoundingBox();
+  rails.geometry.computeBoundingBox();
+
+  const ib = found(inner.geometry.boundingBox, "the gangway's inner section"),
+    rb = found(rails.geometry.boundingBox, "the gangway's rails"),
+    rest = rails.position.x + rb.max.x;
+
+  // (it may come in until the inner section's end meets the outer's, and run out until a metre is left in it)
+  return {
+    inner,
+    innerX: inner.position.x,
+    rails,
+    railsX: rails.position.x,
+    from: rb.min.x,
+    to: rb.max.x,
+    rest,
+    min: rest - (ib.max.x - ib.min.x) + 2,
+    max: rest + 1,
+  };
+}
+
 /** Builds a vessel's gear on her view, by class. A plugin adds an entry for a new vessel. */
 export type GearBuilder = (v: VesselView, models: Models, world: THREE.Object3D) => void;
 
@@ -402,6 +442,7 @@ export const VESSEL_GEAR = {
   sov(v) {
     v.gangway = v.get('Gangway');
     v.gwRest = v.gangway?.rotation.y ?? 0;
+    v.gwTelescope = telescopeOf(v.get('GangwayInner'), v.get('GangwayRails'));
   },
   tow: (v, models, world) => (v.tug = new TugGear(v, models, world)),
 } satisfies Record<string, GearBuilder>;
@@ -440,6 +481,11 @@ export class VesselView {
   // gangway, cable chute
   gangway?: THREE.Object3D;
   gwRest = 0;
+  gwTelescope?: Telescope;
+  /** Her gangway's reach now, from its slew ring (eased as it runs out and in). */
+  private gwReach: number | null = null;
+  /** The seabed as drawn (the last frame's). */
+  private seabed: DepthAt | null = null;
   cable?: Wire;
   chute?: THREE.Vector3;
 
@@ -599,6 +645,7 @@ export class VesselView {
   update(a: Vessel, f: VesselFrame, tw?: Pick<Tow, 'mode' | 'moor'>): void {
     this.vessel = a;
     const { hs, t, underwater, depthAt, night, splash, view } = f;
+    this.seabed = depthAt;
     this.group.visible = !a.hidden;
     this.tug?.setVisible(!a.hidden);
 
@@ -648,11 +695,15 @@ export class VesselView {
     this.tug?.update(a, tw, hs, t, underwater ? 0 : night, view?.dt ?? null);
   }
 
-  /** The gangway slews onto a platform (target, world) during walk-to-work, and home after. */
+  /** The gangway slews onto a platform (target, world: where it lands) during walk-to-work, running out or in to
+   *  reach it as far as its stroke allows; home after, as modelled. */
   setGangway(target: THREE.Vector3 | null): void {
     const gw = this.gangway;
 
     if (!gw) return;
+
+    const T = this.gwTelescope;
+    let reach = T?.rest ?? 0;
 
     if (target) {
       gw.updateWorldMatrix(true, false);
@@ -662,10 +713,23 @@ export class VesselView {
         d = Math.atan2(Math.sin(want - gw.rotation.y), Math.cos(want - gw.rotation.y));
 
       gw.rotation.y += d * 0.1;
+
+      if (T) reach = Math.max(T.min, Math.min(T.max, Math.hypot(local.x, local.z)));
     } else gw.rotation.y += (this.gwRest - gw.rotation.y) * 0.05;
+
+    if (!T) return;
+
+    // (out or in as she slews)
+    this.gwReach = this.gwReach == null ? T.rest : this.gwReach + (reach - this.gwReach) * 0.1;
+
+    const k = (this.gwReach - (T.railsX + T.from)) / (T.to - T.from);
+
+    T.inner.position.x = T.innerX + (this.gwReach - T.rest);
+    T.rails.scale.x = k;
+    T.rails.position.x = T.railsX + T.from - k * T.from;
   }
 
-  /** Spindle's cable: from the stern chute to the structure in a pull-in, into the sea astern while she lays. */
+  /** Spindle's cable: from the stern chute to the structure in a pull-in, down to the seabed astern while she lays. */
   setCable(mode: 'pull' | 'lay' | null, end?: P2): void {
     if (!this.cable || !this.chute) return;
     this.cable.visible = false;
@@ -676,15 +740,12 @@ export class VesselView {
 
     if (mode === 'pull' && end) span(this.cable, chute, V(end.x, -4, end.z));
 
-    if (mode === 'lay')
-      span(
-        this.cable,
-        chute,
-        chute
-          .clone()
-          .addScaledVector(V(-1, 0, 0).transformDirection(this.group.matrixWorld), 45)
-          .setY(-18),
-      );
+    if (mode === 'lay') {
+      // to where it touches down astern, on the seabed as drawn
+      const down = chute.clone().addScaledVector(V(-1, 0, 0).transformDirection(this.group.matrixWorld), 45);
+
+      span(this.cable, chute, down.setY(this.seabed ? 0.5 - this.seabed(down.x, down.z) : -18));
+    }
   }
 
   sternWorld(): THREE.Vector3 {

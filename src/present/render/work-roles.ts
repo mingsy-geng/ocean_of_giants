@@ -344,16 +344,41 @@ const barge: WorkPresenter = (w, { crew: sp, v, st, working, p }) => {
   return null;
 };
 
-// Beacon: the gangway onto the platform for walk-to-work (commissioning, repairs).
+/** A turbine's transition-piece platform: its radius and its deck's height (as modelled). */
+const TP_PLATFORM = { r: 9.2, y: 20.4 };
+
+/** The topside's footprint and lowest deck, world (a substation's topside doesn't move: measured once). */
+const topsideBox = new WeakMap<THREE.Object3D, THREE.Box3>();
+
+// Beacon: the gangway onto the platform for walk-to-work (commissioning, repairs): it lands on the platform's edge
+// nearest its slew ring, a substation topside's or a turbine's transition piece's.
 const sov: WorkPresenter = (w, { v, st, working }) => {
-  const s = working && st?.gangway ? site(w.ctx, st.gangway) : undefined;
+  const s = working && st?.gangway ? site(w.ctx, st.gangway) : undefined,
+    ring = v.gangway?.getWorldPosition(V());
 
-  if (s?.station) {
-    const a = v.vessel,
-      d = Math.hypot(a.pos.x - s.x, a.pos.z - s.z) || 1;
+  if (!s || !ring) {
+    v.setGangway(null);
 
-    v.setGangway(V(s.x + ((a.pos.x - s.x) / d) * 16, 26, s.z + ((a.pos.z - s.z) / d) * 16));
-  } else v.setGangway(s ? V(s.x, 20, s.z) : null);
+    return null;
+  }
+
+  const topside = s.station ? w.host.stations.find((x) => x.site.id === s.id)?.topside : undefined;
+
+  if (topside) {
+    let b = topsideBox.get(topside);
+
+    if (!b) topsideBox.set(topside, (b = new THREE.Box3().setFromObject(topside)));
+    v.setGangway(
+      V(Math.max(b.min.x, Math.min(b.max.x, ring.x)), b.min.y + 4, Math.max(b.min.z, Math.min(b.max.z, ring.z))),
+    );
+
+    return null;
+  }
+
+  const d = Math.hypot(ring.x - s.x, ring.z - s.z) || 1,
+    k = TP_PLATFORM.r / d;
+
+  v.setGangway(V(s.x + (ring.x - s.x) * k, TP_PLATFORM.y, s.z + (ring.z - s.z) * k));
 
   return null;
 };

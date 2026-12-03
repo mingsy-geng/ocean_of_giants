@@ -83,12 +83,21 @@ function energise(ctx: SimContext, s: Site, crew: Crew): void {
 
 const faultOf = (ctx: SimContext, id: string) => ctx.store.resource(FAULTS).find((f) => f.id === id);
 
+/** Beacon's station for walk-to-work at a structure, (dx, dz) off it: her starboard side to it, where her gangway is
+ *  (it telescopes 18 to 28 m from its slew ring, abaft her bridge: a turbine 30 m off, a substation's topside 64 m off
+ *  its centre, are within its reach). */
+const w2wStation = (s: { x: number; z: number }, dx: number, dz: number) => ({
+  x: s.x + dx,
+  z: s.z + dz,
+  heading: Math.atan2(-dx, -dz),
+});
+
 /** A turbine's fault: technicians by crew boat (a transfer each way) or by walk-to-work from Beacon. */
 function repairSteps(ctx: SimContext, crew: Crew, f: Fault, how: 'ctv' | 'w2w'): StepSpec[] {
   const s = siteReq(ctx, f.site),
     a = vesselOf(ctx, crew);
 
-  const st = how === 'ctv' ? standoff(s, a, 11 + 22) : { x: s.x + 5, z: s.z + 30 };
+  const st = how === 'ctv' ? standoff(s, a, 11 + 22) : w2wStation(s, 5, 30);
 
   const steps = [
     sailStep(ctx, crew, how === 'ctv' ? st : { x: st.x - 60, z: st.z + 80 }, `To ${s.name}: ${f.kind}`, {
@@ -130,7 +139,7 @@ function repairSteps(ctx: SimContext, crew: Crew, f: Fault, how: 'ctv' | 'w2w'):
       ),
     );
   } else {
-    steps.push(positionStep(`On DP at ${s.name}`, 0.4, 'w2w', { ...st, heading: 0 }, { act: 'w2w', site: s.id }));
+    steps.push(positionStep(`On DP at ${s.name}`, 0.4, 'w2w', w2wStation(s, 5, 30), { act: 'w2w', site: s.id }));
     steps.push(
       workStep('repair', `Walk-to-work repair at ${s.name}: ${f.kind}`, f.hours, 'w2w', 'w2w', {
         short: `w2w ${s.name}`,
@@ -158,7 +167,7 @@ export const sovRole: RoleDef = {
         continue;
       st.busy = crew.id;
       crew.task = { site: st.id };
-      const at = { x: st.x - 60, z: st.z + 36, heading: 0 };
+      const at = w2wStation(st, -55, 33);
 
       return [
         sailStep(ctx, crew, { x: at.x - 60, z: at.z + 80 }, `To the ${st.name}`, {
@@ -195,7 +204,7 @@ export const sovRole: RoleDef = {
     if (s) {
       s.busy = crew.id;
       crew.task = { site: s.id };
-      const st = { x: s.x + 5, z: s.z + 30, heading: 0 };
+      const st = w2wStation(s, 5, 30);
 
       return [
         sailStep(ctx, crew, { x: st.x - 60, z: st.z + 80 }, `To ${s.name}`, { site: s.id, short: `to ${s.name}` }),
