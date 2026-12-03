@@ -110,11 +110,14 @@ function step(ctx: SimContext, agents: readonly Vessel[], a: Vessel, dt: number)
   const look = Math.max(3 * c.radius, a.v * 90);
   let wp = a.path[a.wp];
 
-  // (skip ahead only to a waypoint in plain sight: a detour's corner is kept)
+  // (skip ahead only to a waypoint in plain sight, her hull clear of every structure on the way: a detour's corner
+  // is kept, and so is the turn round a breakwater's head)
+  const sight = { ...limits(c), clearance: Math.max(limits(c).clearance, c.hull) };
+
   while (
     a.wp < a.path.length - 1 &&
     Math.hypot(wp.x - a.pos.x, wp.z - a.pos.z) < look &&
-    ctx.nav.lineFree(a.pos, a.path[a.wp + 1], limits(c))
+    ctx.nav.lineFree(a.pos, a.path[a.wp + 1], sight)
   )
     wp = a.path[++a.wp];
 
@@ -250,6 +253,8 @@ function findThreats(
 
   const dock = a.dockTo ? ctx.map.berths[a.dockTo] : null;
   const berthing = !!dock && Math.hypot(a.pos.x - dock.x, a.pos.z - dock.z) < 500;
+  // on her last leg to a goal against another's hull: coming alongside her (a crew boat to a vessel at sea)
+  const goal = a.path && a.wp === a.path.length - 1 ? a.goal : null;
 
   for (const b of agents) {
     if (b === a || b.hidden) continue;
@@ -264,6 +269,9 @@ function findThreats(
 
     if (dist > 3000) continue;
     const still = b.stationary || b.hold > 0 || b.v < 0.05;
+
+    // the vessel she is coming alongside, at rest: she closes with her, as at a quay
+    if (goal && still && Math.hypot(goal.x - b.pos.x, goal.z - b.pos.z) < c.hull + bc.hull + 20) continue;
     const vb = still ? { x: 0, z: 0 } : velocity(b);
 
     const wx = vb.x - vx,
