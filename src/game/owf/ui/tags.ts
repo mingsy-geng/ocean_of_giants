@@ -1,10 +1,11 @@
 // In-world tags: a small paper tag over every vessel in play, yours marked ◆, her verb
 // and target and a progress bar (Anvil driving −3,3); sun-yellow with a call; the selected vessel's ringed. By
 // distance: near the full tag, mid the name and verb, far a dot coloured by her state. Site labels where they
-// matter: the next pile, a turbine stopped for a lift, a fault on the old farm, the noise lens's zone.
+// matter: the next pile, Atlas's jacket (on its barge while it is towed out), a turbine stopped for a lift, a fault on
+// the old farm, the noise lens's zone.
 import './panels/tags.css';
-import { FAULTS, crewByRole, crews, hoseAt, inPlay, site, turbineSites, vesselOf } from '../queries';
-import type { Site } from '../../../libs/maritime/components';
+import { FAULTS, crewByRole, crews, hoseAt, inPlay, site, tow, towVessel, turbineSites, vesselOf } from '../queries';
+import type { P2 } from '../../../libs/maritime/components';
 import type { Hud, Panel } from '../../../present/ui/hud';
 import { closest, dataOf, mount } from '../../../present/ui/dom';
 import { draw, html, nothing, type View } from '../../../present/ui/kit';
@@ -153,7 +154,8 @@ export function makeTags(hud: Hud): Tags {
 
   // Labels on the sea where they matter.
   function siteLabels(show: boolean): void {
-    const out: { s: Site; key: string; view: View }[] = [];
+    // (each where it belongs on the sea: its site, or what carries it)
+    const out: { at: P2; key: string; view: View }[] = [];
 
     if (show) {
       const g = ctx.game(),
@@ -163,16 +165,26 @@ export function makeTags(hud: Hud): Tags {
       if (ns && ns.found === 0) {
         const curtain = hoseAt(g, ns.id)?.rings.every((r) => r.laid >= 1) ? '' : ' · curtain first';
 
-        out.push({ s: ns, key: `pile|${ns.name}|${curtain}`, view: html`${ns.name} · <b>next pile</b>${curtain}` });
+        out.push({ at: ns, key: `pile|${ns.name}|${curtain}`, view: html`${ns.name} · <b>next pile</b>${curtain}` });
       }
 
       const at = crewByRole(g, 'sscv'),
         js = at?.task?.site ? site(g, at.task.site) : undefined;
 
       if (js?.jkt && !js.jkt.grouted) {
-        const step = js.jkt.set ? `pin piles ${js.jkt.legs} of 4` : 'barge tow';
+        const step = js.jkt.set ? `pin piles ${js.jkt.legs} of 4` : 'barge tow',
+          t = tow(g),
+          barge = towVessel(g);
 
-        out.push({ s: js, key: `jacket|${js.name}|${step}`, view: html`${js.name} · <b>jacket</b> · ${step}` });
+        // (the jacket still on its barge out on the map: the label rides with it)
+        const riding =
+          !js.jkt.set && t.cargo > 0 && t.piece?.site === js.id && t.piece.kind === 'jacket' && !barge.hidden;
+
+        out.push({
+          at: riding ? barge.pos : js,
+          key: `jacket|${js.name}|${step}`,
+          view: html`${js.name} · <b>jacket</b> · ${step}`,
+        });
       }
 
       const faults = g.store.resource(FAULTS);
@@ -184,15 +196,15 @@ export function makeTags(hud: Hud): Tags {
         if (s.fault) {
           const kind = f?.kind ?? 'fault';
 
-          out.push({ s, key: `fault|${s.name}|${kind}`, view: html`${s.name} · <b>${kind}</b>` });
+          out.push({ at: s, key: `fault|${s.name}|${kind}`, view: html`${s.name} · <b>${kind}</b>` });
         } else if (s.stopped === 'work')
-          out.push({ s, key: `work|${s.name}`, view: html`${s.name} · <b>a team at work</b>` });
+          out.push({ at: s, key: `work|${s.name}`, view: html`${s.name} · <b>a team at work</b>` });
         else if (s.stopped && s.stopped !== 'price')
-          out.push({ s, key: `stop|${s.name}`, view: html`${s.name} stopped for the lifts` });
+          out.push({ at: s, key: `stop|${s.name}`, view: html`${s.name} stopped for the lifts` });
         else if (s.build && s.found >= 1 && s.scour < 1 && s.hole > 0.3) {
           const hole = Math.round(s.hole * 100);
 
-          out.push({ s, key: `hole|${s.name}|${hole}`, view: html`${s.name} · scour hole ${hole}%` });
+          out.push({ at: s, key: `hole|${s.name}|${hole}`, view: html`${s.name} · scour hole ${hole}%` });
         }
       }
     }
@@ -200,7 +212,7 @@ export function makeTags(hud: Hud): Tags {
     while (labels.length < out.length) labels.push(mount(root, 'div', '', 'lbl'));
     labels.forEach((d, i) => {
       const o = out[i];
-      const p = o && screen(o.s.x, 0, o.s.z + 40);
+      const p = o && screen(o.at.x, 0, o.at.z + 40);
       d.style.display = p ? '' : 'none';
 
       if (!o || !p) return;
