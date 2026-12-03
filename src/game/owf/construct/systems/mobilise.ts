@@ -8,6 +8,7 @@ import { crews, crewByRole, planNext, vesselOf } from '../../../../libs/maritime
 import { dropNotice, note, notice, when } from '../../../../libs/maritime/journal';
 import { allCables, books, oss, turbineSites } from '../helpers';
 import { cableEndReady } from '../roles/seabed';
+import { joinStorm } from './storm';
 import { lookup, type CommandResult } from '../../../../kernel';
 
 /** When a contractor is called up: her work is near. */
@@ -34,6 +35,7 @@ export function onHireNow(ctx: SimContext, crew: Crew): void {
   a.hidden = false;
   note(ctx, a.alongside ? 'mobilised: on hire' : 'mobilised: on hire and on the map', 'good', crew.id);
   ctx.events.emit('mobilise', { crew: crew.id });
+  joinStorm(ctx, crew); // (a storm called before she came)
   planNext(ctx, crew);
 }
 

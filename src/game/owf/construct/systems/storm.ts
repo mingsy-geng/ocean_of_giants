@@ -186,6 +186,39 @@ function stormDefault(ctx: SimContext, crew: Crew, peak: number): 'in' | 'ride' 
   return peak >= lim ? 'in' : 'ride';
 }
 
+/** A vessel come on hire since the storm was called, with it still to pass: on the call if you have yet to answer it,
+ *  else she does as its default would have had her (in, if it passes her limit), and you are told. */
+export function joinStorm(ctx: SimContext, crew: Crew): void {
+  const B = books(ctx),
+    S = ctx.content.rules.storm,
+    s = B.storms.at(-1);
+
+  if (!s || crew.onshore || crew.shelter || ctx.t >= lastEnd(s) + S.clear_h) return;
+
+  const peak = s.revisions?.at(-1)?.peak ?? s.peak;
+
+  if (B.stormCall) {
+    B.stormCall.choices[crew.id] ??= stormDefault(ctx, crew, B.stormCall.peak);
+
+    return;
+  }
+
+  if (s.answeredAt == null || s.choices?.[crew.id]) return;
+
+  const c = stormDefault(ctx, crew, peak);
+  s.choices = { ...s.choices, [crew.id]: c };
+
+  if (c !== 'in') return;
+
+  crew.shelter = { until: lastEnd(s) + S.clear_h };
+  note(
+    ctx,
+    `on hire with the storm to come (Hs ${peak.toFixed(1)} m, past her ${survivalHs(ctx, crew)} m): in to port until ${when(ctx, crew.shelter.until)}`,
+    'info',
+    crew.id,
+  );
+}
+
 /** Your answer: those sent in break off (keeping what is done) and shelter until the storm has passed. */
 export function answerStorm(ctx: SimContext): void {
   const B = books(ctx),
