@@ -1,6 +1,7 @@
 // The world at the start and the fleet under way, against the baseline (tests/fixtures/model-baseline.json): the sites, cables and
 // fleet as built, marine life as spawned, then 14 hours of six vessels routed through the harbour and the farm,
 // giving way to each other, one anchoring and weighing again, with the animals reacting, all as the baseline had them.
+import { readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Game } from '../../src/game/owf/session/game';
 import { CABLE, MARINE, SITE, VESSEL } from '../../src/libs/maritime/components';
@@ -8,6 +9,8 @@ import { sail } from '../../src/libs/maritime/fleet/sailing';
 import { canAnchor, letGo } from '../../src/libs/maritime/fleet/anchoring';
 import { structures } from '../../src/libs/maritime/fleet/structures';
 import { coreContent } from '../helpers/content';
+import { RECORDING } from '../helpers/recordings';
+import { fromJSON, isJsonObject, toJSON, type Json } from '../../src/kernel';
 import leaf from '../fixtures/model-baseline.json';
 
 const r = (x: number) => (Number.isFinite(x) ? +x.toPrecision(12) : String(x));
@@ -69,8 +72,21 @@ describe('the world at the start', () => {
   });
 });
 
+/** The fleet under way as recorded (`RECORD=1 npx vitest run tests/integration/world.test.ts`, on the reference
+ *  behaviour): its frames written back into the baseline, the rest of it as it was. */
+function recordFrames(frames: Json[]): void {
+  const file = new URL('../fixtures/model-baseline.json', import.meta.url),
+    all = fromJSON(readFileSync(file, 'utf8')),
+    motion = isJsonObject(all) ? all.motion : null;
+
+  if (!isJsonObject(all) || !isJsonObject(motion)) throw new Error('model-baseline.json has no motion');
+  motion.frames = frames;
+  writeFileSync(file, `${toJSON(all)}\n`);
+}
+
 describe('the fleet under way', () => {
   it('sails, gives way, anchors and weighs exactly as the baseline did, with marine life alongside', () => {
+    const made: Json[] = [];
     const g = new Game({ content: coreContent(), seed: 7, rings: 3 });
     const V = (id: string) => g.store.req(id, VESSEL);
 
@@ -97,8 +113,6 @@ describe('the fleet under way', () => {
       }
 
       if (k % 2 === 0) {
-        const want = leaf.motion.frames[f++];
-
         const agents = g.store
           .all(VESSEL)
           .filter((a) => !a.hidden && !a.onshore)
@@ -111,12 +125,20 @@ describe('the fleet under way', () => {
             anchor: a.anchor ? a.anchor.phase : null,
           }));
 
-        expect({ t: r(g.t), agents }, `hour ${want.t}`).toEqual({ t: want.t, agents: want.agents });
         const marine = g.store.all(MARINE).map((m) => ({ id: m.id, ...pt(m.pos), mode: m.mode, depth: r(m.depth) }));
+
+        if (RECORDING) {
+          made.push(fromJSON(toJSON({ t: r(g.t), agents, marine })));
+          continue;
+        }
+
+        const want = leaf.motion.frames[f++];
+        expect({ t: r(g.t), agents }, `hour ${want.t}`).toEqual({ t: want.t, agents: want.agents });
         expect(marine, `marine, hour ${want.t}`).toEqual(want.marine);
       }
     }
 
-    expect(f).toBe(leaf.motion.frames.length);
+    if (RECORDING) recordFrames(made);
+    else expect(f).toBe(leaf.motion.frames.length);
   });
 });
