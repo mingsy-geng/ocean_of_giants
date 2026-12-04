@@ -48,7 +48,8 @@ import { coreEffects, coreStepTypes } from '../../../libs/maritime/jobs/types';
 import { JOBS } from '../../../libs/maritime/jobs/engine';
 import { contentRevisions } from '../content/revisions';
 import type { ContentRevisions } from '../../../platform/content';
-import { followBerths, repairOnLand } from './repair';
+import { followBerths, repairOnLand, reroute } from './repair';
+import { checkContent, type BuiltMap } from './content-check';
 import { patchState } from './state-patch';
 import { GRID, SHORE } from '../components';
 
@@ -164,6 +165,8 @@ export class Game implements SimContext {
   noiseSource: (() => NoiseNow | null) | null = null;
   private rngs = new Map<string, StoreRng>();
   private berthOf: Map<string, string>;
+  /** The map in play as an edit's check built it, for the rebuild that follows the edit. */
+  private built: BuiltMap | null = null;
   /** The vessel classes as this scenario sails them (a tight drawn farm's smaller clearance). */
   private classes: Record<string, VesselClass>;
 
@@ -243,7 +246,9 @@ export class Game implements SimContext {
     S.setResource(SURVEY, this.survey.empty());
     this.nav = new NavGrid(this.bathy, this.map.bounds);
     this.marine = new Marine(this);
-    this.revisions = contentRevisions(C);
+    this.revisions = contentRevisions(C, (key, before, after) =>
+      checkContent(this.content, this.scenario.map, key, before, after, (b) => (this.built = b)),
+    );
     this.watchContent();
 
     // behaviour: the maritime core's (a plugin like the rest), then the plugins'
@@ -310,15 +315,21 @@ export class Game implements SimContext {
       apply: (_ctx, p) => (this.schedule.setOn(p.id, p.on) ? { ok: true } : { ok: false, why: `no system '${p.id}'` }),
     });
     // an editor's edit: on a key, or on one map or scenario within it ('maps/north-sea-east')
+    // (its inverse tests first that what it wrote is still there: an undo after a change made past the history
+    // fails rather than undo the wrong thing)
     this.commands.register('edit.apply', {
       apply: (_ctx, p) => {
         const at = editTarget(p.target),
-          prefix = (path: string): string => `${at.prefix}${path}`;
+          prefix = (path: string): string => `${at.prefix}${path}`,
+          stray = p.ops.find((o) => o.path !== '' && !o.path.startsWith('/'));
+
+        if (stray) return { ok: false, why: `'${stray.path}' is not a JSON pointer: it starts with '/'` };
 
         const r = this.revisions.patch(
           at.key,
           p.ops.map((o) => ({ ...o, path: prefix(o.path) })),
           p.by ?? 'editor',
+          true,
         );
 
         if (!r.ok) return { ok: false, why: r.why };
@@ -332,14 +343,19 @@ export class Game implements SimContext {
     });
     this.revisions.watch('fleet', () => (this.classes = this.deriveClasses()));
     this.revisions.watch('maps', () => {
-      const was = this.map;
-      this.map = new MapGeometry(mapOf(this.content, this.scenario.map));
-      this.bathy = new Bathymetry(this.map);
+      const was = this.map,
+        def = mapOf(this.content, this.scenario.map),
+        built = this.built?.def === def ? this.built : null; // (as the edit's check built it)
+
+      this.built = null;
+      this.map = built?.map ?? new MapGeometry(def);
+      this.bathy = built?.bathy ?? new Bathymetry(this.map);
       this.survey = new Survey(this.map, this.bathy, this.K, () => this.store.resource(SURVEY));
-      this.nav = new NavGrid(this.bathy, this.map.bounds);
+      this.nav = built?.nav ?? new NavGrid(this.bathy, this.map.bounds);
       restructure(this);
       followBerths(this, was);
       repairOnLand(this);
+      reroute(this);
     });
   }
 

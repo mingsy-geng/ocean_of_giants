@@ -231,14 +231,15 @@ export type VesselTerms = Static<typeof VesselTerms>;
 export const VesselClass = Type.Object(
   {
     model: Type.Union([Type.String(), Type.Null()]),
-    draft: Type.Number(),
-    hull: Type.Number(),
-    radius: Type.Number(),
-    clearance: Type.Number(),
-    speed: Type.Number(),
-    surveySpeed: Type.Optional(Type.Number()),
-    rot: Type.Number(),
-    accel: Type.Number(),
+    // (none below nothing: an onshore crew's class, the landfall's, is all noughts)
+    draft: Type.Number({ minimum: 0 }),
+    hull: Type.Number({ minimum: 0 }),
+    radius: Type.Number({ minimum: 0 }),
+    clearance: Type.Number({ minimum: 0 }),
+    speed: Type.Number({ minimum: 0 }),
+    surveySpeed: Type.Optional(Type.Number({ minimum: 0 })),
+    rot: Type.Number({ minimum: 0 }),
+    accel: Type.Number({ minimum: 0 }),
     label: Type.String(),
     crane: Type.Optional(
       doc(
@@ -417,7 +418,7 @@ export const BankDef = Type.Object({
 export type BankDef = Static<typeof BankDef>;
 
 export const BathymetryDef = Type.Object({
-  cell: Type.Number(),
+  cell: doc(Type.Number({ exclusiveMinimum: 0, default: 50 }), "The seabed grid's cell (drawn m)."),
   shelf: Type.Object({
     landRise: Type.Number(),
     landMax: Type.Number(),
@@ -466,7 +467,7 @@ export type BathymetryDef = Static<typeof BathymetryDef>;
 export const HarbourDef = Type.Object({
   quay: Type.Tuple([Type.Number(), Type.Number()]),
   apron: Type.Number(),
-  depth: Type.Number(),
+  depth: doc(Type.Number({ minimum: 0 }), 'The dredged depth inside the breakwaters (m).'),
   arms: Type.Array(Type.Array(Type.Tuple([Type.Number(), Type.Number()]))),
   armW: Type.Number(),
   basin: Type.Array(Type.Tuple([Type.Number(), Type.Number()])),
@@ -503,11 +504,14 @@ export const MapDef = Type.Object({
     ),
   }),
   coastLocal: Type.Array(Type.Tuple([Type.Number(), Type.Number()])),
-  coastClosure: Type.Number(),
+  coastClosure: doc(
+    Type.Integer({ minimum: 0 }),
+    "How many of the coast's last points close the land through the hinterland, off the map.",
+  ),
   island: Type.Object({
     x: Type.Number(),
     z: Type.Number(),
-    r: Type.Number(),
+    r: Type.Number({ minimum: 0 }),
   }),
   harbour: HarbourDef,
   berths: Type.Array(
