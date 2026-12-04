@@ -153,6 +153,7 @@ export const plansTab: EditorTab = {
                     >${crew.length ? `sailed by ${crew.join(', ')}` : 'no vessel has this role yet: give one it in the Fleet tab'}</small
                   >
                   ${all.map((_, i) => stepLine(cx, current, all, i, types, limits))}
+                  ${all.length ? nothing : html`<div class="warn">! No steps: a vessel with this role does nothing</div>`}
                   ${button({
                     label: '+ Sail',
                     click: () =>

@@ -49,9 +49,6 @@ export class MapCanvas {
     on('dblclick', (e) => this.dbl(e));
     on('contextmenu', (e) => e.preventDefault());
     on('wheel', (e) => this.wheel(e));
-    on('keydown', (e) => {
-      if ((e.key === 'Delete' || e.key === 'Backspace') && this.selected) this.removeSelected();
-    });
     canvas.tabIndex = 0;
     this.fit();
   }
@@ -214,14 +211,17 @@ export class MapCanvas {
     this.host.edit(insertCoastPoint(map, on.edge, on.at), 'add a coast point');
   }
 
-  private removeSelected(): void {
+  /** Take the selected handle away, if it can go (Delete, the editor's; a right-click on a coast point): whether
+   *  it did. */
+  removeSelected(): boolean {
     const h = this.handles().find((x) => x.id === this.selected);
 
-    if (h?.remove) {
-      this.host.edit(h.remove(), `remove ${lower(h.label)}`, h.target);
-      this.selected = null;
-      this.host.pick(null);
-    }
+    if (!h?.remove) return false;
+    this.host.edit(h.remove(), `remove ${lower(h.label)}`, h.target);
+    this.selected = null;
+    this.host.pick(null);
+
+    return true;
   }
 
   private wheel(e: WheelEvent): void {
@@ -279,7 +279,7 @@ export class MapCanvas {
     c.fill();
     c.stroke();
     c.beginPath();
-    c.arc(this.sx(map.island.x), this.sz(map.island.z), map.island.r * this.scale, 0, Math.PI * 2);
+    c.arc(this.sx(map.island.x), this.sz(map.island.z), Math.max(0, map.island.r * this.scale), 0, Math.PI * 2);
     c.fill();
     c.stroke();
 

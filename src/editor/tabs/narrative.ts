@@ -13,8 +13,22 @@ const DEMOS = ['turbine-demo', 'sandbox', 'game'];
 let part: 'captains' | 'demo' | 'tour' = 'captains',
   demo = 'turbine-demo';
 
+/** The files on their way into the workspace (a second click while one comes brings it in once). */
+const coming = new Set<string>();
+
 /** Bring a file into the workspace's `extra` at `path` (its parent made if need be). */
 async function bringIn(cx: TabContext, url: string, at: string[], label: string): Promise<void> {
+  if (coming.has(url)) return;
+  coming.add(url);
+
+  try {
+    await bringFile(cx, url, at, label);
+  } finally {
+    coming.delete(url);
+  }
+}
+
+async function bringFile(cx: TabContext, url: string, at: string[], label: string): Promise<void> {
   const r = await fetch(url);
 
   if (!r.ok) {

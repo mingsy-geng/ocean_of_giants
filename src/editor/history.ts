@@ -74,6 +74,32 @@ export class EditHistory {
     return r;
   }
 
+  /** Edits made as one step (an act that edits two targets): all of them, or none (those made are taken back). */
+  group(edits: readonly Edit[]): EditResult | null {
+    const made: DoneEdit[] = [];
+    let last: EditResult | null = null;
+
+    for (const [i, e] of edits.entries()) {
+      const r = this.apply({ target: e.target, ops: e.ops, label: e.label, by: e.by });
+
+      if (!r.ok) {
+        this.takeBack(made);
+
+        return r;
+      }
+
+      made.push({ ...e, joined: i > 0 || e.joined === true, inverse: r.inverse });
+      last = r;
+    }
+
+    if (!made.length) return null;
+    this.done.push(...made);
+    this.undone = [];
+    this.changed();
+
+    return last;
+  }
+
   get canUndo(): boolean {
     return this.done.length > 0;
   }
@@ -82,41 +108,82 @@ export class EditHistory {
     return this.undone.length > 0;
   }
 
-  /** Undo the last edit (its inverse, as an edit of its own); false if there was none or it failed. */
+  /** Undo the last step: its edit and those joined to it, all or none. Each is undone by its inverse, as an edit of
+   *  its own, which tests first that the content is as the edit left it (an edit made past the history, on the
+   *  same place, makes the undo fail rather than undo the wrong thing). */
   undo(): EditResult | null {
-    const last = this.done.at(-1);
+    const step: DoneEdit[] = [];
 
-    if (!last) return null;
-    const r = this.apply({ target: last.target, ops: last.inverse, label: `undo: ${last.label}`, by: last.by });
+    for (let i = this.done.length - 1; i >= 0; i--) {
+      const e = this.done[i];
+      step.push(e);
 
-    if (r.ok) {
-      this.done.pop();
-      this.undone.push(last);
-      this.changed();
-
-      // (joined to the one before: the rest of its step)
-      if (last.joined) return this.undo() ?? r;
+      if (!e.joined) break;
     }
 
-    return r;
+    if (!step.length) return null;
+    const made: DoneEdit[] = [];
+    let last: EditResult | null = null;
+
+    for (const e of step) {
+      const r = this.apply({ target: e.target, ops: e.inverse, label: `undo: ${e.label}`, by: e.by });
+
+      if (!r.ok) {
+        this.takeBack(made);
+
+        return r;
+      }
+
+      // (redone by the undo's own inverse: it tests in turn that nothing has changed since)
+      made.push({ ...e, ops: r.inverse, inverse: e.ops });
+      last = r;
+    }
+
+    this.done.length -= step.length;
+    this.undone.push(...made);
+    this.changed();
+
+    return last;
   }
 
-  /** Make the last undone edit again. */
+  /** Make the last undone step again (its edit and those joined to it), all or none. */
   redo(): EditResult | null {
-    const next = this.undone.at(-1);
+    const step: DoneEdit[] = [];
 
-    if (!next) return null;
-    const r = this.apply({ target: next.target, ops: next.ops, label: next.label, by: next.by });
+    for (let i = this.undone.length - 1; i >= 0; i--) {
+      step.push(this.undone[i]);
 
-    if (r.ok) {
-      this.undone.pop();
-      this.done.push({ ...next, inverse: r.inverse });
-      this.changed();
-
-      if (this.undone.at(-1)?.joined) return this.redo() ?? r;
+      if (!this.undone[i - 1]?.joined) break;
     }
 
-    return r;
+    if (!step.length) return null;
+    const made: DoneEdit[] = [];
+    let last: EditResult | null = null;
+
+    for (const e of step) {
+      const r = this.apply({ target: e.target, ops: e.ops, label: e.label, by: e.by });
+
+      if (!r.ok) {
+        this.takeBack(made);
+
+        return r;
+      }
+
+      made.push({ ...e, inverse: r.inverse });
+      last = r;
+    }
+
+    this.undone.length -= step.length;
+    this.done.push(...made);
+    this.changed();
+
+    return last;
+  }
+
+  /** Take back edits just made (the latest last), by their inverses: a step that failed part way. */
+  private takeBack(made: readonly DoneEdit[]): void {
+    for (const e of [...made].reverse())
+      this.apply({ target: e.target, ops: e.inverse, label: `undo: ${e.label}`, by: e.by });
   }
 
   /** Undo or redo until `n` edits are done (the history's "jump back"). */

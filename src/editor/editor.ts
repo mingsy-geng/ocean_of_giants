@@ -124,7 +124,14 @@ export class Editor {
     this.el.id = 'editor';
     this.el.className = 'paper pop hidden';
     parent.append(this.el);
-    this.history = new EditHistory((e) => host.apply(e));
+    // (every edit made, undone or redone: the selection follows the item it was on)
+    this.history = new EditHistory((e) => {
+      const r = host.apply(e);
+
+      if (r.ok) this.follow(e);
+
+      return r;
+    });
     this.inspector = new Inspector(
       (target, ops, label) => this.edit(target, ops, label),
       () => this.render(),
@@ -144,7 +151,24 @@ export class Editor {
       this.life.signal,
     );
     host.watch(() => this.changed(), this.life.signal);
-    this.history.watch(() => this.render());
+    // (the workspace kept as the history changes: an edit is in it once it is done, an undo once it is undone)
+    this.history.watch(() => {
+      this.keepWorkspace();
+      this.render();
+    });
+    // Delete takes the selected point away, wherever it was picked (the chart, the world, the outliner), unless a
+    // field has the keys
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (!this.open || (e.key !== 'Delete' && e.key !== 'Backspace')) return;
+
+        if (e.target instanceof Element && e.target.closest('input, select, textarea')) return;
+
+        if (this.mapView.removeSelected()) e.preventDefault();
+      },
+      { signal: this.life.signal },
+    );
 
     // a game on the workspace: its history back, so its edits undo as they did
     const kept = host.kept();
@@ -188,6 +212,16 @@ export class Editor {
     if (!r.ok) this.render();
 
     return r.ok ? null : r.why;
+  }
+
+  /** Edits on several targets as one step: all of them, or none; why not, or null. */
+  editAll(edits: readonly { target: string; ops: PatchOp[]; label: string }[], by = 'designer'): string | null {
+    const r = this.history.group(edits.map((e) => ({ ...e, by })));
+    this.note = !r || r.ok ? '' : `Not done: ${r.why}`;
+
+    if (r && !r.ok) this.render();
+
+    return r && !r.ok ? r.why : null;
   }
 
   /** Move a handle of the map ('harbour', 'berth:C', 'coast:4') to a point (world metres): an edit, as a drag makes. */
@@ -241,7 +275,14 @@ export class Editor {
     );
   }
 
-  /** The content changed (an edit or an undo): redraw, check again, keep the workspace. */
+  /** Keep the workspace and its history in the browser, while there is a history (undone to nothing, the workspace
+   *  kept is empty, its edits there to redo). */
+  private keepWorkspace(): void {
+    if (this.history.lines().length) this.host.keep(this.pack(), this.history.file());
+  }
+
+  /** The content changed (an edit or an undo, or a change made past the history): redraw, check again, keep the
+   *  workspace. */
   private changed(): void {
     const map = this.host.map(),
       mt = this.host.mapTarget();
@@ -251,7 +292,7 @@ export class Editor {
       ...mapProblems(map, mt),
     ];
 
-    if (this.history.targets().length) this.host.keep(this.pack(), this.history.file());
+    this.keepWorkspace();
     this.host.gizmos?.sync();
     this.frameTab();
 
@@ -261,30 +302,82 @@ export class Editor {
     }
   }
 
-  /** A handle picked (on the chart, or by a gizmo in the world): the inspector follows. */
+  /** A handle picked (on the chart, or by a gizmo in the world): the inspector follows. It edits its own target (a
+   *  tab's handles: the layout's turbines are the scenario's, a plan's points the fleet's), else the map. */
   pickHandle(h: MapHandle | null): void {
-    this.sel = h ? { target: this.host.mapTarget(), path: h.path, label: h.label } : null;
-    this.mapView.selected = h?.id ?? null;
-
-    if (this.host.gizmos) this.host.gizmos.selected = h?.id ?? null;
+    this.sel = h ? { target: h.target ?? this.host.mapTarget(), path: h.path, label: h.label } : null;
+    this.showSelected(h);
 
     if (h) this.inspector.reveal(h.path);
     this.mapView.draw();
     this.render();
   }
 
+  /** The handle the selection is on, if it is one of the open tab's (or the map's). */
+  private selectedHandle(): MapHandle | undefined {
+    const s = this.sel,
+      mt = this.host.mapTarget();
+
+    return s ? this.handles().find((h) => h.path === s.path && (h.target ?? mt) === s.target) : undefined;
+  }
+
+  /** The chart and the world light the selected handle (or none). */
+  private showSelected(h: MapHandle | null | undefined): void {
+    this.mapView.selected = h?.id ?? null;
+
+    if (this.host.gizmos) this.host.gizmos.selected = h?.id ?? null;
+  }
+
   private select(target: string, path: string, label: string): void {
     this.sel = { target, path, label };
     this.inspector.reveal(path);
-    const h = target === this.host.mapTarget() ? mapHandles(this.host.map()).find((x) => x.path === path) : undefined;
+    const h = this.selectedHandle();
+    this.showSelected(h);
 
     if (h) {
-      this.mapView.selected = h.id;
       this.mapView.centre(h.at);
       this.host.focus(h.at);
     }
 
     this.render();
+  }
+
+  /** An edit made: the selection stays on its item. An item of a list taken away (or put in) before it moves it by
+   *  one; taken away itself (or what holds it), the selection goes. */
+  private follow(e: Edit): void {
+    for (const op of e.ops) {
+      const s = this.sel;
+
+      if (!s || s.target !== e.target || (op.op !== 'add' && op.op !== 'remove')) continue;
+
+      if (op.op === 'remove' && (s.path === op.path || s.path.startsWith(`${op.path}/`))) {
+        this.sel = null;
+        continue;
+      }
+
+      const at = op.path.split('/'),
+        sp = s.path.split('/'),
+        d = at.length - 1,
+        list = at.slice(0, d).join('/');
+
+      if (sp.length <= d || sp.slice(0, d).join('/') !== list || !/^\d+$/.test(sp[d] ?? '')) continue;
+
+      if (!Array.isArray(valueAt(this.host.read(e.target), list))) continue;
+
+      const j = Number(sp[d]),
+        i = at[d] === '-' ? Infinity : Number(at[d]);
+
+      if (op.op === 'remove' && j > i) sp[d] = String(j - 1);
+      else if (op.op === 'add' && j >= i) sp[d] = String(j + 1);
+      else continue;
+
+      this.sel = { ...s, path: sp.join('/') };
+    }
+
+    const was = this.mapView.selected;
+    this.showSelected(this.selectedHandle());
+
+    if (this.mapView.selected !== was) this.mapView.draw();
   }
 
   private playFromHere(): void {
@@ -403,9 +496,7 @@ export class Editor {
     this.framed = false;
     this.frameTab();
 
-    if (t === 'map') this.mapView.fit();
-
-    if (t === 'map') this.mapView.draw();
+    if (t === 'map') this.mapView.fit(); // (which draws it)
   }
 
   /** Whether the chart has framed the open tab's handles yet. */
@@ -440,6 +531,7 @@ export class Editor {
     return {
       host: this.host,
       edit: (target, ops, label, joined) => this.edit(target, ops, label, 'designer', joined),
+      editAll: (edits) => this.editAll(edits),
       select: (target, path, label) => this.select(target, path, label),
       form: (target, path, name) => this.inspectorFor(target, path, name),
       formWith: (schema, target, path, name) =>
