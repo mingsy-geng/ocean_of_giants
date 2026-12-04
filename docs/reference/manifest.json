@@ -1,5 +1,5 @@
 {
- "protocol": "oog/0.8",
+ "protocol": "oog/1.0",
  "where": "headless",
  "phase": "construct",
  "levels": [
@@ -1551,7 +1551,7 @@
   },
   {
    "type": "setCharter",
-   "doc": "Charter a vessel (Beacon, Petrel) for a season or not: it takes effect after her notice."
+   "doc": "Charter a vessel, by her id (sov: Beacon; swath: Petrel), for a season or not: it takes effect after her notice."
   }
  ],
  "queries": [

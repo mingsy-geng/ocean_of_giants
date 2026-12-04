@@ -22,6 +22,28 @@ const shortAct = (s: string) =>
     .replace(/ at (−?\d)/, ' $1')
     .slice(0, 42);
 
+/** A vessel's tag where it goes: its anchor (HUD px, before the zoom: centre and bottom), half its width, its height. */
+interface Placed {
+  el: HTMLElement;
+  x: number;
+  y: number;
+  hw: number;
+  h: number;
+}
+
+/** The tags placed: vessels lying close (alongside at the quay, a crew boat at a vessel) have theirs stacked, each over
+ *  any lower one it would cover. */
+function stack(placed: Placed[]): void {
+  placed.sort((a, b) => b.y - a.y);
+
+  for (const [i, t] of placed.entries()) {
+    for (const o of placed.slice(0, i))
+      if (Math.abs(t.x - o.x) < t.hw + o.hw + 2 && t.y > o.y - o.h - 2 && t.y - t.h < o.y + 2) t.y = o.y - o.h - 2;
+
+    t.el.style.transform = `translate(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px) translate(-50%, -100%)`;
+  }
+}
+
 export function makeTags(hud: Hud): Tags {
   const { ctx } = hud;
   const root = mount(hud.root, 'div', 'tags');
@@ -62,6 +84,8 @@ export function makeTags(hud: Hud): Tags {
 
       const show = self.on && !ctx.app.lens.under;
       const seen = new Set<string>();
+      // (placed after: a tag that would lie over another is stacked above it)
+      const placed: Placed[] = [];
 
       if (show)
         for (const c of crews(g)) {
@@ -138,9 +162,11 @@ export function makeTags(hud: Hud): Tags {
             under = behindBoard(p.y);
 
           el.style.visibility = under ? 'hidden' : '';
-          el.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) translate(-50%, -100%)`;
+          placed.push({ el, x: tx, y: ty, hw, h: el.offsetHeight });
           el.title = `${name}: ${s.act}`;
         }
+
+      stack(placed);
 
       for (const [id, el] of tags)
         if (!seen.has(id)) {

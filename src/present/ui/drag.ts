@@ -7,8 +7,8 @@ import { Type, type Static } from '@sinclair/typebox';
 import { expectSchema, type Json } from '../../kernel';
 
 /** The windows that move: the 3D HUD's cards and pop-ups, the morning plan, the log, the Chart
- *  Room's card and its "Why?", the sound panel, the main menu's farms. */
-const WINDOWS = '.paper.modal, .paper.pop, #morning, #log, #cr-card, #cr-why, .snd, .mm-farms';
+ *  Room's card, its "Why?" and its copilot, the sound panel, the main menu's farms. */
+const WINDOWS = '.paper.modal, .paper.pop, #morning, #log, #cr-card, #cr-why, #cr-copilot, .snd, .mm-farms';
 
 /** How much of a window stays on the screen, at least (px). */
 const KEEP = 48;

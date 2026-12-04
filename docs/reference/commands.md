@@ -220,7 +220,7 @@ object — Book the summer's contractors: how many (0: cancel a hire not begun),
 
 ### `setCharter`
 
-object — Charter a vessel (Beacon, Petrel) for a season or not: it takes effect after her notice.
+object — Charter a vessel, by her id (sov: Beacon; swath: Petrel), for a season or not: it takes effect after her notice.
 - `vessel`: string
 - `season`: "winter" | "summer"
 - `on`: boolean
