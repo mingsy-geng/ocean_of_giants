@@ -1,5 +1,6 @@
 // The editors' history: undo applies an edit's inverse as an edit of its own, redo the edit again; a new
-// edit drops what was undone; jump goes back and forward through it.
+// edit drops what was undone; jump goes back and forward through it. A step of two edits is undone, redone and made
+// whole or not at all; an undo after a change made past the history fails rather than undo the wrong thing.
 import { describe, expect, it } from 'vitest';
 import { applyPatch } from '../../../src/platform/content';
 import { EditHistory, HistoryFile, type Edit, type EditResult } from '../../../src/editor/history';
@@ -13,12 +14,15 @@ interface Doc {
   applied: Edit[];
 }
 
-function doc(start: Json): Doc {
+function doc(start: Json, refuse: (v: Json) => boolean = () => false): Doc & { set: (v: Json) => void } {
   let value = start;
   const applied: Edit[] = [];
 
+  // (guarded, as the game's edit.apply is; `refuse`: what the game's check would not take)
   const apply = (e: Edit): EditResult => {
-    const r = applyPatch(value, e.ops);
+    const r = applyPatch(value, e.ops, true);
+
+    if (!('why' in r) && refuse(r.value)) return { ok: false, why: 'refused' };
 
     if ('why' in r) return { ok: false, why: r.why };
     value = r.value;
@@ -27,7 +31,7 @@ function doc(start: Json): Doc {
     return { ok: true, inverse: r.inverse, revision: applied.length };
   };
 
-  return { get: () => value, history: new EditHistory(apply), applied };
+  return { get: () => value, set: (v) => (value = v), history: new EditHistory(apply), applied };
 }
 
 const set = (path: string, v: Json, label = `set ${path}`): Edit => ({
@@ -145,5 +149,96 @@ describe('the workspace pack', () => {
     expect(d.get()).toEqual({ a: 2, b: 2 });
     expect(d.history.length).toBe(2);
     expect(d.applied.every((e) => !('joined' in e))).toBe(true); // (the command itself is a plain edit)
+  });
+});
+
+describe('an edit step, whole or not at all', () => {
+  it("undoes nothing of a step whose earlier edit can't be undone, and puts back what it had undone", () => {
+    // (the second edit's undo is fine; the first's is refused: the step stays done, both parts)
+    const d = doc({ a: 1, b: 1 }, (v) => isJsonObject(v) && v.a === 1 && v.b === 1);
+
+    d.history.edit(set('/a', 2));
+    d.history.edit({ ...set('/b', 2), joined: true });
+    expect(d.history.undo()?.ok).toBe(false);
+    expect(d.get()).toEqual({ a: 2, b: 2 });
+    expect(d.history.length).toBe(2);
+    expect(d.history.canRedo).toBe(false);
+  });
+
+  it('makes a group of edits all, or takes back those made', () => {
+    const d = doc({ a: 1, b: 1 });
+
+    expect(d.history.group([set('/a', 2), set('/nope/x', 1)])?.ok).toBe(false);
+    expect(d.get()).toEqual({ a: 1, b: 1 });
+    expect(d.history.length).toBe(0);
+
+    expect(d.history.group([set('/a', 2), set('/b', 2)])?.ok).toBe(true);
+    d.history.undo();
+    expect(d.get()).toEqual({ a: 1, b: 1 }); // (one step)
+    d.history.redo();
+    expect(d.get()).toEqual({ a: 2, b: 2 });
+  });
+
+  it('refuses an undo, or a redo, after the same place was changed past the history', () => {
+    const d = doc({ berths: [{ id: 'A', lx: -510 }] });
+
+    d.history.edit(set('/berths/0/lx', 111));
+    // (an agent's content.patch: a berth put in before it, past the history)
+    d.set({
+      berths: [
+        { id: 'Z', lx: 7 },
+        { id: 'A', lx: 111 },
+      ],
+    });
+    expect(d.history.undo()?.ok).toBe(false);
+    expect(d.get()).toEqual({
+      berths: [
+        { id: 'Z', lx: 7 },
+        { id: 'A', lx: 111 },
+      ],
+    }); // (Z kept its own)
+
+    const e = doc({ a: 1 });
+    e.history.edit(set('/a', 2));
+    e.history.undo();
+    e.set({ a: 5 });
+    expect(e.history.redo()?.ok).toBe(false);
+    expect(e.get()).toEqual({ a: 5 });
+  });
+});
+
+describe('a JSON Patch', () => {
+  it('takes pointers as RFC 6901 has them: from /, an index of digits', () => {
+    const v = { berths: [{ lx: 1 }, { lx: 2 }] };
+
+    expect(applyPatch(v, [{ op: 'replace', path: '/berths//lx', value: 5 }])).toHaveProperty('why');
+    expect(applyPatch(v, [{ op: 'replace', path: 'berths/0/lx', value: 5 }])).toHaveProperty('why');
+    expect(applyPatch(v, [{ op: 'replace', path: '/berths/01/lx', value: 5 }])).toHaveProperty('why');
+    expect(applyPatch(v, [{ op: 'replace', path: '/berths/1/lx', value: 5 }])).toMatchObject({
+      value: { berths: [{ lx: 1 }, { lx: 5 }] },
+    });
+  });
+
+  it('holds only what JSON can: no NaN, no Infinity', () => {
+    expect(applyPatch({ a: 1 }, [{ op: 'replace', path: '/a', value: Number.NaN }])).toHaveProperty('why');
+    expect(applyPatch({ a: [1] }, [{ op: 'add', path: '/a/-', value: { r: Infinity } }])).toHaveProperty('why');
+  });
+});
+
+describe('the workspace pack, edited by table and by map', () => {
+  it('saves a table edited whole once, its maps in it', () => {
+    const tables = new Map<string, Json>([
+      ['maps', { m: { id: 'm', x: 2 }, n: { id: 'n' } }],
+      ['maps/m', { id: 'm', x: 2 }],
+    ]);
+
+    const p = workspacePack({ id: 'workspace', name: 'W' }, ['maps/m', 'maps'], (t) => tables.get(t));
+
+    expect(p.manifest.files).toEqual({ maps: 'maps.json' });
+    expect(Object.keys(p.files)).toEqual(['maps.json']);
+  });
+
+  it('reads a damaged workspace as none', () => {
+    expect(workspaceFile('{bad json', 'pack.json')).toBeNull();
   });
 });

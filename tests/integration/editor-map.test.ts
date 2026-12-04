@@ -133,8 +133,10 @@ describe('the map edited in the game', () => {
     H.edit({ target: T, ops: handle(g, 'coast:5').move(out), label: 'move coast point 6', by: 'designer' });
     expect(g.map.onLand(mid.x, mid.z)).toBe(true); // (the new land is land)
 
+    // (a point added halfway along an edge: one on a point already there would make an edge of no length, refused)
     const n = g.map.def.coastLocal.length,
-      edge = nearestOnCoast(g.map, g.map.coast[2]);
+      [c2, c3] = [g.map.coast[2], g.map.coast[3]],
+      edge = nearestOnCoast(g.map, { x: (c2.x + c3.x) / 2, z: (c2.z + c3.z) / 2 });
 
     H.edit({ target: T, ops: insertCoastPoint(g.map, edge.edge, edge.at), label: 'add a coast point', by: 'designer' });
     expect(g.map.def.coastLocal.length).toBe(n + 1);
