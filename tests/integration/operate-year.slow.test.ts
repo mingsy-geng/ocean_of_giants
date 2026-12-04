@@ -152,12 +152,19 @@ describe('a year of operations', () => {
   });
 
   it('the fleet: Beacon for the winter only costs less and makes less; a careful year has few incidents', () => {
-    const content = baseline();
-    content.scenarios['operate-year'].charters = { sov: { winter: true, summer: false } };
-    const g = createSim({ content, scenario: 'operate-year', seed: 7 });
-    g.advance(365 * 24);
+    const year = (winterOnly: boolean) => {
+      const content = baseline();
 
-    const R = reportCard(g),
+      if (winterOnly) content.scenarios['operate-year'].charters = { sov: { winter: true, summer: false } };
+      const g = createSim({ content, scenario: 'operate-year', seed: 7 });
+      g.advance(365 * 24);
+
+      return reportCard(g);
+    };
+
+    // (against the same year with Beacon all year: a cable fault, at its rate, falls in either by chance)
+    const A = year(false),
+      R = year(true),
       Z = R.safety;
 
     console.log(
@@ -169,7 +176,8 @@ describe('a year of operations', () => {
     expect(R.charters.rows[0].days).toBeLessThan(190);
     expect(R.availability.energy).toBeGreaterThan(0.85);
     expect(R.availability.energy).toBeLessThan(0.94);
-    expect(R.perMW).toBeLessThan(130e3);
+    expect(R.perMW).toBeLessThan(A.perMW);
+    expect(R.availability.energy).toBeLessThan(A.availability.energy);
     expect(Z.near).toBeGreaterThan(5);
     expect(Z.incidents.length).toBeLessThan(4);
   });
