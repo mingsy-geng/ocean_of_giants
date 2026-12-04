@@ -39,13 +39,14 @@ export function anvilStand(ctx: SimContext, s: P2): Pose {
   return { x: s.x - GRIP * Math.sin(h), z: s.z - GRIP * Math.cos(h), heading: h };
 }
 
-/** A pin pile's sleeve: the jacket's four legs, 14 m out on the diagonals. */
+/** A pin pile's sleeve: the jacket's four legs, 14 m out on the diagonals, in the order the jacket models number
+ *  their piles (Pile0 to Pile3: north-west... south-west round; z is south). */
 export function legPos(s: P2, leg: number): P2 {
   const d = [
-    [-1, -1],
-    [1, -1],
-    [1, 1],
     [-1, 1],
+    [1, 1],
+    [1, -1],
+    [-1, -1],
   ][leg - 1];
 
   return { x: s.x + d[0] * 14, z: s.z + d[1] * 14 };

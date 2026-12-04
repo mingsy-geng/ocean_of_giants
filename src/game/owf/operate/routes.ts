@@ -10,7 +10,7 @@ import type { StepSpec } from '../../../libs/maritime/jobs/spec';
 import { str } from '../../../libs/maritime/jobs/spec';
 import { dockStep, sailStep, vesselOf, workStep } from '../../../libs/maritime/jobs/engine';
 import { positionStep } from '../construct/roles/turbines';
-import { transferPlan } from '../construct/roles/service';
+import { pushOn, transferPlan, W2W_TURBINE, w2wStation } from '../construct/roles/service';
 import { siteReq } from '../construct/helpers';
 import { note } from '../../../libs/maritime/journal';
 import { operating } from '../session/phase';
@@ -31,7 +31,7 @@ export const TRANSFER_H = { ctv: 0.25, sov: 0.3 },
 
 /** Where a vessel works a turbine from: a crew boat off it on her way in, Beacon at her gangway station. */
 export function stationAt(s: Site, from: P2, sov: boolean): P2 & { heading?: number } {
-  if (sov) return { x: s.x + 5, z: s.z + 30, heading: 0 };
+  if (sov) return w2wStation(s, W2W_TURBINE.dx, W2W_TURBINE.dz);
 
   const dx = from.x - s.x,
     dz = from.z - s.z,
@@ -88,7 +88,15 @@ export function runSteps(ctx: SimContext, crew: Crew, drops: Visit[], picks: Vis
     steps.push(sail);
 
     if (sov)
-      steps.push(positionStep(`On DP at ${s.name}`, DP_H, 'w2w', { ...st, heading: 0 }, { act: 'w2w', site: s.id }));
+      steps.push(
+        positionStep(
+          `On DP at ${s.name}`,
+          DP_H,
+          'w2w',
+          { ...st, heading: st.heading ?? 0 },
+          { act: 'w2w', site: s.id },
+        ),
+      );
     at = v.site;
     from = { x: s.x, z: s.z };
 
@@ -228,8 +236,15 @@ function teamReady(ctx: SimContext, crew: Crew, id: string): boolean {
 }
 
 export const routeTypes = {
-  'ops.drop': { done: (ctx, crew, st) => teamUp(ctx, crew, str(st.p, 'visit')) },
-  'ops.pickup': { done: (ctx, crew, st) => teamDown(ctx, crew, str(st.p, 'visit')) },
+  // (a crew boat pushed on at the turbine's boat landing while the team crosses)
+  'ops.drop': {
+    tick: (ctx, crew, st, _f, h) => pushOn(ctx, crew, st, h),
+    done: (ctx, crew, st) => teamUp(ctx, crew, str(st.p, 'visit')),
+  },
+  'ops.pickup': {
+    tick: (ctx, crew, st, _f, h) => pushOn(ctx, crew, st, h),
+    done: (ctx, crew, st) => teamDown(ctx, crew, str(st.p, 'visit')),
+  },
   'ops.wait': { until: (ctx, crew, st) => teamReady(ctx, crew, str(st.p, 'visit')) },
 } satisfies Record<string, StepType>;
 

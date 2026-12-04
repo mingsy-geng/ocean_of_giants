@@ -23,7 +23,7 @@ import { crewByRole, dockStep, sailStep, workStep, vesselOf } from '../../../../
 import { daylight } from '../../../../libs/maritime/env/conditions';
 import { dropNotice, hourOf, note } from '../../../../libs/maritime/journal';
 import { standoff } from '../../../../libs/maritime/fleet/sailing';
-import { books, dist, pick, siteReq, stations, turbineSites } from '../helpers';
+import { books, dist, pick, site, siteReq, stations, turbineSites } from '../helpers';
 import { checkLive } from './export';
 import { positionStep } from './turbines';
 import { FAULTS, TRANSFERS, type Fault, type Transfer } from '../state';
@@ -84,20 +84,48 @@ function energise(ctx: SimContext, s: Site, crew: Crew): void {
 const faultOf = (ctx: SimContext, id: string) => ctx.store.resource(FAULTS).find((f) => f.id === id);
 
 /** Beacon's station for walk-to-work at a structure, (dx, dz) off it: her starboard side to it, where her gangway is
- *  (it telescopes 18 to 28 m from its slew ring, abaft her bridge: a turbine 30 m off, a substation's topside 64 m off
- *  its centre, are within its reach). */
-const w2wStation = (s: { x: number; z: number }, dx: number, dz: number) => ({
+ *  (it telescopes 18 to 28.5 m from its slew ring, abaft her bridge: a turbine's transition-piece platform from 33 m
+ *  off its centre, a substation's topside from 62 m, are within its stroke). */
+export const w2wStation = (s: { x: number; z: number }, dx: number, dz: number) => ({
   x: s.x + dx,
   z: s.z + dz,
   heading: Math.atan2(-dx, -dz),
 });
+
+/** Beacon at a turbine, and at a substation. */
+export const W2W_TURBINE = { dx: 5.5, dz: 33 },
+  W2W_STATION = { dx: -53.5, dz: 32 };
+
+/** A crew boat's bow on a turbine's boat landing: the pile's 5 m and her own half-length out from its centre. */
+const PUSH_ON = 19;
+
+/** A crew boat transferring at a turbine pushes on: her bow on its boat landing, held there by her thrust, from the
+ *  side she came in on (each tick of the transfer; Beacon at her gangway station is left as she is). */
+export function pushOn(ctx: SimContext, crew: Crew, st: StepSpec, h: number): void {
+  const a = vesselOf(ctx, crew),
+    s = st.site ? site(ctx, st.site) : undefined;
+
+  if (a.kind !== 'ctv' || !s || s.station) return;
+
+  const dx = a.pos.x - s.x,
+    dz = a.pos.z - s.z,
+    d = Math.hypot(dx, dz) || 1,
+    k = Math.min(1, h / 0.05),
+    want = Math.atan2(dz, -dx);
+
+  a.path = null;
+  a.v = 0;
+  a.pos.x += (s.x + (dx / d) * PUSH_ON - a.pos.x) * k;
+  a.pos.z += (s.z + (dz / d) * PUSH_ON - a.pos.z) * k;
+  a.heading += Math.atan2(Math.sin(want - a.heading), Math.cos(want - a.heading)) * k;
+}
 
 /** A turbine's fault: technicians by crew boat (a transfer each way) or by walk-to-work from Beacon. */
 function repairSteps(ctx: SimContext, crew: Crew, f: Fault, how: 'ctv' | 'w2w'): StepSpec[] {
   const s = siteReq(ctx, f.site),
     a = vesselOf(ctx, crew);
 
-  const st = how === 'ctv' ? standoff(s, a, 11 + 22) : w2wStation(s, 5, 30);
+  const st = how === 'ctv' ? standoff(s, a, 11 + 22) : w2wStation(s, W2W_TURBINE.dx, W2W_TURBINE.dz);
 
   const steps = [
     sailStep(ctx, crew, how === 'ctv' ? st : { x: st.x - 60, z: st.z + 80 }, `To ${s.name}: ${f.kind}`, {
@@ -116,7 +144,7 @@ function repairSteps(ctx: SimContext, crew: Crew, f: Fault, how: 'ctv' | 'w2w'):
         0.25,
         'ctv',
         { fn: 'ctvTransfer' },
-        { short: 'transfer', past: 'abort', site: s.id, critical: true },
+        { type: 'ctv.landing', short: 'transfer', past: 'abort', site: s.id, critical: true },
       ),
     );
     steps.push(
@@ -135,11 +163,13 @@ function repairSteps(ctx: SimContext, crew: Crew, f: Fault, how: 'ctv' | 'w2w'):
         0.25,
         'ctv',
         { fn: 'ctvTransfer' },
-        { short: 'pick up', past: 'abort', site: s.id, critical: true },
+        { type: 'ctv.landing', short: 'pick up', past: 'abort', site: s.id, critical: true },
       ),
     );
   } else {
-    steps.push(positionStep(`On DP at ${s.name}`, 0.4, 'w2w', w2wStation(s, 5, 30), { act: 'w2w', site: s.id }));
+    const at = w2wStation(s, W2W_TURBINE.dx, W2W_TURBINE.dz);
+
+    steps.push(positionStep(`On DP at ${s.name}`, 0.4, 'w2w', at, { act: 'w2w', site: s.id }));
     steps.push(
       workStep('repair', `Walk-to-work repair at ${s.name}: ${f.kind}`, f.hours, 'w2w', 'w2w', {
         short: `w2w ${s.name}`,
@@ -167,7 +197,7 @@ export const sovRole: RoleDef = {
         continue;
       st.busy = crew.id;
       crew.task = { site: st.id };
-      const at = w2wStation(st, -55, 33);
+      const at = w2wStation(st, W2W_STATION.dx, W2W_STATION.dz);
 
       return [
         sailStep(ctx, crew, { x: at.x - 60, z: at.z + 80 }, `To the ${st.name}`, {
@@ -204,7 +234,7 @@ export const sovRole: RoleDef = {
     if (s) {
       s.busy = crew.id;
       crew.task = { site: s.id };
-      const st = w2wStation(s, 5, 30);
+      const st = w2wStation(s, W2W_TURBINE.dx, W2W_TURBINE.dz);
 
       return [
         sailStep(ctx, crew, { x: st.x - 60, z: st.z + 80 }, `To ${s.name}`, { site: s.id, short: `to ${s.name}` }),
@@ -362,6 +392,8 @@ export const serviceConditions = {
 } satisfies Record<string, ConditionFn>;
 
 export const serviceTypes = {
+  /** A crew boat's transfer at a turbine: pushed on at its boat landing. */
+  'ctv.landing': { tick: (ctx, crew, st, _f, h) => pushOn(ctx, crew, st, h) },
   /** A crew change or stores alongside a vessel at sea, the boat held beside her. */
   'ctv.transfer': {
     start(ctx, crew, st) {

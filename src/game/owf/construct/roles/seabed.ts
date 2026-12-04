@@ -282,6 +282,8 @@ export const clvRole: RoleDef = {
           p: { f0 },
         },
       ),
+      // (she laid bow-first toward it: she turns on DP to pull the end in over her stern chute)
+      positionStep(`Stern to ${cname}`, 0.25, 'lay', { ...s1, heading: h + Math.PI }, { act: 'lay', cable: c.id }),
       workStep('pull2', `Pull in at ${cname}`, d.durations_h.pull_in, 'lay', 'lay', {
         type: 'cable.pull2',
         past: 'pause',

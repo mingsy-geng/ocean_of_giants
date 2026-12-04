@@ -3,13 +3,14 @@
 // to the OSS, pulling in each end once the topsides are on; the crew joints it ashore; once Beacon has hooked up both
 // stations the system is energised from shore, and only then can turbines be commissioned.
 import type { ConditionFn, EffectFn, RoleDef, SimContext, StepType } from '../../../../libs/maritime/context';
-import { endsOf, shoreFracOf, type Cable } from '../../../../libs/maritime/components';
+import { endsOf, shoreFracOf, type Cable, type P2 } from '../../../../libs/maritime/components';
 import type { StepSpec } from '../../../../libs/maritime/jobs/spec';
 import { sailStep, workStep, vesselOf } from '../../../../libs/maritime/jobs/engine';
 import { note, when } from '../../../../libs/maritime/journal';
 import { tideState } from '../../../../libs/maritime/env/conditions';
 import { along, books, cable, exportCables, exportPair, headingOf, oss, rcs, siteReq, unit } from '../helpers';
 import { cableSurveyed } from '../survey';
+import { tow } from '../systems/tow';
 import { positionStep } from './turbines';
 import { num, stepArgs, str } from '../../../../libs/maritime/jobs/spec';
 import { GRID, SHORE } from '../../components';
@@ -40,6 +41,19 @@ export function checkLive(ctx: SimContext): void {
 
 const exp = (ctx: SimContext, st: StepSpec): Cable => found(cable(ctx, st.cable), `the cable of step '${st.id}'`);
 
+/** Why Lodestar can't come in to a substation to pull a cable in yet, or null: its topside isn't on, or the barge
+ *  that brought it is still alongside Atlas there (it moors where she would lie). */
+function substationClear(ctx: SimContext, site: string): string | null {
+  const s = siteReq(ctx, site),
+    t = tow(ctx);
+
+  if (!s.topside) return `waits for the ${s.name} topside (Atlas)`;
+
+  return (t.mode === 'in' || t.mode === 'moored') && t.site === s.id
+    ? `waits for the barge to clear the ${s.name}`
+    : null;
+}
+
 export const exportConditions = {
   routeSurveyed: (ctx, _c, _st, a) =>
     cableSurveyed(ctx, cable(ctx, str(a, 'cable'))) ? null : 'waits for the export route survey (Sounder)',
@@ -54,11 +68,8 @@ export const exportConditions = {
 
     return `waits for the tide (high water ${when(ctx, T.nextHW).split(' ')[1]})`;
   },
-  topside(ctx, _c, _st, a) {
-    const s = siteReq(ctx, str(a, 'site'));
-
-    return s.topside ? null : `waits for the ${s.name} topside (Atlas)`;
-  },
+  /** The substation's topside on, and the barge that brought it gone (it moors where she would lie). */
+  topside: (ctx, _c, _st, a) => substationClear(ctx, str(a, 'site')),
   cableAshore: (ctx) =>
     endsOf(exportCables(ctx)[0]).a ? null : 'waits for the export cable to come ashore (Lodestar)',
 } satisfies Record<string, ConditionFn>;
@@ -193,6 +204,19 @@ export const eclvRole: RoleDef = {
         p: { at },
       });
 
+    // (at a substation she pulls the end in over her stern chute: on DP stern to it, however she came)
+    const sternTo = (at: P2, heading: number, name: string, e: Cable) =>
+      positionStep(`Stern to ${name}`, 0.25, 'lay_export', { ...at, heading }, { act: 'lay', cable: e.id });
+
+    // (to a substation whose topside isn't on yet, or with the barge still alongside Atlas there, she stands off
+    // back along her route, out of their way, and comes in once it is clear)
+    const comeIn = (e: Cable, at: P2, off: P2, name: string, site: string): StepSpec[] => [
+      ...(substationClear(ctx, site)
+        ? [sailStep(ctx, crew, off, `Off ${name} until it is clear`, { short: 'stand off', cable: e.id })]
+        : []),
+      sailStep(ctx, crew, at, `To ${name}`, { short: `to ${name}`, cable: e.id, need: [{ fn: 'topside', site }] }),
+    ];
+
     crew.task = { cable: (!endsOf(e1).b ? e1 : e2).id };
 
     if (!endsOf(e1).a)
@@ -219,13 +243,15 @@ export const eclvRole: RoleDef = {
 
     if (!endsOf(e1).b)
       return [
-        sailStep(ctx, crew, s1, 'To the RCS', { short: 'to the RCS', cable: e1.id }),
+        ...comeIn(e1, s1, along(m.rcs, d1, -450), 'the RCS', 'rcs'),
+        sternTo(s1, headingOf(d1) + Math.PI, 'the RCS', e1),
         pull(e1, 'b', 'the RCS', 'Pull in at the RCS', 'rcs'),
       ];
 
     if (!endsOf(e2).a)
       return [
         sailStep(ctx, crew, s2, 'To the RCS for the second length', { short: 'to the RCS', cable: e2.id }),
+        sternTo(s2, headingOf(d2), 'the RCS', e2),
         pull(e2, 'a', 'the RCS (second length)', 'Pull in the second length at the RCS', 'rcs'),
       ];
 
@@ -233,7 +259,8 @@ export const eclvRole: RoleDef = {
 
     if (!endsOf(e2).b)
       return [
-        sailStep(ctx, crew, s3, 'To the OSS', { short: 'to the OSS', cable: e2.id }),
+        ...comeIn(e2, s3, along(m.oss, d2, -450), 'the OSS', 'oss'),
+        sternTo(s3, headingOf(d2) + Math.PI, 'the OSS', e2),
         pull(e2, 'b', 'the OSS', 'Pull in at the OSS', 'oss'),
       ];
 
