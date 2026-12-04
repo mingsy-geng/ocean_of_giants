@@ -162,7 +162,8 @@ export class CraneGear implements CraneRig {
     const a = this.anchor.getWorldPosition(V()).applyMatrix4(inv),
       b = this.tip.getWorldPosition(V()).applyMatrix4(inv);
 
-    const side = V(0, 0, 1).applyQuaternion(this.pivot.getWorldQuaternion(new THREE.Quaternion()));
+    // (across the boom, in the model's frame as the wires' ends are: the slew's world direction would turn with her)
+    const side = V(0, 0, 1).transformDirection(this.pivot.matrixWorld).transformDirection(inv);
     this.wires.forEach((w, i) => {
       const o = side.clone().multiplyScalar(i ? 1.2 : -1.2);
       span(w, a.clone().add(o), b.clone().add(o));
@@ -486,6 +487,8 @@ export class VesselView {
   private gwReach: number | null = null;
   /** The seabed as drawn (the last frame's). */
   private seabed: DepthAt | null = null;
+  /** The cable she is laying and where it touches down now (the laid cable on the seabed runs up to there). */
+  laying: { cable: string; at: P2 } | null = null;
   cable?: Wire;
   chute?: THREE.Vector3;
 
@@ -729,8 +732,11 @@ export class VesselView {
     T.rails.position.x = T.railsX + T.from - k * T.from;
   }
 
-  /** Spindle's cable: from the stern chute to the structure in a pull-in, down to the seabed astern while she lays. */
-  setCable(mode: 'pull' | 'lay' | null, end?: P2): void {
+  /** Spindle's cable: from the stern chute to the structure in a pull-in, down to the seabed astern while she lays
+   *  (`cable`: the one she lays, whose laid length runs up to where it touches down). */
+  setCable(mode: 'pull' | 'lay' | null, end?: P2, cable?: string): void {
+    this.laying = null;
+
     if (!this.cable || !this.chute) return;
     this.cable.visible = false;
 
@@ -745,6 +751,8 @@ export class VesselView {
       const down = chute.clone().addScaledVector(V(-1, 0, 0).transformDirection(this.group.matrixWorld), 45);
 
       span(this.cable, chute, down.setY(this.seabed ? 0.5 - this.seabed(down.x, down.z) : -18));
+
+      if (cable) this.laying = { cable, at: { x: down.x, z: down.z } };
     }
   }
 

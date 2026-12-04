@@ -90,6 +90,16 @@ export class TurbineView {
   /** The jacket (deep sites), its pin piles and where they stand when driven. */
   jacket?: THREE.Object3D;
   private pins: THREE.Object3D[] = [];
+
+  /** Where its nacelle is, world (a jack-up's crane over it for a big exchange). */
+  nacelleAt(v = new THREE.Vector3()): THREE.Vector3 {
+    return this.head.getWorldPosition(v);
+  }
+
+  /** A jacket's pin pile, by leg (1 to 4), if this foundation is a jacket. */
+  pinOf(leg: number): THREE.Object3D | undefined {
+    return this.pins[leg - 1];
+  }
   private pinHome: number[] = [];
   private jtubes?: THREE.Group;
   private jtube?: THREE.Mesh;

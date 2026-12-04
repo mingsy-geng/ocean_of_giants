@@ -2,7 +2,7 @@
 // deck sets and lifts, Heron's TPs, Atlas's jackets, pin piles and topsides, Anvil's pile loadout and her hook on the
 // hammer, Carrier's piles rolling off, Beacon's gangway, the cable layers' cables over the stern.
 import * as THREE from 'three';
-import { allCables, books, piling, site, turbineSites, towVessel } from '../../game/owf/queries';
+import { allCables, books, legPos, piling, site, turbineSites, towVessel } from '../../game/owf/queries';
 import {
   bladeCog,
   SPMT_H,
@@ -172,9 +172,17 @@ const wtiv: WorkPresenter = (w, f) => {
   return D.lifting && s && st ? wtivLift(w, f, D, s, st, D.lifting) : null;
 };
 
-// Heron: a TP from her deck onto the monopile, bolted, then away.
+// Heron: a TP from her deck onto the monopile, bolted, then away; in operations, her crane over the nacelle for a big
+// exchange (a gearbox, a blade).
 const tpj: WorkPresenter = (w, { crew: sp, v, st, working, p }) => {
   const s = sp.task?.site ? site(w.ctx, sp.task.site) : undefined;
+
+  if (working && st?.id === 'exchange') {
+    const at = st.site ? w.host.turbines.get(st.site)?.nacelleAt() : undefined;
+
+    return at ?? null;
+  }
+
   const lifting = working && st?.id === 'tp'; // (once set, the TP stands on its pile: turbine.js)
   v.setCargo?.(sp.cargo - (lifting ? 1 : 0));
   const slot = v.deck?.tps?.[Math.max(0, sp.cargo - 1)];
@@ -225,13 +233,35 @@ const sscv: WorkPresenter = (w, { crew: sp, v, st, working, p }) => {
   if (working && st?.id === 'topside') return fromBarge('topside');
 
   if (working && st?.id === 'jacket') return fromBarge('jacket');
-  const pin = piling(ctx).pin;
 
-  if (pin?.site === s.id && pin.legPos && ['watch', 'soft', 'drive', 'reposition'].includes(st?.id ?? ''))
-    return V(pin.legPos.x, 4, pin.legPos.z); // the hammer's line into the sea over the sleeve
+  // the hammer's line into the sea over the sleeve: the leg being driven, or (repositioning) the next
+  const pin = piling(ctx).pin,
+    leg = pin?.site === s.id ? pin.leg : st?.id === 'reposition' ? (s.jkt?.legs ?? 0) + 1 : null;
 
-  return null;
+  if (!leg || leg > 4 || !['watch', 'soft', 'drive', 'reposition'].includes(st?.id ?? '')) return null;
+
+  const pile = s.station
+      ? w.host.stations.find((x) => x.site.id === s.id)?.pins[leg - 1]
+      : w.host.turbines.get(s.id)?.pinOf(leg),
+    at = pile ? pileXZ(pile) : legPos(s, leg);
+
+  return V(at.x, 4, at.z);
 };
+
+/** Where a jacket's pin pile stands (its model's geometry is in place: the node has no position of its own). It
+ *  only moves up and down as it is driven: measured once. */
+const pileAt = new WeakMap<THREE.Object3D, { x: number; z: number }>();
+
+function pileXZ(pile: THREE.Object3D): { x: number; z: number } {
+  let at = pileAt.get(pile);
+
+  if (!at) {
+    const c = new THREE.Box3().setFromObject(pile).getCenter(V());
+    pileAt.set(pile, (at = { x: c.x, z: c.z }));
+  }
+
+  return at;
+}
 
 // Anvil: her crane upends the pile off the deck into the gripper and lowers it, then holds the hammer on the pile
 // (the piling view moves the pile and the hammer; the hook follows them).
@@ -399,7 +429,7 @@ const cableLayer =
     const at = pullAt(st.id, st.end, c.pts.length);
 
     if (at !== null) v.setCable('pull', c.pts[at]);
-    else if (st.id === 'lay') v.setCable('lay');
+    else if (st.id === 'lay') v.setCable('lay', undefined, c.id);
     else v.setCable(null);
 
     return null;

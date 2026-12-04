@@ -416,7 +416,11 @@ export class Presenter implements WorksHost {
       THREE.MathUtils.smoothstep(this.env.elev, 5, 35) *
       (1 - Math.min(0.7, w.hs * 0.15));
     this.seabed.update(this.focus, camDist, this.realT);
-    this.cables.update(camDist, allCables(ctx));
+    this.cables.update(
+      camDist,
+      allCables(ctx),
+      new Map(this.vessels.flatMap((v) => (v.laying ? [[v.laying.cable, v.laying.at] as const] : []))),
+    );
 
     const u = this.sea.uniforms;
 

@@ -14,7 +14,34 @@ import type { Cable, P2 } from '../../../libs/maritime/components';
 
 export interface CablesView {
   mesh: THREE.Mesh;
-  update(dist: number, list: readonly Cable[] | undefined): void;
+  /** `touchdown`: where a cable being laid now touches the seabed, by id (it is drawn laid up to there). */
+  update(dist: number, list: readonly Cable[] | undefined, touchdown?: ReadonlyMap<string, P2>): void;
+}
+
+/** How far along a route (0 to 1, by length from its first point) a point lies, projected onto it. */
+function fracAlong(pts: readonly P2[], p: P2): number {
+  let total = 0,
+    best = Infinity,
+    at = 0;
+
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1],
+      b = pts[i],
+      dx = b.x - a.x,
+      dz = b.z - a.z,
+      L = Math.hypot(dx, dz) || 1,
+      t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (L * L))),
+      d = Math.hypot(a.x + dx * t - p.x, a.z + dz * t - p.z);
+
+    if (d < best) {
+      best = d;
+      at = total + L * t;
+    }
+
+    total += L;
+  }
+
+  return total ? at / total : 0;
 }
 
 const STEP = 8; // m between ribbon samples
@@ -173,7 +200,7 @@ export function makeCables(cables: readonly Cable[], ends: readonly P2[] = []): 
 
   return {
     mesh,
-    update(_dist, list) {
+    update(_dist, list, touchdown) {
       uniforms.uWidth.value = 40; // (the width is set per vertex, capped here)
       list?.forEach((c, i) => {
         if (i >= MAXC) return;
@@ -188,7 +215,12 @@ export function makeCables(cables: readonly Cable[], ends: readonly P2[] = []): 
               : laying && c.plough
                 ? 1
                 : 0; // (laid and ploughed in one pass: buried as it goes)
-        uniforms.uLaid.value[i] = c.state === 'none' ? (c.laid ?? 0) : 1.01;
+
+        // (the sim's laid share runs ahead of her: drawn, it reaches only to where it touches down astern of her)
+        const down = touchdown?.get(c.id),
+          laid = down ? Math.min(c.laid ?? 0, fracAlong(c.pts, down)) : (c.laid ?? 0);
+
+        uniforms.uLaid.value[i] = c.state === 'none' ? laid : 1.01;
         uniforms.uBuried.value[i] = c.state === 'laid' ? (c.buried ?? 0) : 1;
         uniforms.uBuryFrom.value[i] = c.buryFrom ?? 0;
       });

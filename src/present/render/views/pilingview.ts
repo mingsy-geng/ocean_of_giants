@@ -229,13 +229,19 @@ export class PilingView {
   }
 }
 
-/** Off the deck, upended at the hinge, into the gripper, lowered: the pile's root and axis at `pp` of the way. */
 /** A pile's place: its root and the way it points. */
 interface PilePose {
   root: THREE.Vector3;
   axis: THREE.Vector3;
 }
 
+/** How high a pile is lifted off the deck to clear the piles still lying there (their tops 18 m up, as modelled). */
+const PILE_CLEAR = 14;
+
+/** Off the deck, upended at the hinge, into the gripper, lowered: the pile's root and axis at `pp` of the way. Lifted
+ *  clear of the piles still on deck, slewed round high over them, its foot set in the hinge with the pile out over
+ *  the side (the deck piles lie between the hinge and the rest of the deck: laid inboard, it would lie across them),
+ *  then swung up about the hinge. */
 function upended(pp: number, M: THREE.Matrix4, left: number, depth: number): PilePose {
   const L = (x: number, y: number, z: number) => V(x, y, z).applyMatrix4(M),
     k = Math.max(0, left - 1);
@@ -245,18 +251,27 @@ function upended(pp: number, M: THREE.Matrix4, left: number, depth: number): Pil
     deckAxis = V(1, 0, 0).transformDirection(M);
 
   const hingeRoot = L(0, 9, 22),
-    inboard = V(0, 0, -1).transformDirection(M);
+    outboard = V(0, 0, 1).transformDirection(M),
+    lift = V(0, PILE_CLEAR, 0);
 
   if (pp < 0.3) {
-    const e = ease(pp / 0.3);
+    const u = pp / 0.3;
 
-    return { root: deckRoot.lerp(hingeRoot, e), axis: deckAxis.lerp(inboard, e).normalize() };
+    if (u < 0.25) return { root: deckRoot.addScaledVector(lift, ease(u / 0.25)), axis: deckAxis };
+
+    if (u < 0.75) {
+      const e = ease((u - 0.25) / 0.5);
+
+      return { root: deckRoot.lerp(hingeRoot, e).add(lift), axis: deckAxis.lerp(outboard, e).normalize() };
+    }
+
+    return { root: hingeRoot.addScaledVector(lift, 1 - ease((u - 0.75) / 0.25)), axis: outboard };
   }
 
   if (pp < 0.65) {
     const e = ease((pp - 0.3) / 0.35);
 
-    return { root: hingeRoot.lerp(grip.clone().setY(9), e), axis: inboard.lerp(V(0, 1, 0), e).normalize() };
+    return { root: hingeRoot.lerp(grip.clone().setY(9), e), axis: outboard.lerp(V(0, 1, 0), e).normalize() };
   }
 
   const e = ease((pp - 0.65) / 0.35);
