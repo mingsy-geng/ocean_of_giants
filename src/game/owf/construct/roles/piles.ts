@@ -2,7 +2,7 @@
 // Bulldog lays the bubble curtain for the next pile (Anvil's or Atlas's), runs its compressors while the hammer works,
 // and recovers the hose after.
 import type { ConditionFn, ResolverFn, RoleDef, SimContext, StepType } from '../../../../libs/maritime/context';
-import { CREW as CREW_KEY, type Crew, type Site } from '../../../../libs/maritime/components';
+import { CREW as CREW_KEY, VESSEL, type Crew, type Site } from '../../../../libs/maritime/components';
 import type { StepSpec } from '../../../../libs/maritime/jobs/spec';
 import { crewByRole, estimate, sailStep, workStep, vesselOf } from '../../../../libs/maritime/jobs/engine';
 import { note } from '../../../../libs/maritime/journal';
@@ -203,6 +203,24 @@ const outerRing = (h: Hose) => found(h.rings.at(-1), `the outer ring of hose ${h
 /** The mitigation curtain a piler's task is under. */
 const curtainOf = (c: Crew) => found(c.task?.pkg, `${c.id}'s mitigation package`).curtain;
 
+/** No vessel lies at rest on the rings of a hose still to come in (a jack-up on station for the next job there): she
+ *  goes round them, so she waits until it is clear. */
+function ringsClear(ctx: SimContext, crew: Crew, h: Hose): boolean {
+  const me = vesselOf(ctx, crew),
+    hull = ctx.cls(me).hull;
+
+  return ctx.store
+    .all(VESSEL)
+    .every(
+      (b) =>
+        b === me ||
+        b.hidden ||
+        b.onshore ||
+        b.v > 0.3 ||
+        h.rings.every((rg) => rg.laid <= 0 || Math.abs(dist(b.pos, h) - rg.r) > ctx.cls(b).hull + hull),
+    );
+}
+
 /** Lay or recover one hose ring: round it at a crawl, the hose paying out (or coming in) behind her. */
 function ringSteps(ctx: SimContext, crew: Crew, hose: Hose, r: number, lay: boolean): StepSpec[] {
   return [
@@ -349,7 +367,8 @@ export const ahtsRole: RoleDef = {
       (h) =>
         h.done &&
         dist(vesselOf(ctx, found(pilerOf(ctx, siteReq(ctx, h.site)), `the piler at ${h.site}`)).pos, h) >
-          outerRing(h).r + 150,
+          outerRing(h).r + 150 &&
+        ringsClear(ctx, crew, h),
     );
 
     const asks = [crewByRole(ctx, 'fiv'), crewByRole(ctx, 'sscv')]

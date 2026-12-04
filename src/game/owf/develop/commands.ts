@@ -38,6 +38,14 @@ function design(G: DevGame, c: Of<'design'>): DevResult {
   const why = frozen(G);
 
   if (why) return no(why);
+
+  // (a model of the range, its hub within that model's: the yield and the ledger are computed from them)
+  const { model, hub } = c.design,
+    m = G.D.turbines.find((t) => t.id === model);
+
+  if (!m) return no(`no turbine model '${model}' (${G.D.turbines.map((t) => t.id).join(', ')})`);
+
+  if (!(hub >= m.hub && hub <= m.hub_max)) return no(`the ${m.id}'s hub is ${m.hub} to ${m.hub_max} m`);
   G.s.design = c.design;
 
   return yes;

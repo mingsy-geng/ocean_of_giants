@@ -25,7 +25,7 @@ import {
   serviceTypes,
   sovRole,
 } from './roles/service';
-import { surveyEffects, surveyRole } from './survey';
+import { surveyClear, surveyConditions, surveyEffects, surveyRole } from './survey';
 import { pileNoise, pilingConditions, pilingEffects, pilingTypes, registerPilingHooks } from './piling';
 import { epciFactor, packConditions, packEffects } from './pack';
 import { deliveries } from './systems/supply';
@@ -203,6 +203,7 @@ export const constructPlugin: SimPlugin = {
       ...jacketConditions,
       ...exportConditions,
       ...serviceConditions,
+      ...surveyConditions,
     });
     add(reg.resolvers, { ...curtainResolvers, ...serviceResolvers });
     add(reg.limitFns, serviceLimits);
@@ -227,7 +228,7 @@ export const constructPlugin: SimPlugin = {
       reg.roles.add(r.id, r);
 
     // the campaign tick, in order (while the campaign runs; then only the costs and energy)
-    for (const s of [deliveries, mobilise, towSystem].map(notDone)) schedule.add(s);
+    for (const s of [deliveries, mobilise, towSystem, surveyClear].map(notDone)) schedule.add(s);
 
     for (const s of [clocks, faults, opsDesk, transfers, stormWatch, crewsSystem, energy, wildlife]) schedule.add(s);
     registerPilingHooks(game);

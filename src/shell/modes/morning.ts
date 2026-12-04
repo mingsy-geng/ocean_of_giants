@@ -10,6 +10,8 @@ import type { App } from '../app';
 
 export class MorningControl implements UiMorning {
   open: MorningView | null = null;
+  /** The morning the open card is for (the desk's day log starts there). */
+  private openFor: number | null = null;
   skipped = 0;
   private skip = true;
 
@@ -53,9 +55,13 @@ export class MorningControl implements UiMorning {
   /** Each frame: a morning come (the clock held there) is signed by the desk (quiet), or opened for you. */
   frame(): void {
     const g = this.g,
-      T = this.app.time;
+      T = this.app.time,
+      D = desk(g);
 
-    if (!desk(g).awaiting || this.open) return;
+    // (a card for a morning gone by, the clock moved on by a call or a jump, goes: the next is opened afresh)
+    if (this.open && (!D.awaiting || this.openFor !== D.log.t0)) this.open = null;
+
+    if (!D.awaiting || this.open) return;
     T.pending = 0; // (a turn stops at the morning too)
     const M = proposeDay(g);
 
@@ -69,6 +75,7 @@ export class MorningControl implements UiMorning {
     }
 
     this.open = morningView(g, M);
+    this.openFor = D.log.t0;
     this.app.audio.decision();
   }
 

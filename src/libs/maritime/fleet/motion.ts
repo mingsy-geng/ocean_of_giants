@@ -110,13 +110,22 @@ function step(ctx: SimContext, agents: readonly Vessel[], a: Vessel, dt: number)
   const look = Math.max(3 * c.radius, a.v * 90);
   let wp = a.path[a.wp];
 
-  // (skip ahead only to a waypoint in plain sight: a detour's corner is kept)
-  while (
-    a.wp < a.path.length - 1 &&
-    Math.hypot(wp.x - a.pos.x, wp.z - a.pos.z) < look &&
-    ctx.nav.lineFree(a.pos, a.path[a.wp + 1], limits(c))
-  )
+  // Skip ahead only to a waypoint in plain sight, her hull clear of every structure on the way (a detour's corner is
+  // kept, and so is the turn round a breakwater's head), but never asking more than the route's legs were drawn with
+  // (the planner's clearance and its 20 m margin: from a waypoint, the next always counts as in sight). A waypoint she
+  // is on, or has gone past on her way in, is passed whatever she sees (a vessel parked by the next leg since: she
+  // would come back round for it for ever); never before she reaches it, so a corner is still kept.
+  const drawn = (a.piloted ? limits(c).clearance : c.clearance) + 20,
+    sight = { ...limits(c), clearance: Math.min(drawn, Math.max(limits(c).clearance, c.hull)) };
+
+  while (a.wp < a.path.length - 1) {
+    const d = Math.hypot(wp.x - a.pos.x, wp.z - a.pos.z),
+      prev = a.path[a.wp - 1],
+      past = !!prev && (a.pos.x - wp.x) * (wp.x - prev.x) + (a.pos.z - wp.z) * (wp.z - prev.z) > 0;
+
+    if (d >= 30 && !past && (d >= look || !ctx.nav.lineFree(a.pos, a.path[a.wp + 1], sight))) break;
     wp = a.path[++a.wp];
+  }
 
   const goal = found(a.goal, `where ${a.id} is bound`),
     toGoal = Math.hypot(goal.x - a.pos.x, goal.z - a.pos.z);
@@ -250,6 +259,8 @@ function findThreats(
 
   const dock = a.dockTo ? ctx.map.berths[a.dockTo] : null;
   const berthing = !!dock && Math.hypot(a.pos.x - dock.x, a.pos.z - dock.z) < 500;
+  // on her last leg to a goal against another's hull: coming alongside her (a crew boat to a vessel at sea)
+  const goal = a.path && a.wp === a.path.length - 1 ? a.goal : null;
 
   for (const b of agents) {
     if (b === a || b.hidden) continue;
@@ -263,7 +274,12 @@ function findThreats(
     if (berthing && b.alongside && dist > c.hull + bc.hull) continue;
 
     if (dist > 3000) continue;
-    const still = b.stationary || b.hold > 0 || b.v < 0.05;
+    // (held by a step but moved by it, a barge towed in or a tug round a curtain ring, she is under way: a held
+    // vessel's way soon dies off without it)
+    const still = b.stationary || b.v < 0.05;
+
+    // the vessel she is coming alongside, at rest: she closes with her, as at a quay
+    if (goal && still && Math.hypot(goal.x - b.pos.x, goal.z - b.pos.z) < c.hull + bc.hull + 20) continue;
     const vb = still ? { x: 0, z: 0 } : velocity(b);
 
     const wx = vb.x - vx,

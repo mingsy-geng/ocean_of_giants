@@ -162,7 +162,8 @@ export class CraneGear implements CraneRig {
     const a = this.anchor.getWorldPosition(V()).applyMatrix4(inv),
       b = this.tip.getWorldPosition(V()).applyMatrix4(inv);
 
-    const side = V(0, 0, 1).applyQuaternion(this.pivot.getWorldQuaternion(new THREE.Quaternion()));
+    // (across the boom, in the model's frame as the wires' ends are: the slew's world direction would turn with her)
+    const side = V(0, 0, 1).transformDirection(this.pivot.matrixWorld).transformDirection(inv);
     this.wires.forEach((w, i) => {
       const o = side.clone().multiplyScalar(i ? 1.2 : -1.2);
       span(w, a.clone().add(o), b.clone().add(o));
@@ -215,11 +216,41 @@ export class CraneGear implements CraneRig {
 }
 
 // ---- Atlas's jacket barge behind its tug: the vessel is the barge ----
+
+/** Where the tug lies off the barge, centre to centre: `r` away, `along` round from the barge's bow to starboard. */
+interface TugPlace {
+  along: number;
+  r: number;
+}
+
+/** Ahead on her line under way; on a line shortened for the last hop in beside Atlas (clear of her); on the barge's
+ *  starboard quarter once it is moored. */
+const TUG_AHEAD: TugPlace = { along: 0, r: 230 },
+  TUG_CLOSE_IN: TugPlace = { along: 0, r: 140 },
+  TUG_ALONGSIDE: TugPlace = { along: Math.atan2(40, -90), r: Math.hypot(40, 90) };
+
+/** The last hop in: she tows until the barge is this close to its mooring, then comes round alongside (by the
+ *  mooring itself), the barge carrying its way; on the short line she stays astern of the mooring throughout. */
+const TUG_LETS_GO = 200,
+  TUG_ALONGSIDE_AT = 30;
+
+/** How quickly (real seconds) she moves between places, so a change of mode never jumps. */
+const TUG_SWING_S = 1.2;
+
+const between = (a: TugPlace, b: TugPlace, k: number): TugPlace => ({
+  along: a.along + (b.along - a.along) * k,
+  r: a.r + (b.r - a.r) * k,
+});
+
 export class TugGear {
   readonly tug: THREE.Group;
   private towLine: THREE.Mesh;
   private lights: VesselLights;
   private cargoPoint: THREE.Object3D | undefined;
+  /** Where she is shown (eased toward where her mode puts her). */
+  private place: TugPlace = { ...TUG_AHEAD };
+  /** Shown last frame (a tug coming back on the map takes her place at once). */
+  private shown = false;
 
   constructor(
     private view: VesselView,
@@ -240,16 +271,48 @@ export class TugGear {
   }
   setVisible(on: boolean): void {
     this.tug.visible = this.towLine.visible = on;
+
+    if (!on) this.shown = false;
   }
-  /** The tug ahead on a 180 m line under way, alongside when moored. */
-  update(a: Vessel, mode: Tow['mode'] | undefined, hs: number, t: number, night: number): void {
+  /** Where the tug belongs: ahead on her line under way, on the short line through the last hop in until the barge is
+   *  nearly at its mooring, then round to alongside. */
+  private placeFor(a: Vessel, tw: Pick<Tow, 'mode' | 'moor'> | undefined): TugPlace {
+    if (tw?.mode === 'moored') return TUG_ALONGSIDE;
+
+    if (tw?.mode !== 'in' || !tw.moor) return TUG_AHEAD;
+
+    const d = Math.hypot(tw.moor.x - a.pos.x, tw.moor.z - a.pos.z),
+      k = Math.max(0, Math.min(1, (d - TUG_ALONGSIDE_AT) / (TUG_LETS_GO - TUG_ALONGSIDE_AT)));
+
+    return between(TUG_ALONGSIDE, TUG_CLOSE_IN, k);
+  }
+  /** The tug ahead on her line under way, alongside when moored, swinging round between (`dt`: the frame's real
+   *  seconds, null to take her place at once). */
+  update(
+    a: Vessel,
+    tw: Pick<Tow, 'mode' | 'moor'> | undefined,
+    hs: number,
+    t: number,
+    night: number,
+    dt: number | null,
+  ): void {
+    const want = this.placeFor(a, tw);
+
+    // (round the starboard side, never across the barge)
+    this.place = this.shown && dt != null ? between(this.place, want, 1 - Math.exp(-dt / TUG_SWING_S)) : want;
+    this.shown = true;
+
+    const { along, r } = this.place,
+      towing = Math.cos(along) > 0.75;
+
     const h = a.heading,
       f = V(Math.cos(h), 0, -Math.sin(h)),
-      towing = mode !== 'moored' && mode !== 'in';
+      starboard = V(Math.sin(h), 0, Math.cos(h));
 
-    const at = towing
-      ? f.clone().multiplyScalar(230)
-      : V(-Math.sin(h), 0, -Math.cos(h)).multiplyScalar(-40).add(f.clone().multiplyScalar(-90));
+    const at = f
+      .clone()
+      .multiplyScalar(r * Math.cos(along))
+      .addScaledVector(starboard, r * Math.sin(along));
 
     this.tug.position.set(a.pos.x + at.x, 0, a.pos.z + at.z);
     this.tug.rotation.y = h;
@@ -269,6 +332,46 @@ export class TugGear {
       .clone()
       .add(V(-Math.cos(this.tug.rotation.y), 0, Math.sin(this.tug.rotation.y)).multiplyScalar(37));
   }
+}
+
+/** A walk-to-work gangway's telescope: the inner section slides in the outer, the rails run the whole length (each
+ *  measured along the gangway from its slew ring, as modelled). */
+interface Telescope {
+  inner: THREE.Object3D;
+  innerX: number;
+  rails: THREE.Object3D;
+  railsX: number;
+  /** The rails' geometry, from and to (along the gangway, in their own frame). */
+  from: number;
+  to: number;
+  /** As modelled (the reach, from the slew ring), and its stroke: the inner section's end in the outer, out to its tip. */
+  rest: number;
+  min: number;
+  max: number;
+}
+
+function telescopeOf(inner: THREE.Object3D | undefined, rails: THREE.Object3D | undefined): Telescope | undefined {
+  if (!inner || !rails || !isMesh(inner) || !isMesh(rails)) return undefined;
+
+  inner.geometry.computeBoundingBox();
+  rails.geometry.computeBoundingBox();
+
+  const ib = found(inner.geometry.boundingBox, "the gangway's inner section"),
+    rb = found(rails.geometry.boundingBox, "the gangway's rails"),
+    rest = rails.position.x + rb.max.x;
+
+  // (it may come in until the inner section's end meets the outer's, and run out until a metre is left in it)
+  return {
+    inner,
+    innerX: inner.position.x,
+    rails,
+    railsX: rails.position.x,
+    from: rb.min.x,
+    to: rb.max.x,
+    rest,
+    min: rest - (ib.max.x - ib.min.x) + 2,
+    max: rest + 1,
+  };
 }
 
 /** Builds a vessel's gear on her view, by class. A plugin adds an entry for a new vessel. */
@@ -340,6 +443,7 @@ export const VESSEL_GEAR = {
   sov(v) {
     v.gangway = v.get('Gangway');
     v.gwRest = v.gangway?.rotation.y ?? 0;
+    v.gwTelescope = telescopeOf(v.get('GangwayInner'), v.get('GangwayRails'));
   },
   tow: (v, models, world) => (v.tug = new TugGear(v, models, world)),
 } satisfies Record<string, GearBuilder>;
@@ -378,6 +482,13 @@ export class VesselView {
   // gangway, cable chute
   gangway?: THREE.Object3D;
   gwRest = 0;
+  gwTelescope?: Telescope;
+  /** Her gangway's reach now, from its slew ring (eased as it runs out and in). */
+  private gwReach: number | null = null;
+  /** The seabed as drawn (the last frame's). */
+  private seabed: DepthAt | null = null;
+  /** The cable she is laying and where it touches down now (the laid cable on the seabed runs up to there). */
+  laying: { cable: string; at: P2 } | null = null;
   cable?: Wire;
   chute?: THREE.Vector3;
 
@@ -534,9 +645,10 @@ export class VesselView {
     for (const l of this.legs) l.position.y = hullRaise > 0 ? drop : legLower * drop;
   }
 
-  update(a: Vessel, f: VesselFrame, towMode?: Tow['mode']): void {
+  update(a: Vessel, f: VesselFrame, tw?: Pick<Tow, 'mode' | 'moor'>): void {
     this.vessel = a;
     const { hs, t, underwater, depthAt, night, splash, view } = f;
+    this.seabed = depthAt;
     this.group.visible = !a.hidden;
     this.tug?.setVisible(!a.hidden);
 
@@ -583,14 +695,18 @@ export class VesselView {
       }
     }
 
-    this.tug?.update(a, towMode, hs, t, underwater ? 0 : night);
+    this.tug?.update(a, tw, hs, t, underwater ? 0 : night, view?.dt ?? null);
   }
 
-  /** The gangway slews onto a platform (target, world) during walk-to-work, and home after. */
+  /** The gangway slews onto a platform (target, world: where it lands) during walk-to-work, running out or in to
+   *  reach it as far as its stroke allows; home after, as modelled. */
   setGangway(target: THREE.Vector3 | null): void {
     const gw = this.gangway;
 
     if (!gw) return;
+
+    const T = this.gwTelescope;
+    let reach = T?.rest ?? 0;
 
     if (target) {
       gw.updateWorldMatrix(true, false);
@@ -600,11 +716,27 @@ export class VesselView {
         d = Math.atan2(Math.sin(want - gw.rotation.y), Math.cos(want - gw.rotation.y));
 
       gw.rotation.y += d * 0.1;
+
+      if (T) reach = Math.max(T.min, Math.min(T.max, Math.hypot(local.x, local.z)));
     } else gw.rotation.y += (this.gwRest - gw.rotation.y) * 0.05;
+
+    if (!T) return;
+
+    // (out or in as she slews)
+    this.gwReach = this.gwReach == null ? T.rest : this.gwReach + (reach - this.gwReach) * 0.1;
+
+    const k = (this.gwReach - (T.railsX + T.from)) / (T.to - T.from);
+
+    T.inner.position.x = T.innerX + (this.gwReach - T.rest);
+    T.rails.scale.x = k;
+    T.rails.position.x = T.railsX + T.from - k * T.from;
   }
 
-  /** Spindle's cable: from the stern chute to the structure in a pull-in, into the sea astern while she lays. */
-  setCable(mode: 'pull' | 'lay' | null, end?: P2): void {
+  /** Spindle's cable: from the stern chute to the structure in a pull-in, down to the seabed astern while she lays
+   *  (`cable`: the one she lays, whose laid length runs up to where it touches down). */
+  setCable(mode: 'pull' | 'lay' | null, end?: P2, cable?: string): void {
+    this.laying = null;
+
     if (!this.cable || !this.chute) return;
     this.cable.visible = false;
 
@@ -614,15 +746,14 @@ export class VesselView {
 
     if (mode === 'pull' && end) span(this.cable, chute, V(end.x, -4, end.z));
 
-    if (mode === 'lay')
-      span(
-        this.cable,
-        chute,
-        chute
-          .clone()
-          .addScaledVector(V(-1, 0, 0).transformDirection(this.group.matrixWorld), 45)
-          .setY(-18),
-      );
+    if (mode === 'lay') {
+      // to where it touches down astern, on the seabed as drawn
+      const down = chute.clone().addScaledVector(V(-1, 0, 0).transformDirection(this.group.matrixWorld), 45);
+
+      span(this.cable, chute, down.setY(this.seabed ? 0.5 - this.seabed(down.x, down.z) : -18));
+
+      if (cable) this.laying = { cable, at: { x: down.x, z: down.z } };
+    }
   }
 
   sternWorld(): THREE.Vector3 {

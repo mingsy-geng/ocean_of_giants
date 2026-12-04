@@ -16,7 +16,7 @@ import { crewByRole, wx } from '../../../../libs/maritime/jobs/engine';
 import { fireArrival } from '../../../../libs/maritime/fleet/motion';
 import { sail } from '../../../../libs/maritime/fleet/sailing';
 import { note } from '../../../../libs/maritime/journal';
-import { dist, headingOf, jacketOf, outward, siteReq, stations, turbineSites, unit } from '../helpers';
+import { books, dist, headingOf, jacketOf, outward, siteReq, stations, turbineSites, unit } from '../helpers';
 import { found } from '../../../../kernel';
 
 const TOW_ID = 'tow';
@@ -59,13 +59,26 @@ function nextPiece(ctx: SimContext): Tow['piece'] {
   return null;
 }
 
+/** A storm called that passes the barge's limit, and not yet passed (as last forecast): she stays in the harbour,
+ *  whoever is riding it out out there. */
+function stormKeepsIn(ctx: SimContext): boolean {
+  const S = ctx.content.rules.storm;
+
+  return books(ctx).storms.some((s) => {
+    const r = s.revisions?.at(-1),
+      end = r ? (r.end ?? s.end) : s.end;
+
+    return (r?.peak ?? s.peak) >= S.survival_hs.barge && ctx.t >= (s.t ?? s.start) && ctx.t < end + S.clear_h;
+  });
+}
+
 /** Out of the harbour behind its tug with its piece, to wait off the site for Atlas. */
 export function towOut(ctx: SimContext, s: Site, redirect = false): void {
   const t = tow(ctx),
     a = towVessel(ctx),
     o = outward(s);
 
-  if (!within(ctx.content.rules.limits.tow, wx(ctx))) return;
+  if (!within(ctx.content.rules.limits.tow, wx(ctx)) || stormKeepsIn(ctx)) return;
   t.bestD = null;
   t.bestT = ctx.t;
   const off = { x: s.x + o.x * 700 - o.z * 250, z: s.z + o.z * 700 + o.x * 250 };
@@ -99,10 +112,18 @@ function towIn(ctx: SimContext, s: Site): void {
   a.note = `towing the ${t.piece?.kind ?? 'jacket'} in to Atlas at ${s.name}`;
 }
 
-/** Back to the harbour: for the next piece, or out of a storm. */
+/** Back to the harbour: for the next piece, or out of a storm. (Already in it, off the map, she is home at once: sent
+ *  in for a storm while Atlas had her piece on the hook, and Atlas has set it since.) */
 export function towBack(ctx: SimContext, shelter = false): void {
   const t = tow(ctx),
     a = towVessel(ctx);
+
+  if (a.hidden) {
+    t.moor = null;
+    towArrivals.towHome(ctx, a);
+
+    return;
+  }
 
   t.mode = 'back';
   a.hold = 0;

@@ -630,7 +630,7 @@ export function reportCard(ctx: SimContext): ReportCard {
   return {
     from: cal.label(O.t0),
     to: cal.label(ctx.t),
-    days: hours / 24,
+    days: Math.max(0, ctx.t - O.t0) / 24, // (hours is kept off zero for the rates)
     done: O.done,
     ratedMW: MW,
     availability: {

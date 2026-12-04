@@ -4,12 +4,15 @@
 // array's half on the OSS's side, run outward from the OSS (Atlas comes first); the export route to the RCS and the
 // RCS's own site (Lodestar); the other half; the tie-lines; the route on to the OSS. Sites and cable routes open as
 // her lines pass over them. Your orders come first: a box dragged on the sea, or a site from its job menu. Lines run at
-// 4.5 kn; a line spoiled by the sea is run again (the job engine).
+// 4.5 kn; a line spoiled by the sea is run again (the job engine). She keeps clear of works under way (keep_clear_m):
+// a line that would pass too close waits until they are done and the others run first; with nothing else to run she
+// waits clear of them.
 import type { ResultOf } from '../../../kernel';
 import type { SimCommandResults } from '../session/commands';
-import type { EffectFn, RoleDef, SimContext } from '../../../libs/maritime/context';
+import type { ConditionFn, EffectFn, RoleDef, SimContext, SimSystem } from '../../../libs/maritime/context';
 import {
   CABLE as CABLE_KEY,
+  VESSEL,
   childOf,
   type Cable,
   type Crew,
@@ -19,11 +22,19 @@ import {
   type SurveyTarget,
 } from '../../../libs/maritime/components';
 import type { StepSpec } from '../../../libs/maritime/jobs/spec';
-import { crewByRole, dockStep, planNext, sailHours, sailStep, vesselOf } from '../../../libs/maritime/jobs/engine';
+import {
+  crewByRole,
+  crews,
+  dockStep,
+  planNext,
+  sailHours,
+  sailStep,
+  vesselOf,
+} from '../../../libs/maritime/jobs/engine';
 import { note } from '../../../libs/maritime/journal';
 import { books, cable, dist, exportPair, oss, rcs, site, siteReq, turbineSites } from './helpers';
-import { str, optStr } from '../../../libs/maritime/jobs/spec';
-import { found } from '../../../kernel';
+import { num, str, optStr } from '../../../libs/maritime/jobs/spec';
+import { distToSegment, found } from '../../../kernel';
 
 /** A site is surveyed once its box is covered enough (checked as the lines pass). */
 export function surveyed(ctx: SimContext, s: Site | undefined): boolean {
@@ -211,7 +222,101 @@ function surveyTargets(ctx: SimContext): Target[] {
   ];
 }
 
-function nextSurvey(ctx: SimContext, crew: Crew): Target | null {
+/** Works under way: a site, and the vessels standing at it. */
+interface Works {
+  name: string;
+  at: P2[];
+}
+
+/** How far (world m) her lines keep from works under way. */
+const keepClear = (ctx: SimContext): number => ctx.content.rules.survey_programme.keep_clear_m / ctx.K;
+
+/** The works under way she keeps clear of: each site with a vessel by it on her job there (not still on her way),
+ *  at work, moving into position or waiting there on the weather or your call; with the site, every vessel standing
+ *  still by it (her barge moored alongside, a crew boat, a vessel waiting her turn). Not a crew held up for something
+ *  she needs: that may be this very survey (a cable layer waiting on her route's), and each would wait for the
+ *  other. */
+function worksUnderWay(ctx: SimContext, self: Crew): Works[] {
+  const R = keepClear(ctx),
+    mine = vesselOf(ctx, self),
+    out: Works[] = [];
+
+  for (const c of crews(ctx)) {
+    const st = c.plan[c.i],
+      s = c.task?.site ? site(ctx, c.task.site) : undefined;
+
+    if (c === self || !st || !s || (c.state !== 'working' && c.state !== 'ready')) continue;
+
+    const a = vesselOf(ctx, c);
+
+    if (a.hidden || dist(a.pos, s) > 2 * R || out.some((w) => w.name === s.name)) continue;
+
+    const by = ctx.store
+      .all(VESSEL)
+      .filter((b) => b !== mine && !b.hidden && !b.onshore && b.v < 0.1 && dist(b.pos, s) < 2 * R);
+
+    out.push({ name: s.name, at: [s, ...by.map((b) => b.pos)] });
+  }
+
+  return out;
+}
+
+/** The works a line would pass too close to, if any. */
+const worksOn = (ctx: SimContext, works: Works[], [p, q]: [P2, P2]): Works | undefined =>
+  works.find((w) => w.at.some((x) => distToSegment(x, p, q) < keepClear(ctx)));
+
+/** A line's run clear of the works: the whole line; or, works standing off one end (or both), what is left of it
+ *  between (her route up to a substation at work); or null, works across its middle or over it all: it waits for
+ *  them. (Cut a little wide, so a vessel's drift on DP doesn't send her round again.) */
+function clearRun(ctx: SimContext, works: Works[], line: [P2, P2]): [P2, P2] | null {
+  if (!worksOn(ctx, works, line)) return line;
+
+  const [p, q] = line,
+    dx = q.x - p.x,
+    dz = q.z - p.z,
+    L2 = dx * dx + dz * dz,
+    R = keepClear(ctx) * 1.15;
+
+  // the stretches of the line (0..1 along it) within R of each point of the works
+  const near: [number, number][] = [];
+
+  for (const x of works.flatMap((w) => w.at)) {
+    const fx = p.x - x.x,
+      fz = p.z - x.z,
+      b = fx * dx + fz * dz,
+      disc = b * b - L2 * (fx * fx + fz * fz - R * R);
+
+    if (disc > 0) near.push([(-b - Math.sqrt(disc)) / L2, (-b + Math.sqrt(disc)) / L2]);
+  }
+
+  // what is left clear: one stretch long enough to be worth a line, or nothing to run now
+  const MIN = 100,
+    free: [number, number][] = [];
+
+  let u = 0;
+
+  for (const [a, b] of near.sort((m, n) => m[0] - n[0])) {
+    if (a > u) free.push([u, Math.min(a, 1)]);
+    u = Math.max(u, b);
+  }
+
+  if (u < 1) free.push([u, 1]);
+
+  const runs = free.filter(([a, b]) => b > a && (b - a) * Math.sqrt(L2) >= MIN);
+
+  if (runs.length !== 1) return null;
+
+  const [[a, b]] = runs,
+    at = (k: number): P2 => ({ x: p.x + dx * k, z: p.z + dz * k });
+
+  return [at(a), at(b)];
+}
+
+/** A target's lines still to run. */
+const linesLeft = (ctx: SimContext, lines: [P2, P2][]): [P2, P2][] =>
+  lines.filter(([p, q]) => ctx.survey.lineCoverage(p, q) < 0.9);
+
+function nextSurvey(ctx: SimContext, crew: Crew, works: Works[]): Target | null {
   const T = surveyTargets(ctx).filter((t) => !t.done());
 
   if (crew.after) {
@@ -229,7 +334,8 @@ function nextSurvey(ctx: SimContext, crew: Crew): Target | null {
     if (s && !surveyed(ctx, s)) return siteTarget(ctx, s);
   }
 
-  return T[0] ?? null;
+  // her programme in its order, first what she can run clear of the works
+  return T.find((t) => linesLeft(ctx, t.lines()).some((l) => clearRun(ctx, works, l))) ?? T[0] ?? null;
 }
 
 const targetData = (t: Target): SurveyTarget => ({ key: t.key, kind: t.kind, obj: t.obj, name: t.name });
@@ -251,6 +357,47 @@ export const surveyEffects = {
   },
 } satisfies Record<string, EffectFn>;
 
+export const surveyConditions = {
+  /** Her next line clear of the works under way (or of them at its ends: she can run it up to them). */
+  clearOfWorks(ctx, crew, _st, a) {
+    const line: [P2, P2] = [
+      { x: num(a, 'x0'), z: num(a, 'z0') },
+      { x: num(a, 'x1'), z: num(a, 'z1') },
+    ];
+
+    const works = worksUnderWay(ctx, crew),
+      w = worksOn(ctx, works, line);
+
+    return w && !clearRun(ctx, works, line) ? `keeps clear of the works at ${w.name}` : null;
+  },
+} satisfies Record<string, ConditionFn>;
+
+/** Works that start while she runs her lines (a vessel coming on station by one): she plans her lines again round
+ *  them. (Her own targets only: a box you order is run as you drew it.) */
+export const surveyClear: SimSystem = {
+  id: 'construct.survey-clear',
+  order: 125,
+  run(ctx) {
+    const crew = crewByRole(ctx, 'survey');
+
+    if (!crew?.task?.survey?.target || (crew.state !== 'working' && crew.state !== 'ready')) return;
+
+    // the lines still ahead of her (of the one she is on, what is left of it)
+    const a = vesselOf(ctx, crew),
+      ahead = crew.plan
+        .slice(crew.i)
+        .flatMap((st, k): [P2, P2][] =>
+          !st.line ? [] : k === 0 && crew.state === 'working' ? [[{ x: a.pos.x, z: a.pos.z }, st.line[1]]] : [st.line],
+        );
+
+    if (!ahead.length) return;
+
+    const works = worksUnderWay(ctx, crew);
+
+    if (works.length && ahead.some((l) => worksOn(ctx, works, l))) planNext(ctx, crew);
+  },
+};
+
 /** Sounder: your boxes first, then her programme; alongside and off hire when it is done. */
 export const surveyRole: RoleDef = {
   id: 'survey',
@@ -261,9 +408,12 @@ export const surveyRole: RoleDef = {
     let o: SurveyJob | undefined = orders[0],
       target: Target | null = null;
 
+    // (a box you order is run as you drew it; her own targets keep clear of the works)
+    const works = o ? [] : worksUnderWay(ctx, crew);
+
     if (o) orders.shift();
     else {
-      target = nextSurvey(ctx, crew);
+      target = nextSurvey(ctx, crew, works);
 
       if (target) o = { lines: target.lines(), target: targetData(target) };
     }
@@ -298,10 +448,9 @@ export const surveyRole: RoleDef = {
             : {}),
     };
 
-    const S = ctx.survey,
-      lines = target ? o.lines.filter(([p, q]) => S.lineCoverage(p, q) < 0.9) : o.lines; // (taken up again after a storm: lines run are done)
+    const left = target ? linesLeft(ctx, o.lines) : o.lines; // (taken up again after a storm: lines run are done)
 
-    if (!lines.length) {
+    if (!left.length) {
       if (target?.obj) {
         const s = site(ctx, target.obj) ?? cable(ctx, target.obj);
 
@@ -311,17 +460,44 @@ export const surveyRole: RoleDef = {
       return [];
     }
 
-    if (target)
-      note(ctx, `surveying ${target.name}: ${lines.length} line${lines.length > 1 ? 's' : ''}`, 'info', crew.id);
+    const what = target
+      ? target.kind === 'site'
+        ? target.name
+        : target.kind === 'block'
+          ? 'the array'
+          : 'the route'
+      : 'the box';
 
-    const steps: StepSpec[] = [],
-      what = target
-        ? target.kind === 'site'
-          ? target.name
-          : target.kind === 'block'
-            ? 'the array'
-            : 'the route'
-        : 'the box';
+    // her lines keep clear of works under way: one with works off its end is run up to them, one with works across it
+    // waits for them (the others first); with none to run now she waits clear of them
+    const lines = left.flatMap((l): [P2, P2][] => {
+        const run = clearRun(ctx, works, l);
+
+        return run ? [run] : [];
+      }),
+      held = [...new Set(left.flatMap((l) => worksOn(ctx, works, l)?.name ?? []))];
+
+    if (!lines.length) {
+      // (where she is: then she plans her lines afresh)
+      const [[p, q]] = left;
+
+      return [
+        sailStep(ctx, crew, { x: a.pos.x, z: a.pos.z }, `To survey ${what}, clear of the works at ${held.join(', ')}`, {
+          short: 'keeps clear',
+          need: [{ fn: 'clearOfWorks', x0: p.x, z0: p.z, x1: q.x, z1: q.z }],
+        }),
+      ];
+    }
+
+    if (target)
+      note(
+        ctx,
+        `surveying ${target.name}: ${lines.length} line${lines.length > 1 ? 's' : ''}${held.length ? `, clear of the works at ${held.join(', ')}` : ''}`,
+        'info',
+        crew.id,
+      );
+
+    const steps: StepSpec[] = [];
 
     const speed = found(ctx.cls(a).surveySpeed, `${a.id}'s survey speed`);
     let at = a.pos;
@@ -348,7 +524,8 @@ export const surveyRole: RoleDef = {
       at = q;
     });
 
-    if (target)
+    // (done with her last line, unless some wait for the works: she comes back to them; a line run up to them is done)
+    if (target && lines.length === left.length)
       steps[steps.length - 1].onDone = [
         { fn: 'surveyDone', key: target.key, kind: target.kind, obj: target.obj, name: target.name },
       ];

@@ -360,7 +360,10 @@ async function drive({ port, W, H, level, dev, end }: Driven): Promise<Target> {
   await send('Page.enable');
   await send('Runtime.addBinding', { name: 'oogProgress' });
   await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
-  await send('Page.navigate', { url: `${dev.url}?agent=${level}` });
+  const page = new URL(dev.url);
+
+  page.searchParams.set('agent', level); // (an address with a query of its own keeps it)
+  await send('Page.navigate', { url: page.href });
 
   // the page's host, once the shell is up
   for (let i = 0; i < 150; i++) {

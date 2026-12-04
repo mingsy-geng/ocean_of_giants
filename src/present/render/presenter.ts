@@ -416,7 +416,11 @@ export class Presenter implements WorksHost {
       THREE.MathUtils.smoothstep(this.env.elev, 5, 35) *
       (1 - Math.min(0.7, w.hs * 0.15));
     this.seabed.update(this.focus, camDist, this.realT);
-    this.cables.update(camDist, allCables(ctx));
+    this.cables.update(
+      camDist,
+      allCables(ctx),
+      new Map(this.vessels.flatMap((v) => (v.laying ? [[v.laying.cable, v.laying.at] as const] : []))),
+    );
 
     const u = this.sea.uniforms;
 
@@ -471,9 +475,9 @@ export class Presenter implements WorksHost {
       view: this.cam ? { dt, cam: this.cam, viewH: this.viewH ?? 900, flow: w.flow } : null,
     };
 
-    const towMode = tow(ctx).mode;
+    const tw = tow(ctx);
 
-    for (const v of this.vessels) v.update(ctx.store.req(v.id, VESSEL), frame, v.tug ? towMode : undefined);
+    for (const v of this.vessels) v.update(ctx.store.req(v.id, VESSEL), frame, v.tug ? tw : undefined);
     this.env2 = { t: this.realT, wind: w.hook };
     this.emitWake(dt);
     u.uTime.value = this.realT;

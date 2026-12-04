@@ -270,7 +270,7 @@ export const SimCommands = Type.Object({
       season: Type.Union([Type.Literal('winter'), Type.Literal('summer')]),
       on: Type.Boolean(),
     }),
-    'Charter a vessel (Beacon, Petrel) for a season or not: it takes effect after her notice.',
+    'Charter a vessel, by her id (sov: Beacon; swath: Petrel), for a season or not: it takes effect after her notice.',
   ),
 });
 
