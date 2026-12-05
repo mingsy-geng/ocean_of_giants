@@ -81,7 +81,7 @@ describe('the Chart Room’s log', () => {
     const s = devSession(newDevelop(coreContent(), 7));
     const r = devDispatchJson(s, { type: 'leaseBid', fee: 'lots' });
     expect(r.ok).toBe(false);
-    expect(r.why).toMatch(/^not a Chart Room command/);
+    expect(r.why).toMatch(/^the leaseBid command: \/fee: /);
     expect(devDispatchJson(s, { type: 'desk' }).ok).toBe(true);
   });
 });
