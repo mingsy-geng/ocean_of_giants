@@ -109,6 +109,15 @@ export function cfdEligible(G: DevGame): boolean {
   return !s.cfd.won && !s.cfd.ppa && ['examining', 'recommending', 'deciding', 'consented'].includes(s.consent.stage);
 }
 
+/** The month the next CfD round opens, this one or later (the round opens in its month each year). */
+export function nextCfdMonth(G: DevGame): number {
+  let m = G.s.month;
+
+  while (calendarOf(G.D, m).month !== G.D.cfd.month) m++;
+
+  return m;
+}
+
 /** Open the round (its month): the bid card goes on the agenda. */
 export function openCfd(G: DevGame): void {
   const s = G.s,

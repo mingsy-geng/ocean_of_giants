@@ -444,7 +444,7 @@
     }
   ],
   "lease": {
-    "_ref": "Round 4 (2021): highest option fee wins, GBP 76-154k a MW a year, paid every year until the lease is signed. Ours is a game value _tbc",
+    "_ref": "Round 4 (2021): highest option fee wins, GBP 76-154k a MW a year, paid every year until the lease is signed. The option must be exercised within ten years of the agreement for lease, or it lapses (The Crown Estate, Round 4 Information Memorandum; ScotWind's option is ten years too). Ours is a game value _tbc",
     "value_eur_mw": 42000,
     "value_sd": 0.12,
     "desk_cost_eur": 500000,
@@ -452,7 +452,8 @@
       0.25,
       0.1
     ],
-    "min_bid": 10000
+    "min_bid": 10000,
+    "option_years": 10
   },
   "cfd": {
     "_ref": "AR7 (January 2026): ceiling GBP 113 (EUR 130 here), fixed-bottom cleared at GBP 91.20 (EUR 105); pay-as-clear; the minister may raise the budget after seeing the bids",

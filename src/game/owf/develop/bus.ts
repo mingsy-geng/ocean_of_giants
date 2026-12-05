@@ -1,7 +1,16 @@
 // The Chart Room's commands on the kernel's command bus: each DevCommand type is
 // a registered command with its schema (its member of the DevCommand union), and every dispatch goes into the
 // session's log. A development game replays from its log, and the Chart Room's undo is the log's.
-import { CommandBus, SessionLog, conforms, issues, type Json, type LogEntry } from '../../../kernel';
+import {
+  CommandBus,
+  SessionLog,
+  conforms,
+  isJsonObject,
+  isString,
+  issues,
+  type Json,
+  type LogEntry,
+} from '../../../kernel';
 import type { Content } from '../content';
 import { devCommand, type DevResult } from './commands';
 import { DevCommand, newDevelop, type DevGame } from './state';
@@ -27,13 +36,23 @@ export function devSession(G: DevGame, log = new SessionLog()): DevSession {
   return session;
 }
 
+/** What is wrong with a command that isn't one: its type unknown, or the first issue against its own type's schema
+ *  (against the whole union, the checker says only "Expected union value" at /, which names nothing to mend). */
+export function devCommandIssue(c: Json): string {
+  const type = isJsonObject(c) && isString(c.type) ? c.type : null,
+    member = DevCommand.anyOf.find((m) => m.properties.type.const === type);
+
+  if (!member)
+    return `no Chart Room command ${type ?? '(no type)'}: ${DevCommand.anyOf.map((m) => m.properties.type.const).join(', ')}`;
+
+  const [first] = issues(member, c, 1);
+
+  return `the ${type} command: ${first?.path ?? '/'}: ${first?.message ?? 'not its schema'}`;
+}
+
 /** A command as plain data (a replay, the console, an agent): checked against the DevCommand schema first. */
 export function devDispatchJson(s: DevSession, c: Json): DevResult {
-  if (!conforms(DevCommand, c)) {
-    const [first] = issues(DevCommand, c, 1);
-
-    return { ok: false, why: `not a Chart Room command (${first?.path ?? '/'}: ${first?.message ?? ''})` };
-  }
+  if (!conforms(DevCommand, c)) return { ok: false, why: devCommandIssue(c) };
 
   return s.bus.dispatch(c.type, c);
 }

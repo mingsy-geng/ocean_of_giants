@@ -145,7 +145,14 @@ export class MenuApp {
     // (a zone lost is no game to continue: the Bid Room's restart is a new one)
     if (!s || s.stage === 'lost') return null;
 
-    const stage = s.stage === 'built' ? ' · built' : s.stage === 'walked' ? ' · walked away' : '';
+    const stage =
+      s.stage === 'built'
+        ? ' · built'
+        : s.stage === 'walked'
+          ? ' · walked away'
+          : s.stage === 'lapsed'
+            ? ' · the option ran out'
+            : '';
 
     return `${monthLabel(this.content.develop, s.month)}${stage}`;
   }

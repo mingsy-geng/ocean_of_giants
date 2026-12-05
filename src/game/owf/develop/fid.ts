@@ -242,8 +242,17 @@ export function buildPack(G: DevGame): BuildPack {
   };
 }
 
-/** The report card at FID (or at the walk): the return, the bands, the money, the time, what each survey was worth. */
-export function makeDossier(G: DevGame, built: boolean): Dossier {
+/** How a development ends with a dossier: built (FID said Go), walked from, or the option on the seabed run out. */
+export type DevEnd = 'built' | 'walked' | 'lapsed';
+
+const VERDICTS: Record<Exclude<DevEnd, 'built'>, string> = {
+  walked: 'You walked away. What was spent is written off; the zone can be sold.',
+  lapsed: 'The option ran out before FID: the seabed went back, and what was spent is written off.',
+};
+
+/** The report card at FID (or at the walk, or the option's end): the return, the bands, the money, the time, what
+ *  each survey was worth. */
+export function makeDossier(G: DevGame, end: DevEnd): Dossier {
   const s = G.s,
     L = ledgerOf(G),
     sh = fidSheet(G, L),
@@ -331,18 +340,19 @@ export function makeDossier(G: DevGame, built: boolean): Dossier {
       },
     ],
     shadows,
-    verdict: !built
-      ? 'You walked away. What was spent is written off; the zone can be sold.'
-      : irr >= G.D.bank.hurdle
-        ? 'The board approved it. The farm will be built.'
-        : 'Built under the hurdle: the board will remember.',
+    verdict:
+      end !== 'built'
+        ? VERDICTS[end]
+        : irr >= G.D.bank.hurdle
+          ? 'The board approved it. The farm will be built.'
+          : 'Built under the hurdle: the board will remember.',
   };
 }
 
 export function fidGo(G: DevGame): boolean {
   if (G.s.stage !== 'fid') return false;
   G.s.stage = 'built';
-  G.s.dossier = makeDossier(G, true);
+  G.s.dossier = makeDossier(G, 'built');
   say(G, 'cfo', 'FID. The button is pushed.');
 
   return true;
@@ -351,8 +361,46 @@ export function fidGo(G: DevGame): boolean {
 export function fidWalk(G: DevGame): boolean {
   if (G.s.stage !== 'fid' && G.s.stage !== 'develop') return false;
   G.s.stage = 'walked';
-  G.s.dossier = makeDossier(G, false);
+  G.s.dossier = makeDossier(G, 'walked');
   say(G, 'cfo', 'We walked away.');
 
   return true;
+}
+
+/** The month the option on the seabed runs out: the award (month 0, the lease round) and its years. */
+export const optionEnds = (G: DevGame): number => G.D.lease.option_years * 12;
+
+/** The option on the seabed, at the month's end: the CFO warns two years and one year ahead; at its end, with no FID
+ *  (in development, or at the board), the seabed goes back. (Round 4's agreement for lease: ten years to sign the
+ *  lease, or it lapses.) */
+export function leaseMonth(G: DevGame): void {
+  const s = G.s,
+    end = optionEnds(G),
+    left = end - s.month;
+
+  if (s.stage !== 'develop' && s.stage !== 'fid') return;
+
+  if (left <= 0) {
+    s.stage = 'lapsed';
+    s.dossier = makeDossier(G, 'lapsed');
+    addItem(G, {
+      kind: 'deadline',
+      who: 'cfo',
+      title: 'The option ran out',
+      text: `${G.D.lease.option_years} years and no FID: the agreement for lease has lapsed, and the seabed goes back. Everything spent is written off.`,
+      choices: [],
+    });
+    say(G, 'cfo', 'The option ran out: the seabed went back.');
+
+    return;
+  }
+
+  if (left === 24 || left === 12)
+    addItem(G, {
+      kind: 'deadline',
+      who: 'cfo',
+      title: `The option runs out in ${left / 12 === 1 ? 'a year' : 'two years'}`,
+      text: `The agreement for lease gives us until ${monthLabel(G.D, end)} to sign the lease, at FID. If FID hasn't said Go by then, the seabed goes back and everything spent is written off.`,
+      choices: [],
+    });
 }
