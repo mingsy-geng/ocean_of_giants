@@ -22,13 +22,15 @@ import { SimCommands } from '../game/owf/session/commands';
 import { autopilot } from '../game/owf/session/autopilot';
 import { DevCommand, devDispatchJson } from '../game/owf/develop';
 import { SimEvents } from '../libs/maritime/events';
-import { LEVELS, NoArgs, toJsonSchema, type CallDef, type EngineHost } from './protocol';
+import { HostError, LEVELS, NoArgs, toJsonSchema, type CallDef, type EngineHost } from './protocol';
+import { devAdvance } from './dev-time';
 import { addAuthorCalls } from './author-calls';
 import { addDirectCalls } from './direct-calls';
 import { devOf, gameOf, logOf, phaseOf, type PagePorts, type World } from './world';
 import {
   DEV_QUERIES,
   EventTap,
+  type DevQuery,
   Test,
   Until,
   commandTypes,
@@ -185,7 +187,17 @@ export function addCalls(host: EngineHost, w: World): void {
       "A named query: what it answers, its arguments' schema and its result's (its main fields).",
       Type.Object({ name: Type.String() }),
       (a) => {
-        const q = need(gameOf(w), 'no 3D world in this session').reg.queries.require(textOf(objectOf(a).name));
+        const name = textOf(objectOf(a).name);
+
+        if (phaseOf(w) === 'develop') {
+          const q: DevQuery | undefined = lookup(DEV_QUERIES, name);
+
+          if (!q) throw new HostError('refused', `the Chart Room answers ${Object.keys(DEV_QUERIES).join(', ')}`);
+
+          return plain({ doc: q.doc, args: q.args ? toJsonSchema(q.args) : null, result: null });
+        }
+
+        const q = need(gameOf(w), 'no 3D world in this session').reg.queries.require(name);
 
         return plain({ doc: q.doc, args: toJsonSchema(q.args), result: q.result ? toJsonSchema(q.result) : null });
       },
@@ -416,18 +428,22 @@ export function addCalls(host: EngineHost, w: World): void {
     call(
       'time.step',
       'play',
-      'Step the clock: substeps of 0.1 h in the 3D world, or turns (months) in the Chart Room.',
-      Type.Object({ substeps: Type.Optional(Type.Number()), turns: Type.Optional(Type.Number()) }),
-      (a) => {
+      "Step the clock: substeps of 0.1 h in the 3D world; in the Chart Room, turns (board meetings: each runs the months until the board has something to hear, at most 18) or months. The Chart Room's result has the months run and the board's agenda.",
+      Type.Object({
+        substeps: Type.Optional(Type.Number()),
+        turns: Type.Optional(Type.Integer({ minimum: 1 })),
+        months: Type.Optional(Type.Integer({ minimum: 1 })),
+      }),
+      (a, cx) => {
         const o = objectOf(a);
 
-        if (phaseOf(w) === 'develop') {
-          const d = need(devOf(w), 'no Chart Room');
-
-          for (let i = 0; i < (num(o.turns) ?? 1); i++) devDispatchJson(d, { type: 'next' });
-
-          return plain({ month: d.G.s.month, stage: d.G.s.stage });
-        }
+        if (phaseOf(w) === 'develop')
+          return devAdvance(
+            w,
+            need(devOf(w), 'no Chart Room'),
+            { turns: num(o.turns), months: num(o.months), until: null, budget: Infinity, stopAtAsks: false },
+            cx,
+          );
 
         const g = g3();
 
@@ -439,10 +455,11 @@ export function addCalls(host: EngineHost, w: World): void {
     call(
       'time.advance',
       'play',
-      'Run the clock for some hours (or turns), or until a condition holds ({ event }, { phase }, or { query, pointer, test }), within a wall-clock budget (s). `auto` lets the dev autopilot answer the calls (GO at that chance or better). Sends progress; can be cancelled.',
+      "Run the clock within a wall-clock budget (s); sends progress, can be cancelled. In the 3D world: some hours, or until a condition holds ({ event }, { phase }, or { query, pointer, test }); `auto` lets the dev autopilot answer the calls (GO at that chance or better). In the Chart Room: turns (board meetings, 1 if nothing is given: each runs the months until the board has something to hear, at most 18), months, or until a { query, pointer, test } holds (tested month by month). It stops early when the board has something to answer (a choice, a deadline, the FID board, a CfD round open: each turn clears the agenda), and its result has the months run, the board's agenda and the titles of what passed on the way.",
       Type.Object({
         hours: Type.Optional(Type.Number()),
-        turns: Type.Optional(Type.Number()),
+        turns: Type.Optional(Type.Integer({ minimum: 1 })),
+        months: Type.Optional(Type.Integer({ minimum: 1 })),
         until: Type.Optional(Until),
         budget: Type.Optional(Type.Number()),
         auto: Type.Optional(Type.Number()),
@@ -457,35 +474,13 @@ export function addCalls(host: EngineHost, w: World): void {
         let why = 'hours',
           last = Date.now();
 
-        if (phaseOf(w) === 'develop') {
-          const d = need(devOf(w), 'no Chart Room'),
-            turns = num(o.turns) ?? (until ? 600 : 1);
-
-          for (let i = 0; i < turns; i++) {
-            if (until && met(w, until, seen))
-              return plain({ reached: true, why: 'until', month: d.G.s.month, stage: d.G.s.stage });
-            const r = devDispatchJson(d, { type: 'next' });
-
-            if (!r.ok)
-              return plain({
-                reached: false,
-                why: `the month didn't turn: ${r.why ?? ''}`,
-                month: d.G.s.month,
-                stage: d.G.s.stage,
-              });
-            cx.progress(i + 1, turns, `month ${d.G.s.month}`);
-            await tick();
-
-            if (cx.signal.aborted) return plain({ reached: false, why: 'cancelled', month: d.G.s.month });
-          }
-
-          return plain({
-            reached: !until || met(w, until, seen),
-            why: until ? 'turns' : 'turns',
-            month: d.G.s.month,
-            stage: d.G.s.stage,
-          });
-        }
+        if (phaseOf(w) === 'develop')
+          return devAdvance(
+            w,
+            need(devOf(w), 'no Chart Room'),
+            { turns: num(o.turns), months: num(o.months), until, budget, stopAtAsks: true },
+            cx,
+          );
 
         const g = g3(),
           hours = num(o.hours) ?? (until ? Infinity : 1),

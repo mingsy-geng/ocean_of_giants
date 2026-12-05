@@ -78,6 +78,10 @@ export async function writeDocs(): Promise<string> {
 
   const devDescribed = await describeAll('command', devTypes);
 
+  // its queries, each with what it answers and its arguments
+  const devQueryNames = listOf(await t.call('query.list')).map(text),
+    devQueries = await Promise.all(devQueryNames.map((name) => t.call('query.describe', { name })));
+
   await t.call('session.new', { scenario: 'whole-farm', seed: 7, rings: 1 });
 
   const manifest = objectOf(await t.call('inspect.manifest')),
@@ -141,11 +145,18 @@ export async function writeDocs(): Promise<string> {
   writeFileSync(
     join(OUT, 'queries.md'),
     section('Named queries', [
-      'Run with `query.run { name, args }`. The Chart Room answers state, time, ledger, readiness, draft, envelope and contacts.',
+      "Run with `query.run { name, args }`. The session answers the Chart Room's in development and the 3D game's from construction on (`query.list` says which now).",
+      '## The 3D game',
       ...queries.map((q, i) => {
         const answer = objectOf(queryAnswers[i]).result;
 
         return `### \`${text(q.key)}\` (${text(q.owner)})\n\n${text(q.doc)}${answer ? `\n\nIt answers:\n\n${brief(answer, 2)}` : ''}`;
+      }),
+      '## The Chart Room (development)',
+      ...devQueries.map((q, i) => {
+        const d = objectOf(q);
+
+        return `### \`${devQueryNames[i] ?? ''}\`\n\n${text(d.doc)}${isJsonObject(d.args) ? `\n\nArguments: ${brief(d.args, 1)}` : ''}`;
       }),
     ]),
   );
