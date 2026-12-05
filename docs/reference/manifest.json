@@ -22,7 +22,7 @@
   {
    "name": "command.dispatch",
    "level": "play",
-   "doc": "Send a command ({ type, payload }); its result, or why not. inspect.describe('command', type) gives its schema.",
+   "doc": "Send a command ({ type, payload }); its result, or why not. inspect.describe { kind: 'command', key: type } gives its schema. In the Chart Room the result has `said` too: what the board's people said of it as it happened (the lease round's envelopes, the CfD round's clearing, a survey ordered).",
    "args": {
     "type": "object",
     "required": [
@@ -33,7 +33,9 @@
       "type": "string"
      },
      "payload": {
-      "default": null
+      "description": "The command's fields, as an object (not a string of JSON); none for a command without (desk, apply).",
+      "type": "object",
+      "properties": {}
      }
     }
    }
@@ -69,7 +71,7 @@
   {
    "name": "content.patch",
    "level": "direct",
-   "doc": "Edit a content key (a JSON Patch within it), checked against its schema; logged; the world follows.",
+   "doc": "Edit a content key (a JSON Patch within it), checked against its schema; logged; the world follows. Not in the editor's history, so it has no undo: editor.apply makes the same edit with an inverse, undone by editor.undo.",
    "args": {
     "type": "object",
     "required": [
@@ -194,7 +196,7 @@
   {
    "name": "editor.apply",
    "level": "direct",
-   "doc": "An editor's edit ({ target: 'maps/north-sea-east', ops, label }): in the designer's history (marked as yours), undone like theirs.",
+   "doc": "An editor's edit ({ target: 'maps/north-sea-east', ops, label }): in the designer's history (marked as yours), undone like theirs. Checked against the target's schema; a map's edit that makes an error (what the sim cannot sail or build) is refused, and its result has the map's `warnings` (what stands but makes no sense: a berth on land, the harbour off the shore).",
    "args": {
     "type": "object",
     "required": [
@@ -312,7 +314,7 @@
   {
    "name": "events.since",
    "level": "observe",
-   "doc": "The events since a cursor (0: all kept, the last 2000), and the cursor to ask with next. The view's moments (`marine.surface`) are not kept.",
+   "doc": "The session's events since a cursor (0: all kept, the last 2000), and the cursor to ask with next. A new session starts them afresh (its cursor runs on); a handover keeps them. The view's moments (`marine.surface`) are not kept.",
    "args": {
     "type": "object",
     "properties": {
@@ -863,7 +865,7 @@
   {
    "name": "time.advance",
    "level": "play",
-   "doc": "Run the clock within a wall-clock budget (s); sends progress, can be cancelled. In the 3D world: some hours, or until a condition holds ({ event }, { phase }, or { query, pointer, test }); `auto` lets the dev autopilot answer the calls (GO at that chance or better). In the Chart Room: turns (board meetings, 1 if nothing is given: each runs the months until the board has something to hear, at most 18), months, or until a { query, pointer, test } holds (tested month by month). It stops early when the board has something to answer (a choice, a deadline, the FID board, a CfD round open: each turn clears the agenda), and its result has the months run, the board's agenda and the titles of what passed on the way.",
+   "doc": "Run the clock within a wall-clock budget (s); sends progress, can be cancelled. In the 3D world: some hours, or until a condition holds ({ event }, { phase }, or { query, pointer, test }); `auto` lets the dev autopilot answer the calls (GO at that chance or better). In the Chart Room: turns (board meetings, 1 if nothing is given: each runs the months until the board has something to hear, at most 18), months, or until a { query, pointer, test } holds (tested month by month). It stops early when the board has something to answer (a choice, a deadline, the FID board, a CfD round open: each turn clears the agenda), and its result has the months run, the board's agenda (each choice with its command, `cmd`) and `passed`: the titles of the agenda items the board heard during the run and the run's next month cleared unseen (the agenda the last result showed, which you have seen, is not among them). The other phase's units (months or turns in the 3D world, hours or auto in the Chart Room) are refused.",
    "args": {
     "type": "object",
     "properties": {
@@ -990,7 +992,7 @@
   {
    "name": "time.step",
    "level": "play",
-   "doc": "Step the clock: substeps of 0.1 h in the 3D world; in the Chart Room, turns (board meetings: each runs the months until the board has something to hear, at most 18) or months. The Chart Room's result has the months run and the board's agenda.",
+   "doc": "Step the clock: substeps of 0.1 h in the 3D world; in the Chart Room, turns (board meetings: each runs the months until the board has something to hear, at most 18) or months. The other phase's units are refused. The Chart Room's result has the months run and the board's agenda.",
    "args": {
     "type": "object",
     "properties": {
@@ -1269,7 +1271,7 @@
   {
    "name": "module.load",
    "level": "author",
-   "doc": "Build a module and load it: into a fork (a headless session in oog: 'fork', the default) or into the target's game ('live').",
+   "doc": "Build a module and load it: into a fork ('fork', the default) or into the target's game ('live'). The fork is a headless session in oog, made at the first call that needs it (with this call's `scenario` and `seed`, else 'whole-farm', seed 7, one ring of turbines) and kept between calls: a later `scenario` or `seed` does not remake it (module.fork { name: 'session.new', args } does).",
    "args": {
     "type": "object",
     "properties": {
@@ -1379,7 +1381,7 @@
   {
    "name": "script.run",
    "level": "author",
-   "doc": "Run a TypeScript snippet once (development): its body gets { api, game, query, dispatch } and may return JSON. Its source is logged (.oog/scripts.jsonl). Target 'fork' or 'live'.",
+   "doc": "Run a TypeScript snippet once (development): its body gets { api, game, query, dispatch } and may return JSON. Its types are stripped, not checked (module.check checks a module's). Its source is logged (.oog/scripts.jsonl). Target 'fork' (the default: module.load's headless fork, not the session you play) or 'live' (the target's game).",
    "args": {
     "type": "object",
     "properties": {
@@ -1457,19 +1459,19 @@
   },
   {
    "type": "mobilise",
-   "doc": "Put yours on hire."
+   "doc": "Put one of yours on hire now: they wait alongside, off hire (no day rate), until you mobilise them."
   },
   {
    "type": "answerNotice",
-   "doc": ""
+   "doc": "Answer a notice (a call that waits for you, as the radio shows it): a vessel to mobilise, a guard over an exposed cable, a standing order for those to come. It goes once answered."
   },
   {
    "type": "setStormChoice",
-   "doc": ""
+   "doc": "Under a storm call, one crew's answer: 'in' (break off and shelter) or 'ride' (ride it out). answerStorm sends the call."
   },
   {
    "type": "answerStorm",
-   "doc": ""
+   "doc": "Send the storm call as it stands (each crew's choice): those sent in break off, keeping what is done, and shelter until the storm has passed."
   },
   {
    "type": "orderSurvey",
@@ -1485,7 +1487,7 @@
   },
   {
    "type": "setThreshold",
-   "doc": ""
+   "doc": "A contractor's own GO: she goes by herself at this forecast confidence or better."
   },
   {
    "type": "setManual",
@@ -1493,19 +1495,19 @@
   },
   {
    "type": "setNightRule",
-   "doc": ""
+   "doc": "Her critical steps at night: 'work' through it, or wait for 'dawn'."
   },
   {
    "type": "setStandby",
-   "doc": ""
+   "doc": "Where she waits when idle."
   },
   {
    "type": "setGranularity",
-   "doc": ""
+   "doc": "How much a GO covers: the 'task' (her critical steps to the end of it) or one 'lift' (each critical step its own GO)."
   },
   {
    "type": "setWind",
-   "doc": ""
+   "doc": "The wind dial, for the farm's wakes and yield: its direction, a fixed speed, the air's stability."
   },
   {
    "type": "setOrder",
@@ -1637,7 +1639,7 @@
   },
   {
    "type": "survey",
-   "doc": "Order a survey campaign (in development). `kind`: lidar (the wind, `months` 12 or 24; `both` starts the 24 months of bird counts with it), birds (24 months; the consent needs them), geo (the geophysics: maps the zone, a summer campaign; the consent needs it), cpt (the ground at each turbine of your design without one), or rov (a contact cluster the geophysics has mapped: `cluster`, the contacts query's i). `months` and `cluster` count only where they matter (send 0 and -1 otherwise)."
+   "doc": "Order a survey campaign (in development). `kind`: lidar (the wind, `months` 12 or 24: the record it ends with, so 24 after a first 12 is a second year; `both` starts the 24 months of bird counts with it), birds (24 months; the consent needs them), geo (the geophysics: maps the zone, a summer campaign; the consent needs it), cpt (the ground at each turbine of your design without one), or rov (a contact cluster the geophysics has mapped: `cluster`, the contacts query's i). `months` and `cluster` count only where they matter (send 0 and -1 otherwise)."
   },
   {
    "type": "envelope",

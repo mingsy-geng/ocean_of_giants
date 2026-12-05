@@ -118,17 +118,26 @@ export const SimCommands = Type.Object({
     Type.Object({
       crew: Type.String(),
     }),
-    'Put yours on hire.',
+    'Put one of yours on hire now: they wait alongside, off hire (no day rate), until you mobilise them.',
   ),
-  answerNotice: Type.Object({
-    key: Type.String(),
-    action: Type.String(),
-  }),
-  setStormChoice: Type.Object({
-    crew: Type.String(),
-    choice: Type.Union([Type.Literal('in'), Type.Literal('ride')]),
-  }),
-  answerStorm: Type.Record(Type.String(), Type.Never()),
+  answerNotice: doc(
+    Type.Object({
+      key: doc(Type.String(), "The notice's key (the store's notices resource lists those open)."),
+      action: doc(Type.String(), "One of the notice's actions, by id (a mobilise call's 'mobilise')."),
+    }),
+    'Answer a notice (a call that waits for you, as the radio shows it): a vessel to mobilise, a guard over an exposed cable, a standing order for those to come. It goes once answered.',
+  ),
+  setStormChoice: doc(
+    Type.Object({
+      crew: Type.String(),
+      choice: Type.Union([Type.Literal('in'), Type.Literal('ride')]),
+    }),
+    "Under a storm call, one crew's answer: 'in' (break off and shelter) or 'ride' (ride it out). answerStorm sends the call.",
+  ),
+  answerStorm: doc(
+    Type.Record(Type.String(), Type.Never()),
+    "Send the storm call as it stands (each crew's choice): those sent in break off, keeping what is done, and shelter until the storm has passed.",
+  ),
   orderSurvey: doc(
     Type.Object({
       x0: Type.Number(),
@@ -152,10 +161,13 @@ export const SimCommands = Type.Object({
     }),
     "This pile's package becomes her default from the next pile.",
   ),
-  setThreshold: Type.Object({
-    crew: Type.String(),
-    threshold: Type.Number(),
-  }),
+  setThreshold: doc(
+    Type.Object({
+      crew: Type.String(),
+      threshold: doc(Type.Number(), 'A share, 0 to 1 (kept within it).'),
+    }),
+    "A contractor's own GO: she goes by herself at this forecast confidence or better.",
+  ),
   setManual: doc(
     Type.Object({
       crew: Type.String(),
@@ -163,22 +175,38 @@ export const SimCommands = Type.Object({
     }),
     'Take a contractor over (manual) or hand her back.',
   ),
-  setNightRule: Type.Object({
-    crew: Type.String(),
-    rule: Type.Union([Type.Literal('work'), Type.Literal('dawn')]),
-  }),
-  setStandby: Type.Object({
-    crew: Type.String(),
-    standby: Standby,
-  }),
-  setGranularity: Type.Object({
-    granularity: Type.Union([Type.Literal('task'), Type.Literal('lift')]),
-  }),
-  setWind: Type.Object({
-    from: Type.Optional(Type.Number()),
-    fixed: Type.Optional(Type.Union([Type.Number(), Type.Null()])),
-    stability: Type.Optional(Type.String()),
-  }),
+  setNightRule: doc(
+    Type.Object({
+      crew: Type.String(),
+      rule: Type.Union([Type.Literal('work'), Type.Literal('dawn')]),
+    }),
+    "Her critical steps at night: 'work' through it, or wait for 'dawn'.",
+  ),
+  setStandby: doc(
+    Type.Object({
+      crew: Type.String(),
+      standby: Standby,
+    }),
+    'Where she waits when idle.',
+  ),
+  setGranularity: doc(
+    Type.Object({
+      granularity: Type.Union([Type.Literal('task'), Type.Literal('lift')]),
+    }),
+    "How much a GO covers: the 'task' (her critical steps to the end of it) or one 'lift' (each critical step its own GO).",
+  ),
+  setWind: doc(
+    Type.Object({
+      from: Type.Optional(doc(Type.Number(), 'Where the wind blows from (degrees).')),
+      fixed: Type.Optional(
+        doc(Type.Union([Type.Number(), Type.Null()]), 'The wind at the hub held at this (m/s); null: the weather.'),
+      ),
+      stability: Type.Optional(
+        doc(Type.String(), "The air's stability, for the wakes' turbulence: stable, neutral or unstable."),
+      ),
+    }),
+    "The wind dial, for the farm's wakes and yield: its direction, a fixed speed, the air's stability.",
+  ),
   setOrder: doc(
     Type.Object({
       crew: Type.String(),

@@ -64,7 +64,9 @@ export function order(ctx: SimContext, id: string, siteId: string, mode: 'next' 
   const crew = ctx.store.get(id, CREW_KEY),
     s = site(ctx, siteId);
 
-  if (!crew || !s) return { ok: false, why: 'nothing to order' };
+  if (!crew) return { ok: false, why: `no crew '${id}'` };
+
+  if (!s) return { ok: false, why: `no site '${siteId}' (the sites query lists the turbines; the OSS is 'oss')` };
 
   const meta = ctx.content.fleet.roles[crew.role],
     kind = meta?.orders;

@@ -1,4 +1,4 @@
-// Module templates (docs/architecture.md section 10.6): `module.scaffold(kind, id)` (`oog new`) writes a
+// Module templates (docs/architecture.md section 10.6): `module.scaffold { kind, id }` (`oog new`) writes a
 // manifest, its data or code, a test and a README, which pass `module.check` as written. Data kinds copy what they
 // change from the core pack (a class, a map, a scenario), so they start valid; code kinds import only the Mod API's
 // types and are handed the API at load.
@@ -39,7 +39,7 @@ const json = (v: Json) => `${JSON.stringify(v, null, 2)}\n`;
 
 function pack(id: string, kind: Kind, files: JsonObject, extra: JsonObject = {}) {
   return json({
-    _about: `${title(id)}: ${KINDS[kind]} (made by module.scaffold('${kind}', '${id}'))`,
+    _about: `${title(id)}: ${KINDS[kind]} (made by module.scaffold { kind: '${kind}', id: '${id}' })`,
     id,
     version: '0.1.0',
     name: title(id),
@@ -55,11 +55,11 @@ const readme = (id: string, kind: Kind, how: string) => `# ${title(id)}
 
 ${KINDS[kind]}
 
-Made by \`module.scaffold('${kind}', '${id}')\`. ${how}
+Made by \`module.scaffold { kind: '${kind}', id: '${id}' }\`. ${how}
 
-- Check it: \`module.check('${id}')\` (build, types, lint, the pack, its tests, a clean unload, determinism).
-- Try it: \`module.load('${id}', 'fork')\`, then \`time.advance\`; \`module.logs('${id}')\` shows what its code said.
-- Keep it: \`mods.promote('${id}')\` makes it a mod a new game loads (\`?mods=${id}\`).
+- Check it: \`module.check { id: '${id}' }\` (build, types, lint, the pack, its tests, a clean unload, determinism).
+- Try it: \`module.load { id: '${id}', target: 'fork' }\`, then \`module.fork { name: 'time.advance', args: { hours: 12 } }\`; \`module.logs { id: '${id}' }\` shows what its code said.
+- Keep it: \`mods.promote { id: '${id}' }\` makes it a mod a new game loads (\`?mods=${id}\`).
 `;
 
 /** A data test: the pack's files parse and hold what the module adds. */
@@ -287,7 +287,7 @@ const make: ModFactory = (api) => {
 export default make;
 `,
         [`test/${id}.test.ts`]: codeTest(id, [id]),
-        'README.md': readme(id, kind, `Its system is src/index.ts; \`query.run('${id}')\` reads its state.`),
+        'README.md': readme(id, kind, `Its system is src/index.ts; \`query.run { name: '${id}' }\` reads its state.`),
       };
     }
 
@@ -321,7 +321,7 @@ const make: ModFactory = (api) => {
 export default make;
 `,
         [`test/${id}.test.ts`]: codeTest(id, [id]),
-        'README.md': readme(id, kind, `\`query.run('${id}')\` answers it.`),
+        'README.md': readme(id, kind, `\`query.run { name: '${id}' }\` answers it.`),
       };
 
     case 'panel':
@@ -500,7 +500,7 @@ export default make;
         'README.md': readme(
           id,
           kind,
-          `Its step type is src/index.ts; a role's plan uses it: \`api.workStep('${id}', 'a label', hours, 'standby', null, { type: '${id}' })\` (the role template's plan shows where). \`query.run('${id}')\` reads what its steps did.`,
+          `Its step type is src/index.ts; a role's plan uses it: \`api.workStep('${id}', 'a label', hours, 'standby', null, { type: '${id}' })\` (the role template's plan shows where). \`query.run { name: '${id}' }\` reads what its steps did.`,
         ),
       };
 
@@ -560,7 +560,7 @@ export default make;
         'README.md': readme(
           id,
           kind,
-          `Its command and its query are src/index.ts: \`command.dispatch { type: 'plugin.command', payload: { name: '${id}', args: { x: 0, z: 0, note: 'here' } } }\`, then \`query.run('${id}')\`.`,
+          `Its command and its query are src/index.ts: \`command.dispatch { type: 'plugin.command', payload: { name: '${id}', args: { x: 0, z: 0, note: 'here' } } }\`, then \`query.run { name: '${id}' }\`.`,
         ),
       };
 

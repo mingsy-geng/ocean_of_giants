@@ -16,6 +16,7 @@ import {
   toJSON,
   valueAt,
   type Json,
+  type JsonObject,
 } from '../kernel';
 import { Content } from '../game/owf/content';
 import { SimCommands } from '../game/owf/session/commands';
@@ -44,6 +45,31 @@ import {
   str,
   tick,
 } from './support';
+
+/** The clock's arguments by the phase they run in: the Chart Room counts turns and months, the 3D world hours. */
+const CHART_ROOM_ONLY = ['turns', 'months'],
+  WORLD_ONLY = ['hours', 'substeps', 'auto'];
+
+/** An argument of the other phase's clock is refused, not ignored (a month asked of the 3D world would run an hour). */
+function clockFits(develop: boolean, o: JsonObject): void {
+  const wrong = (develop ? WORLD_ONLY : CHART_ROOM_ONLY).filter((k) => o[k] !== undefined),
+    are = wrong.length > 1 ? 'are' : 'is';
+
+  if (wrong.length && develop)
+    throw new HostError(
+      'refused',
+      `the Chart Room's clock runs in turns (board meetings) or months: ${wrong.join(' and ')} ${are} the 3D world's`,
+    );
+
+  if (wrong.length)
+    throw new HostError(
+      'refused',
+      `the 3D world's clock runs in hours (time.step: substeps of 0.1 h): ${wrong.join(' and ')} ${are} the Chart Room's`,
+    );
+
+  if (develop && o.turns !== undefined && o.months !== undefined)
+    throw new HostError('refused', 'turns or months, not both (a turn runs the months until the board meets)');
+}
 
 export function addCalls(host: EngineHost, w: World): void {
   const tap = new EventTap(w);
@@ -194,7 +220,7 @@ export function addCalls(host: EngineHost, w: World): void {
 
           if (!q) throw new HostError('refused', `the Chart Room answers ${Object.keys(DEV_QUERIES).join(', ')}`);
 
-          return plain({ doc: q.doc, args: q.args ? toJsonSchema(q.args) : null, result: null });
+          return plain({ doc: q.doc, args: q.args ? toJsonSchema(q.args) : null, result: toJsonSchema(q.result) });
         }
 
         const q = need(gameOf(w), 'no 3D world in this session').reg.queries.require(name);
@@ -262,7 +288,7 @@ export function addCalls(host: EngineHost, w: World): void {
     call(
       'events.since',
       'observe',
-      "The events since a cursor (0: all kept, the last 2000), and the cursor to ask with next. The view's moments (`marine.surface`) are not kept.",
+      "The session's events since a cursor (0: all kept, the last 2000), and the cursor to ask with next. A new session starts them afresh (its cursor runs on); a handover keeps them. The view's moments (`marine.surface`) are not kept.",
       Type.Object({ cursor: Type.Optional(Type.Number()), type: Type.Optional(Type.String()) }),
       (a) => {
         tap.bind();
@@ -412,15 +438,35 @@ export function addCalls(host: EngineHost, w: World): void {
     call(
       'command.dispatch',
       'play',
-      "Send a command ({ type, payload }); its result, or why not. inspect.describe('command', type) gives its schema.",
-      Type.Object({ type: Type.String(), payload: Type.Optional(TJson) }),
+      "Send a command ({ type, payload }); its result, or why not. inspect.describe { kind: 'command', key: type } gives its schema. In the Chart Room the result has `said` too: what the board's people said of it as it happened (the lease round's envelopes, the CfD round's clearing, a survey ordered).",
+      Type.Object({
+        type: Type.String(),
+        payload: Type.Optional(
+          Type.Object(
+            {},
+            {
+              description:
+                "The command's fields, as an object (not a string of JSON); none for a command without (desk, apply).",
+            },
+          ),
+        ),
+      }),
       (a) => {
         const o = objectOf(a),
           type = textOf(o.type),
           payload = o.payload ?? {};
 
-        if (phaseOf(w) === 'develop')
-          return plain(devDispatchJson(need(devOf(w), 'no Chart Room'), { ...objectOf(payload), type }));
+        if (phaseOf(w) === 'develop') {
+          const d = need(devOf(w), 'no Chart Room'),
+            last = d.G.s.log.at(-1),
+            r = devDispatchJson(d, { ...objectOf(payload), type }),
+            log = d.G.s.log,
+            // (the lines after the last one before it; none if the log has rolled past it)
+            at = last ? log.indexOf(last) : -1,
+            from = !last ? 0 : at < 0 ? log.length : at + 1;
+
+          return plain({ ...r, said: log.slice(from).map((l) => ({ who: l.who, text: l.text })) });
+        }
 
         return plain(g3().dispatchJson(type, payload));
       },
@@ -428,7 +474,7 @@ export function addCalls(host: EngineHost, w: World): void {
     call(
       'time.step',
       'play',
-      "Step the clock: substeps of 0.1 h in the 3D world; in the Chart Room, turns (board meetings: each runs the months until the board has something to hear, at most 18) or months. The Chart Room's result has the months run and the board's agenda.",
+      "Step the clock: substeps of 0.1 h in the 3D world; in the Chart Room, turns (board meetings: each runs the months until the board has something to hear, at most 18) or months. The other phase's units are refused. The Chart Room's result has the months run and the board's agenda.",
       Type.Object({
         substeps: Type.Optional(Type.Number()),
         turns: Type.Optional(Type.Integer({ minimum: 1 })),
@@ -436,6 +482,8 @@ export function addCalls(host: EngineHost, w: World): void {
       }),
       (a, cx) => {
         const o = objectOf(a);
+
+        clockFits(phaseOf(w) === 'develop', o);
 
         if (phaseOf(w) === 'develop')
           return devAdvance(
@@ -455,7 +503,7 @@ export function addCalls(host: EngineHost, w: World): void {
     call(
       'time.advance',
       'play',
-      "Run the clock within a wall-clock budget (s); sends progress, can be cancelled. In the 3D world: some hours, or until a condition holds ({ event }, { phase }, or { query, pointer, test }); `auto` lets the dev autopilot answer the calls (GO at that chance or better). In the Chart Room: turns (board meetings, 1 if nothing is given: each runs the months until the board has something to hear, at most 18), months, or until a { query, pointer, test } holds (tested month by month). It stops early when the board has something to answer (a choice, a deadline, the FID board, a CfD round open: each turn clears the agenda), and its result has the months run, the board's agenda and the titles of what passed on the way.",
+      "Run the clock within a wall-clock budget (s); sends progress, can be cancelled. In the 3D world: some hours, or until a condition holds ({ event }, { phase }, or { query, pointer, test }); `auto` lets the dev autopilot answer the calls (GO at that chance or better). In the Chart Room: turns (board meetings, 1 if nothing is given: each runs the months until the board has something to hear, at most 18), months, or until a { query, pointer, test } holds (tested month by month). It stops early when the board has something to answer (a choice, a deadline, the FID board, a CfD round open: each turn clears the agenda), and its result has the months run, the board's agenda (each choice with its command, `cmd`) and `passed`: the titles of the agenda items the board heard during the run and the run's next month cleared unseen (the agenda the last result showed, which you have seen, is not among them). The other phase's units (months or turns in the 3D world, hours or auto in the Chart Room) are refused.",
       Type.Object({
         hours: Type.Optional(Type.Number()),
         turns: Type.Optional(Type.Integer({ minimum: 1 })),
@@ -473,6 +521,8 @@ export function addCalls(host: EngineHost, w: World): void {
 
         let why = 'hours',
           last = Date.now();
+
+        clockFits(phaseOf(w) === 'develop', o);
 
         if (phaseOf(w) === 'develop')
           return devAdvance(
@@ -555,7 +605,7 @@ export function addCalls(host: EngineHost, w: World): void {
 
         if (Array.isArray(o.mods)) w.useMods(o.mods.flatMap((m) => (isString(m) ? [m] : [])));
         await w.newSession({ scenario: textOf(o.scenario), seed: num(o.seed) ?? 7, rings: num(o.rings) });
-        tap.bind();
+        tap.reset();
 
         return plain({ phase: phaseOf(w), seed: o.seed });
       },

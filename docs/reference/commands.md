@@ -65,24 +65,24 @@ object — Take a target off her list.
 
 ### `mobilise`
 
-object — Put yours on hire.
+object — Put one of yours on hire now: they wait alongside, off hire (no day rate), until you mobilise them.
 - `crew`: string
 
 ### `answerNotice`
 
-object
-- `key`: string
-- `action`: string
+object — Answer a notice (a call that waits for you, as the radio shows it): a vessel to mobilise, a guard over an exposed cable, a standing order for those to come. It goes once answered.
+- `key`: string — The notice's key (the store's notices resource lists those open).
+- `action`: string — One of the notice's actions, by id (a mobilise call's 'mobilise').
 
 ### `setStormChoice`
 
-object
+object — Under a storm call, one crew's answer: 'in' (break off and shelter) or 'ride' (ride it out). answerStorm sends the call.
 - `crew`: string
 - `choice`: "in" | "ride"
 
 ### `answerStorm`
 
-object
+object — Send the storm call as it stands (each crew's choice): those sent in break off, keeping what is done, and shelter until the storm has passed.
 
 ### `orderSurvey`
 
@@ -110,9 +110,9 @@ object — This pile's package becomes her default from the next pile.
 
 ### `setThreshold`
 
-object
+object — A contractor's own GO: she goes by herself at this forecast confidence or better.
 - `crew`: string
-- `threshold`: number
+- `threshold`: number — A share, 0 to 1 (kept within it).
 
 ### `setManual`
 
@@ -122,27 +122,27 @@ object — Take a contractor over (manual) or hand her back.
 
 ### `setNightRule`
 
-object
+object — Her critical steps at night: 'work' through it, or wait for 'dawn'.
 - `crew`: string
 - `rule`: "work" | "dawn"
 
 ### `setStandby`
 
-object
+object — Where she waits when idle.
 - `crew`: string
 - `standby`: "alongside" | "anchor" | "dp" | "onshore" — Where a vessel waits when idle: alongside her berth, at anchor, holding on DP, or ashore (the cable rig).
 
 ### `setGranularity`
 
-object
+object — How much a GO covers: the 'task' (her critical steps to the end of it) or one 'lift' (each critical step its own GO).
 - `granularity`: "task" | "lift"
 
 ### `setWind`
 
-object
-- `from` (optional): number
-- `fixed` (optional): number | null
-- `stability` (optional): string
+object — The wind dial, for the farm's wakes and yield: its direction, a fixed speed, the air's stability.
+- `from` (optional): number — Where the wind blows from (degrees).
+- `fixed` (optional): number | null — The wind at the hub held at this (m/s); null: the weather.
+- `stability` (optional): string — The air's stability, for the wakes' turbulence: stable, neutral or unstable.
 
 ### `setOrder`
 
@@ -262,7 +262,7 @@ object — The sealed lease bid: an option fee (EUR a MW a year), at least the r
 
 ### `survey`
 
-object — Order a survey campaign (in development). `kind`: lidar (the wind, `months` 12 or 24; `both` starts the 24 months of bird counts with it), birds (24 months; the consent needs them), geo (the geophysics: maps the zone, a summer campaign; the consent needs it), cpt (the ground at each turbine of your design without one), or rov (a contact cluster the geophysics has mapped: `cluster`, the contacts query's i). `months` and `cluster` count only where they matter (send 0 and -1 otherwise).
+object — Order a survey campaign (in development). `kind`: lidar (the wind, `months` 12 or 24: the record it ends with, so 24 after a first 12 is a second year; `both` starts the 24 months of bird counts with it), birds (24 months; the consent needs them), geo (the geophysics: maps the zone, a summer campaign; the consent needs it), cpt (the ground at each turbine of your design without one), or rov (a contact cluster the geophysics has mapped: `cluster`, the contacts query's i). `months` and `cluster` count only where they matter (send 0 and -1 otherwise).
 - `type`: "survey"
 - `kind`: "geo" | "rov" | "cpt" | "lidar" | "birds"
 - `months`: number

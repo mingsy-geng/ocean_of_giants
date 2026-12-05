@@ -21,6 +21,12 @@ import { SESSION, replaySessionWithCode } from '../game/owf/session/session';
 import { codeRunner } from './code';
 import {
   DevCommand,
+  DevState,
+  Design,
+  Envelope,
+  Ledger,
+  Ready,
+  Stage,
   autoDraft,
   isReady,
   ledgerOf,
@@ -115,22 +121,28 @@ function described(description: string) {
   return Type.String({ description });
 }
 
-/** A Chart Room query: what it answers, its arguments (if any), and the answer. */
+/** A Chart Room query: what it answers, its arguments (if any), its answer's schema, and the answer. */
 export interface DevQuery {
   doc: string;
   args?: TSchema;
+  result: TSchema;
   run: (w: World, args: JsonObject) => Json;
 }
+
+/** A month as the `time` query gives it: its number and its label. */
+const MonthAt = Type.Object({ month: Type.Number(), clock: Type.String() });
 
 /** The Chart Room's queries by name (its state, ledger and readiness; the Chief Engineer's draft; the envelope). */
 export const DEV_QUERIES = {
   state: {
-    doc: "The development's whole state (large): its stage and month, the lease, what the surveys know (`known`), your design (`/design`), the consent and its concerns, the CfD, the grid, the packages and the jack-up's summers (`slots`), the money spent, the board's agenda (each item's choices carry the command to send) and the log.",
+    doc: "The development's whole state (large): its stage and month, the lease, what the surveys know (`known`), your design (`/design`), the consent and its concerns, the CfD, the grid, the packages and the jack-up's summers (`slots`), the money (`spent`, by line; `budget`, the development budget, which the lease fee, the deposits and a partner's price are not counted against), the board's agenda and the log. An agenda item with choices carries each one's command (`cmd`: send it as it is); one without is news, or says in its text what it asks for: the CfD round `cfdBid`, a concern's deadline `mitigate` or `contest`, the munitions `uxo`, the FID board `fid`.",
+    result: DevState,
     run: (w) => plain(devOf(w)?.G.s),
   },
   // (the game time, as the 3D game's own `time` names it: the month, its label and the stage; `oog://clock` reads it)
   time: {
     doc: 'The month (0 at the lease round, a month a step), its label (Mar Year 1…), the stage (lease; develop; fid: at the FID board; then built, walked, lost to another bidder, or lapsed) and when the option on the seabed runs out (`optionEnds`: FID by then, or the seabed goes back).',
+    result: Type.Composite([MonthAt, Type.Object({ stage: Stage, optionEnds: MonthAt })]),
     run: (w) => {
       const d = devOf(w);
 
@@ -147,6 +159,7 @@ export const DEV_QUERIES = {
   },
   ledger: {
     doc: "Your design's numbers: its turbines (`n`) and MW, the energy (MWh a year: `p50`, `p90`, the capacity factor `cf`, the wake and electrical losses as shares), the capex (EUR, by line, with its contingency), the opex (EUR a year), the LCOE and the strike floor (EUR/MWh: the strike the farm breaks even at, at the board's hurdle), the bank's sheet, the environment's counts and each concern's weight.",
+    result: Ledger,
     run: (w) => {
       const d = devOf(w);
 
@@ -155,6 +168,7 @@ export const DEV_QUERIES = {
   },
   readiness: {
     doc: "FID's checklist: `ready`, and each item (the consent, the grid date, the revenue, the design frozen, the packages, the jack-up's summer, the ground surveyed) with whether it is met (`ok`; a `soft` one only warns). When ready: `fid { choice: 'open' }` (the board meets), then `fid { choice: 'go' }`.",
+    result: Type.Object({ ready: Type.Boolean(), items: Type.Array(Ready) }),
     run: (w) => {
       const d = devOf(w);
 
@@ -170,6 +184,7 @@ export const DEV_QUERIES = {
         }),
       ),
     }),
+    result: Design,
     run: (w, args) => {
       const d = devOf(w),
         goal = args.goal === 'cheapest' || args.goal === 'energy' ? args.goal : 'kindest';
@@ -179,6 +194,7 @@ export const DEV_QUERIES = {
   },
   envelope: {
     doc: 'The design envelope the Head of Consents proposes, drawn round your design with a margin (its turbines, models and heights): send it with `envelope { envelope }` before `apply`. Once applied for, it is fixed, and every design must keep within it.',
+    result: Envelope,
     run: (w) => {
       const d = devOf(w);
 
@@ -187,6 +203,7 @@ export const DEV_QUERIES = {
   },
   contacts: {
     doc: "The seabed's contact clusters the geophysics found: each one's index `i`, its place, and whether the ROV has mapped it (`survey { kind: 'rov', cluster: i }`).",
+    result: Type.Array(Type.Object({ i: Type.Number(), x: Type.Number(), z: Type.Number(), mapped: Type.Boolean() })),
     run: (w) => {
       const d = devOf(w);
 
@@ -242,10 +259,10 @@ export const tick = (): Promise<void> =>
     setTimeout(ok, 0);
   });
 
-/** The events of the session's 3D game, kept as they come (a ring of the last 2,000), with a cursor. */
 /** Events for the view, too many to keep for an agent (thousands a game day). */
 const QUIET = new Set(['marine.surface']);
 
+/** The events of the session's 3D game, kept as they come (a ring of the last 2,000), with a cursor. */
 export class EventTap {
   private game: Game | null = null;
   private off: (() => void) | null = null;
@@ -254,7 +271,7 @@ export class EventTap {
 
   constructor(private readonly w: World) {}
 
-  /** Listen to the session's game (again, if it changed). */
+  /** Listen to the session's game (again, if it changed: a handover's new game keeps the events before it). */
   bind(): void {
     const g = gameOf(this.w);
 
@@ -274,6 +291,12 @@ export class EventTap {
 
   get cursor(): number {
     return this.n;
+  }
+
+  /** A new session: the last one's events go (the cursor runs on, so an old cursor asks for what is new). */
+  reset(): void {
+    this.kept.length = 0;
+    this.bind();
   }
 }
 

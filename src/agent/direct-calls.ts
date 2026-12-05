@@ -2,11 +2,21 @@
 // editor's history, the sim's systems and the packs' assets. Each write is a logged command, so a replay makes it again.
 // Added by addCalls (calls.ts); split from it to keep calls.ts under 600 lines.
 import { Type } from '@sinclair/typebox';
-import { isString, objectOf, plain, textOf, valueAt } from '../kernel';
+import { isString, lookup, objectOf, plain, textOf, valueAt } from '../kernel';
+import { mapIssues } from '../libs/maritime/map-check';
 import { PatchOpSchema } from '../game/owf/session/commands';
 import { NoArgs, type CallMaker, type EngineHost } from './protocol';
 import { need, str } from './support';
 import { gameOf, type World } from './world';
+
+/** A map's warnings now (`maps/<id>`; none for another target): what makes no sense on it but stands (a berth on
+ *  land, the harbour off the shore), as the designer's editor shows them. An error would have refused the edit. */
+function mapWarnings(w: World, target: string): { path: string; message: string }[] {
+  const id = target.startsWith('maps/') ? target.slice('maps/'.length) : null,
+    def = id === null ? undefined : lookup(w.content().maps, id);
+
+  return def ? mapIssues(def).flatMap((i) => (i.level === 'warn' ? [{ path: i.path, message: i.message }] : [])) : [];
+}
 
 export function addDirectCalls(host: EngineHost, w: World, call: CallMaker): void {
   const g3 = () => need(gameOf(w), 'no 3D world in this session (session.new a scenario, or hand over at FID)');
@@ -23,7 +33,7 @@ export function addDirectCalls(host: EngineHost, w: World, call: CallMaker): voi
     call(
       'content.patch',
       'direct',
-      'Edit a content key (a JSON Patch within it), checked against its schema; logged; the world follows.',
+      "Edit a content key (a JSON Patch within it), checked against its schema; logged; the world follows. Not in the editor's history, so it has no undo: editor.apply makes the same edit with an inverse, undone by editor.undo.",
       Type.Object({ key: Type.String(), ops: Type.Array(PatchOpSchema) }),
       (a, cx) =>
         plain(
@@ -54,7 +64,7 @@ export function addDirectCalls(host: EngineHost, w: World, call: CallMaker): voi
     call(
       'editor.apply',
       'direct',
-      "An editor's edit ({ target: 'maps/north-sea-east', ops, label }): in the designer's history (marked as yours), undone like theirs.",
+      "An editor's edit ({ target: 'maps/north-sea-east', ops, label }): in the designer's history (marked as yours), undone like theirs. Checked against the target's schema; a map's edit that makes an error (what the sim cannot sail or build) is refused, and its result has the map's `warnings` (what stands but makes no sense: a berth on land, the harbour off the shore).",
       Type.Object({ target: Type.String(), ops: Type.Array(PatchOpSchema), label: Type.Optional(Type.String()) }),
       (a, cx) => {
         const o = objectOf(a),
@@ -64,7 +74,8 @@ export function addDirectCalls(host: EngineHost, w: World, call: CallMaker): voi
         // SAFETY: the arguments passed the call's schema, whose ops are PatchOpSchema
         const r = h.edit({ target: textOf(o.target), ops: ops as never, label: str(o.label) ?? 'an edit', by: cx.by });
 
-        return plain(r);
+        // (a map's warnings: what the edit lets stand but the designer's editor would flag, a berth on land)
+        return plain(r.ok ? { ...r, warnings: mapWarnings(w, textOf(o.target)) } : r);
       },
     ),
     call('editor.undo', 'direct', 'Undo the last edit in the history.', NoArgs, () =>

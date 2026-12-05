@@ -32,7 +32,7 @@ Start a session: session_new { scenario: "develop", seed: ${a.seed ?? 7} }. Then
 2. Surveys ("survey": lidar for 24 months, then geophysics, the CPTs, the ROV on mapped clusters), "grid".
 3. "design" with the Chief Engineer's draft (query_run "draft" { goal: "${a.goal ?? 'kindest'}" }).
 4. Once the birds are counted for 24 months: "envelope" (query_run "envelope") and "apply"; answer each concern raised with "mitigate".
-5. Each board meeting: time_advance { turns: 1 } (a turn runs the months until the board has something to hear; months: 1 is one month). Its result has the board's agenda: answer what it asks (each choice carries its command), and bid the CfD when the round opens ("cfdBid"). FID must come before the option on the seabed runs out (query_run "time": /optionEnds).
+5. Each board meeting: time_advance { turns: 1 } (a turn runs the months until the board has something to hear; months: 1 is one month). Its result has the board's agenda: answer what it asks (each choice carries its command, \`cmd\`: command_dispatch { type: cmd.type, payload: cmd }; an item without choices says in its text what it asks: the CfD round "cfdBid", a concern's deadline "mitigate" or "contest", the munitions "uxo"). FID must come before the option on the seabed runs out (query_run "time": /optionEnds).
 6. When query_run "readiness" says ready: "fid" { choice: "open" } (the board meets), then "fid" { choice: "go" }.
 ${CHECK}`,
   },
@@ -50,7 +50,7 @@ session_handover (FID to construction). Then time_advance { until: { query: "boo
     description: 'Hand the built farm over to operations and run a winter.',
     arguments: [{ name: 'days', description: 'How many days (90 if not given).' }],
     text: (a) => `${READ}
-session_handover (construction to operations). time_advance { hours: ${24 * Number(a.days ?? 90)}, budget: 900 }. query_run lists what operations answer (the books, the report card). ${CHECK}`,
+session_handover (construction to operations: a farm FID built, as build-the-farm leaves it; or start in operations with session_new { scenario: "operate-winter", seed: 7 }). time_advance { hours: ${24 * Number(a.days ?? 90)}, budget: 900 }. query_run lists what operations answer (the books, the report card). ${CHECK}`,
   },
   {
     name: 'edit-the-map',
