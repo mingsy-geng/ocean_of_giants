@@ -72,7 +72,8 @@ export async function devAdvance(w: World, d: DevSession, run: DevRun, cx: CallC
         kind: i.kind,
         title: i.title,
         text: i.text,
-        choices: i.choices.map((c) => c.id),
+        // (each choice with its command: send it as command.dispatch { type: cmd.type, payload: cmd })
+        choices: i.choices.map((c) => ({ id: c.id, label: c.label, cmd: c.cmd })),
       })),
       passed,
     });

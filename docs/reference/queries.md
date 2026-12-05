@@ -97,7 +97,7 @@ array of object
 
 ### `reportCard` (owf.operate)
 
-The operating year's report card: revenue, O&M, availability.
+The operating year's report card: revenue, O&M, availability (in operations: session.handover after the build, or an operate-* scenario).
 
 It answers:
 
@@ -120,7 +120,7 @@ object
 
 ### `state`
 
-The development's whole state (large): its stage and month, the lease, what the surveys know (`known`), your design (`/design`), the consent and its concerns, the CfD, the grid, the packages and the jack-up's summers (`slots`), the money spent, the board's agenda (each item's choices carry the command to send) and the log.
+The development's whole state (large): its stage and month, the lease, what the surveys know (`known`), your design (`/design`), the consent and its concerns, the CfD, the grid, the packages and the jack-up's summers (`slots`), the money (`spent`, by line; `budget`, the development budget, which the lease fee, the deposits and a partner's price are not counted against), the board's agenda and the log. An agenda item with choices carries each one's command (`cmd`: send it as it is); one without is news, or says in its text what it asks for: the CfD round `cfdBid`, a concern's deadline `mitigate` or `contest`, the munitions `uxo`, the FID board `fid`.
 
 ### `time`
 
