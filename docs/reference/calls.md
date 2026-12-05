@@ -345,11 +345,12 @@ Arguments: object
 
 ### `time.advance` (play)
 
-Run the clock for some hours (or turns), or until a condition holds ({ event }, { phase }, or { query, pointer, test }), within a wall-clock budget (s). `auto` lets the dev autopilot answer the calls (GO at that chance or better). Sends progress; can be cancelled.
+Run the clock within a wall-clock budget (s); sends progress, can be cancelled. In the 3D world: some hours, or until a condition holds ({ event }, { phase }, or { query, pointer, test }); `auto` lets the dev autopilot answer the calls (GO at that chance or better). In the Chart Room: turns (board meetings, 1 if nothing is given: each runs the months until the board has something to hear, at most 18), months, or until a { query, pointer, test } holds (tested month by month). It stops early when the board has something to answer (a choice, a deadline, the FID board, a CfD round open: each turn clears the agenda), and its result has the months run, the board's agenda and the titles of what passed on the way.
 
 Arguments: object
 - `hours` (optional): number
-- `turns` (optional): number
+- `turns` (optional): integer
+- `months` (optional): integer
 - `until` (optional): object | object | object
 - `budget` (optional): number
 - `auto` (optional): number
@@ -364,11 +365,12 @@ Arguments: object
 
 ### `time.step` (play)
 
-Step the clock: substeps of 0.1 h in the 3D world, or turns (months) in the Chart Room.
+Step the clock: substeps of 0.1 h in the 3D world; in the Chart Room, turns (board meetings: each runs the months until the board has something to hear, at most 18) or months. The Chart Room's result has the months run and the board's agenda.
 
 Arguments: object
 - `substeps` (optional): number
-- `turns` (optional): number
+- `turns` (optional): integer
+- `months` (optional): integer
 
 ## ui
 

@@ -5,6 +5,7 @@
 // stops only on a morning worth planning.
 import { cfdEligible, cfdRound, openCfd } from './auctions';
 import { consentMonth, gridMonth } from './consent';
+import { leaseMonth } from './fid';
 import { marketMonth } from './market';
 import { surveysMonth } from './surveys';
 import { addItem, calendarOf, draw, ledgerOf, monthLabel, say, devSpent, type DevGame } from './state';
@@ -14,7 +15,7 @@ const BAND_MOVE = 0.02;
 
 /** The month's systems (a `turn` cadence: each runs once a month, in order):
  *  the month opens and its costs are paid, then the surveys, the market, the consent's and the grid's clocks, the CfD
- *  round, the bands, the budget and the Daily Gust. A plugin may put its own between them (their orders leave gaps). */
+ *  round, the bands, the budget, the Daily Gust and, at the month's end, the option on the seabed. A plugin may put its own between them (their orders leave gaps). */
 export function monthSystems(): System<DevGame>[] {
   const turn = (id: string, order: number, run: (G: DevGame) => void): System<DevGame> => ({
     id: `develop.${id}`,
@@ -35,6 +36,7 @@ export function monthSystems(): System<DevGame>[] {
     turn('bands', 60, bandsMonth),
     turn('budget', 70, budgetMonth),
     turn('gust', 80, gustMonth),
+    turn('lease', 90, leaseMonth),
   ];
 }
 
@@ -175,8 +177,12 @@ export function bringPartner(G: DevGame): boolean {
   return true;
 }
 
-/** Run months until the board has something to hear (or a year and a half of quiet). Returns the months run. */
-export function advance(G: DevGame, most = 18): number {
+/** The most months a turn runs with nothing for the board: a year and a half of quiet. */
+export const QUIET_MONTHS = 18;
+
+/** Run months until the board has something to hear (or a year and a half of quiet), or `most` months (then the quiet
+ *  goes unsaid: the caller asked for so many). Returns the months run. */
+export function advance(G: DevGame, most = QUIET_MONTHS): number {
   const s = G.s;
 
   if (s.stage !== 'develop') return 0;
@@ -192,7 +198,7 @@ export function advance(G: DevGame, most = 18): number {
     if (s.agenda.length) break;
   }
 
-  if (!s.agenda.length)
+  if (!s.agenda.length && n >= QUIET_MONTHS)
     addItem(G, {
       kind: 'news',
       who: 'cfo',

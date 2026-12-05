@@ -16,6 +16,8 @@ export const Stage = Type.Union([
   Type.Literal('built'),
   Type.Literal('walked'),
   Type.Literal('lost'),
+  // (the option on the seabed ran out before FID: the seabed went back)
+  Type.Literal('lapsed'),
 ]);
 
 export type Stage = Static<typeof Stage>;
@@ -200,102 +202,231 @@ export type Trigger = Static<typeof Trigger>;
 /** A command: everything the player does in the Chart Room (commands.ts applies them). */
 export const DevCommand = doc(
   Type.Union([
-    Type.Object({
-      type: Type.Literal('design'),
-      design: Design,
-    }),
-    Type.Object({
-      type: Type.Literal('blueprint'),
-      op: Type.Union([Type.Literal('save'), Type.Literal('load'), Type.Literal('delete')]),
-      name: Type.String(),
-      i: Type.Number(),
-    }),
-    Type.Object({
-      type: Type.Literal('desk'),
-    }),
-    Type.Object({
-      type: Type.Literal('leaseBid'),
-      fee: Type.Number(),
-    }),
-    Type.Object({
-      type: Type.Literal('survey'),
-      kind: SurveyKind,
-      months: Type.Number(),
-      cluster: Type.Number(),
-      both: Type.Optional(doc(Type.Boolean(), '(lidar) the bird counts with it')),
-    }),
-    Type.Object({
-      type: Type.Literal('envelope'),
-      envelope: Envelope,
-    }),
-    Type.Object({
-      type: Type.Literal('apply'),
-    }),
-    Type.Object({
-      type: Type.Literal('mitigate'),
-      concern: ConcernId,
-      mitigation: Type.String(),
-      on: Type.Boolean(),
-    }),
-    Type.Object({
-      type: Type.Literal('contest'),
-      concern: ConcernId,
-      on: Type.Boolean(),
-    }),
-    Type.Object({
-      type: Type.Literal('grid'),
-    }),
-    Type.Object({
-      type: Type.Literal('cfdBid'),
-      strike: Type.Union([Type.Number(), Type.Null()]),
-    }),
-    Type.Object({
-      type: Type.Literal('ppa'),
-    }),
-    Type.Object({
-      type: Type.Literal('partner'),
-    }),
-    Type.Object({
-      type: Type.Literal('package'),
-      id: PackageId,
-      action: Type.Union([Type.Literal('reserve'), Type.Literal('fix'), Type.Literal('release')]),
-    }),
-    Type.Object({
-      type: Type.Literal('slot'),
-      year: Type.Number(),
-      on: Type.Boolean(),
-    }),
-    Type.Object({
-      type: Type.Literal('contract'),
-      epci: Type.Boolean(),
-    }),
-    Type.Object({
-      type: Type.Literal('trigger'),
-      index: IndexId,
-      pct: Type.Number(),
-    }),
-    Type.Object({
-      type: Type.Literal('uxo'),
-      loud: Type.Boolean(),
-    }),
-    Type.Object({
-      type: Type.Literal('dismiss'),
-      item: Type.String(),
-    }),
-    Type.Object({
-      type: Type.Literal('next'),
-    }),
-    Type.Object({
-      type: Type.Literal('fid'),
-      choice: Type.Union([
-        Type.Literal('open'),
-        Type.Literal('go'),
-        Type.Literal('delay'),
-        Type.Literal('renegotiate'),
-        Type.Literal('walk'),
-      ]),
-      pkg: Type.Union([PackageId, Type.Null()]),
-    }),
+    Type.Object(
+      {
+        type: Type.Literal('design'),
+        design: Design,
+      },
+      {
+        description:
+          "Your design, whole: the turbine model and its hub height (m), the turbines (ids and places on the chart, metres from the zone's centre), the substation, the strings (turbine ids from the substation outward; `ringTo` null, or the string whose far end this one closes onto), the export cable's bends, the corridors kept clear (`giveBack`) and the next id to hand out. The draft query gives one to start from. Frozen at the FID board; within the envelope once the consent is applied for.",
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('blueprint'),
+        op: Type.Union([Type.Literal('save'), Type.Literal('load'), Type.Literal('delete')]),
+        name: Type.String(),
+        i: Type.Number(),
+      },
+      {
+        description:
+          'Keep designs to come back to (six at most): `save` the design as it is under `name`, `load` blueprint `i`, or `delete` it.',
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('desk'),
+      },
+      {
+        description:
+          "The desk study, before the lease bid (once, at its price): it narrows the CFO's estimate of the fee the zone can bear (the state's /lease/estimate).",
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('leaseBid'),
+        fee: Type.Number(),
+      },
+      {
+        description:
+          "The sealed lease bid: an option fee (EUR a MW a year), at least the round's least bid. Once only: the envelopes open at once, and the highest fee wins the zone; lower, and it goes to another bidder (the game is lost). The fee is paid every year until FID, which must come before the option runs out (the time query's optionEnds).",
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('survey'),
+        kind: SurveyKind,
+        months: Type.Number(),
+        cluster: Type.Number(),
+        both: Type.Optional(doc(Type.Boolean(), '(lidar) the bird counts with it')),
+      },
+      {
+        description:
+          "Order a survey campaign (in development). `kind`: lidar (the wind, `months` 12 or 24; `both` starts the 24 months of bird counts with it), birds (24 months; the consent needs them), geo (the geophysics: maps the zone, a summer campaign; the consent needs it), cpt (the ground at each turbine of your design without one), or rov (a contact cluster the geophysics has mapped: `cluster`, the contacts query's i). `months` and `cluster` count only where they matter (send 0 and -1 otherwise).",
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('envelope'),
+        envelope: Envelope,
+      },
+      {
+        description:
+          'Set the design envelope the consent will ask for (the envelope query proposes one round your design): before `apply`; fixed once applied for.',
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('apply'),
+      },
+      {
+        description:
+          "Apply for consent: it needs the bird counts' 24 months, the zone mapped by the geophysics, an envelope and a design. Accepted for examination some months on; the concerns it raises are answered with `mitigate` or `contest` until the decision.",
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('mitigate'),
+        concern: ConcernId,
+        mitigation: Type.String(),
+        on: Type.Boolean(),
+      },
+      {
+        description:
+          "Answer a concern the consent raised with one of its mitigations (the content's develop /consent/concerns lists them and their prices), or take it back (`on` false). Once the concern is raised (after `apply`), until the decision.",
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('contest'),
+        concern: ConcernId,
+        on: Type.Boolean(),
+      },
+      {
+        description:
+          'Contest a concern the consent raised rather than answer it, or stop contesting (`on` false). Once raised, until the decision.',
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('grid'),
+      },
+      {
+        description:
+          'Apply for the grid connection (once, in development). The queue moves you up as the project readies, the consent application above all; FID needs the grid date.',
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('cfdBid'),
+        strike: Type.Union([Type.Number(), Type.Null()]),
+      },
+      {
+        description:
+          'Bid in the CfD round while it is open (once a year, once the consent is accepted for examination; the agenda says when): a sealed strike (EUR/MWh) at or under the ceiling, pay-as-clear; null sits the round out. A round left open when the month turns is sat out.',
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('ppa'),
+      },
+      {
+        description:
+          'Sign a corporate PPA for the output instead of the CfD: a lower price, and the bank lends less against it. It settles the revenue.',
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('partner'),
+      },
+      {
+        description:
+          'Bring in a partner (when the board asks, over the development budget): more budget, for a price sunk before FID.',
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('package'),
+        id: PackageId,
+        action: Type.Union([Type.Literal('reserve'), Type.Literal('fix'), Type.Literal('release')]),
+      },
+      {
+        description:
+          'A construction package (turbines, foundations, cables, substation, vessels): `reserve` an open one (a deposit), `fix` its price, or `release` it. FID needs each one reserved or fixed; at the FID board, only `fix`.',
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('slot'),
+        year: Type.Number(),
+        on: Type.Boolean(),
+      },
+      {
+        description:
+          "Book the jack-up's summer of a year to come (`on` true, a deposit), or let it go (`on` false). FID needs one: it is used if FID has said Go before its year begins; otherwise, when its year comes, it lapses and the deposit is lost.",
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('contract'),
+        epci: Type.Boolean(),
+      },
+      {
+        description:
+          'How the construction is contracted: `epci` true for one EPCI wrap (dearer, and the bank likes it), false for multi-contract (cheaper; the interfaces are yours).',
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('trigger'),
+        index: IndexId,
+        pct: Type.Number(),
+      },
+      {
+        description:
+          'A watch on a market index (steel, turbines, vessels, rate): when it moves `pct` (a share: 0.05 is 5%) from where it is now, the board hears of it; 0 takes the watch off.',
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('uxo'),
+        loud: Type.Boolean(),
+      },
+      {
+        description:
+          'How the unexploded ordnance will be cleared: `loud` (detonated in place: cheaper, and the porpoise concern weighs more) or not (a quiet clearance).',
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('dismiss'),
+        item: Type.String(),
+      },
+      { description: "Take an item off the board's agenda (its `id`)." },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('next'),
+        months: Type.Optional(
+          doc(
+            Type.Integer({ minimum: 1, maximum: 18 }),
+            'At most this many months (else until the board has something to hear, at most 18).',
+          ),
+        ),
+      },
+      {
+        description:
+          "The Chart Room's Next month: run the months until the board has something to hear (at most 18), or at most `months`. Each run clears the agenda, and a CfD round left open is sat out (time.advance runs this, and says what passed).",
+      },
+    ),
+    Type.Object(
+      {
+        type: Type.Literal('fid'),
+        choice: Type.Union([
+          Type.Literal('open'),
+          Type.Literal('go'),
+          Type.Literal('delay'),
+          Type.Literal('renegotiate'),
+          Type.Literal('walk'),
+        ]),
+        pkg: Type.Union([PackageId, Type.Null()]),
+      },
+      {
+        description:
+          'The FID board. `open`: when the readiness query says ready, the board meets (the design and the packages freeze). Then `go` (the lease is signed: session.handover takes the farm to construction), `delay` (back to development, a month on), `renegotiate` one package (`pkg`, once each, a month at the board), or `walk` away. `pkg` is null but to renegotiate.',
+      },
+    ),
   ]),
   'A command: everything the player does in the Chart Room (commands.ts applies them).',
 );

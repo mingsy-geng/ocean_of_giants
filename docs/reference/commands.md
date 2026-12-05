@@ -229,7 +229,7 @@ object — Charter a vessel, by her id (sov: Beacon; swath: Petrel), for a seaso
 
 ### `design`
 
-object
+object — Your design, whole: the turbine model and its hub height (m), the turbines (ids and places on the chart, metres from the zone's centre), the substation, the strings (turbine ids from the substation outward; `ringTo` null, or the string whose far end this one closes onto), the export cable's bends, the corridors kept clear (`giveBack`) and the next id to hand out. The draft query gives one to start from. Frozen at the FID board; within the envelope once the consent is applied for.
 - `type`: "design"
 - `design`: object
   - `model`: string
@@ -243,7 +243,7 @@ object
 
 ### `blueprint`
 
-object
+object — Keep designs to come back to (six at most): `save` the design as it is under `name`, `load` blueprint `i`, or `delete` it.
 - `type`: "blueprint"
 - `op`: "save" | "load" | "delete"
 - `name`: string
@@ -251,18 +251,18 @@ object
 
 ### `desk`
 
-object
+object — The desk study, before the lease bid (once, at its price): it narrows the CFO's estimate of the fee the zone can bear (the state's /lease/estimate).
 - `type`: "desk"
 
 ### `leaseBid`
 
-object
+object — The sealed lease bid: an option fee (EUR a MW a year), at least the round's least bid. Once only: the envelopes open at once, and the highest fee wins the zone; lower, and it goes to another bidder (the game is lost). The fee is paid every year until FID, which must come before the option runs out (the time query's optionEnds).
 - `type`: "leaseBid"
 - `fee`: number
 
 ### `survey`
 
-object
+object — Order a survey campaign (in development). `kind`: lidar (the wind, `months` 12 or 24; `both` starts the 24 months of bird counts with it), birds (24 months; the consent needs them), geo (the geophysics: maps the zone, a summer campaign; the consent needs it), cpt (the ground at each turbine of your design without one), or rov (a contact cluster the geophysics has mapped: `cluster`, the contacts query's i). `months` and `cluster` count only where they matter (send 0 and -1 otherwise).
 - `type`: "survey"
 - `kind`: "geo" | "rov" | "cpt" | "lidar" | "birds"
 - `months`: number
@@ -271,7 +271,7 @@ object
 
 ### `envelope`
 
-object
+object — Set the design envelope the consent will ask for (the envelope query proposes one round your design): before `apply`; fixed once applied for.
 - `type`: "envelope"
 - `envelope`: object
   - `maxTurbines`: number
@@ -280,12 +280,12 @@ object
 
 ### `apply`
 
-object
+object — Apply for consent: it needs the bird counts' 24 months, the zone mapped by the geophysics, an envelope and a design. Accepted for examination some months on; the concerns it raises are answered with `mitigate` or `contest` until the decision.
 - `type`: "apply"
 
 ### `mitigate`
 
-object
+object — Answer a concern the consent raised with one of its mitigations (the content's develop /consent/concerns lists them and their prices), or take it back (`on` false). Once the concern is raised (after `apply`), until the decision.
 - `type`: "mitigate"
 - `concern`: "fishing" | "view" | "kittiwake" | "porpoise" | "shipping" | "radar"
 - `mitigation`: string
@@ -293,79 +293,80 @@ object
 
 ### `contest`
 
-object
+object — Contest a concern the consent raised rather than answer it, or stop contesting (`on` false). Once raised, until the decision.
 - `type`: "contest"
 - `concern`: "fishing" | "view" | "kittiwake" | "porpoise" | "shipping" | "radar"
 - `on`: boolean
 
 ### `grid`
 
-object
+object — Apply for the grid connection (once, in development). The queue moves you up as the project readies, the consent application above all; FID needs the grid date.
 - `type`: "grid"
 
 ### `cfdBid`
 
-object
+object — Bid in the CfD round while it is open (once a year, once the consent is accepted for examination; the agenda says when): a sealed strike (EUR/MWh) at or under the ceiling, pay-as-clear; null sits the round out. A round left open when the month turns is sat out.
 - `type`: "cfdBid"
 - `strike`: number | null
 
 ### `ppa`
 
-object
+object — Sign a corporate PPA for the output instead of the CfD: a lower price, and the bank lends less against it. It settles the revenue.
 - `type`: "ppa"
 
 ### `partner`
 
-object
+object — Bring in a partner (when the board asks, over the development budget): more budget, for a price sunk before FID.
 - `type`: "partner"
 
 ### `package`
 
-object
+object — A construction package (turbines, foundations, cables, substation, vessels): `reserve` an open one (a deposit), `fix` its price, or `release` it. FID needs each one reserved or fixed; at the FID board, only `fix`.
 - `type`: "package"
 - `id`: "turbines" | "foundations" | "cables" | "substation" | "vessels"
 - `action`: "reserve" | "fix" | "release"
 
 ### `slot`
 
-object
+object — Book the jack-up's summer of a year to come (`on` true, a deposit), or let it go (`on` false). FID needs one: it is used if FID has said Go before its year begins; otherwise, when its year comes, it lapses and the deposit is lost.
 - `type`: "slot"
 - `year`: number
 - `on`: boolean
 
 ### `contract`
 
-object
+object — How the construction is contracted: `epci` true for one EPCI wrap (dearer, and the bank likes it), false for multi-contract (cheaper; the interfaces are yours).
 - `type`: "contract"
 - `epci`: boolean
 
 ### `trigger`
 
-object
+object — A watch on a market index (steel, turbines, vessels, rate): when it moves `pct` (a share: 0.05 is 5%) from where it is now, the board hears of it; 0 takes the watch off.
 - `type`: "trigger"
 - `index`: "steel" | "turbines" | "vessels" | "rate"
 - `pct`: number
 
 ### `uxo`
 
-object
+object — How the unexploded ordnance will be cleared: `loud` (detonated in place: cheaper, and the porpoise concern weighs more) or not (a quiet clearance).
 - `type`: "uxo"
 - `loud`: boolean
 
 ### `dismiss`
 
-object
+object — Take an item off the board's agenda (its `id`).
 - `type`: "dismiss"
 - `item`: string
 
 ### `next`
 
-object
+object — The Chart Room's Next month: run the months until the board has something to hear (at most 18), or at most `months`. Each run clears the agenda, and a CfD round left open is sat out (time.advance runs this, and says what passed).
 - `type`: "next"
+- `months` (optional): integer — At most this many months (else until the board has something to hear, at most 18).
 
 ### `fid`
 
-object
+object — The FID board. `open`: when the readiness query says ready, the board meets (the design and the packages freeze). Then `go` (the lease is signed: session.handover takes the farm to construction), `delay` (back to development, a month on), `renegotiate` one package (`pkg`, once each, a month at the board), or `walk` away. `pkg` is null but to renegotiate.
 - `type`: "fid"
 - `choice`: "open" | "go" | "delay" | "renegotiate" | "walk"
 - `pkg`: any | null

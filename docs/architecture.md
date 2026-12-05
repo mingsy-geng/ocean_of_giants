@@ -368,7 +368,7 @@ JSON in and JSON out, every call with its arguments' schema; the same calls serv
 | `view`       | `screenshot { width?, height? }`, `state` (the activity, the panels, the camera, the lens, the skin)                                                                                                                       | observe |
 | `perf`       | the store's size, the log's length, the clock                                                                                                                                                                              | observe |
 | `command`    | `list`, `dispatch { type, payload }` (its result, or why not)                                                                                                                                                              | play    |
-| `time`       | `step { substeps \| turns }`, `advance { hours \| turns \| until, budget, auto }`, `clock { pause, speed }` (the page's real-time clock)                                                                                   | play    |
+| `time`       | `step { substeps \| turns \| months }`, `advance { hours \| turns \| months \| until, budget, auto }`, `clock { pause, speed }` (the page's real-time clock)                                                               | play    |
 | `session`    | `new { scenario, seed, rings?, mods? }`, `handover`, `snapshot`, `log { from? }`, `replay`                                                                                                                                 | play    |
 | `ui`         | `activity { query }`, `camera { x, z, dist, yaw, pitch \| follow }`, `lens`, `panel { id, open }`, `skin`, `action` (a key-map action), `pick { entity }` (as a click)                                                     | play    |
 | `director`   | `play { beats }`, `stop`                                                                                                                                                                                                   | play    |
@@ -382,10 +382,15 @@ JSON in and JSON out, every call with its arguments' schema; the same calls serv
 | `module`     | `scaffold`, `write`, `read`, `check`, `load`, `unload`, `logs`, `fork` (section 10.3)                                                                                                                                      | author  |
 | `script`     | `run { source, target? }` (a TypeScript snippet built and run once, its source logged), `exec { code }` (a built one)                                                                                                      | author  |
 
-`time.advance` runs the clock for some hours or turns, or until a condition holds, within a wall-clock budget (120 s
-by default). The condition is data: `{ event }`, `{ phase }`, or `{ query, pointer, test }` with a test of `eq`, `ne`,
+`time.advance` runs the clock for some hours, or until a condition holds, within a wall-clock budget (120 s by
+default). The condition is data: `{ event }`, `{ phase }`, or `{ query, pointer, test }` with a test of `eq`, `ne`,
 `gt`, `gte`, `lt`, `lte` or `truthy`. `auto` lets the autopilot answer the crews' calls (GO at that chance or better).
-It reports progress and can be cancelled.
+It reports progress and can be cancelled. In the Chart Room (`src/agent/dev-time.ts`) a turn is a board meeting: the
+`next` command runs the months until the board has something to hear (at most 18), as its Next month button does;
+`months` runs month by month, and so does `until` (a `{ query, pointer, test }`: the Chart Room raises no events, and
+its months never reach another phase). Each turn clears the board's agenda and sits out a CfD round left open, so a
+run stops early when the board has something to answer (a choice, a deadline, the FID board, a CfD round open), and
+its result has the months run, the agenda and the titles of what passed on the way.
 
 There is no other way in: no call reaches past the registries and the store. `store.get` reads the plain data a save
 holds, never live objects; `state.patch` writes it through the schemas a load checks (like the other direct writes, it
@@ -495,8 +500,9 @@ without its limit); fixed, the module loads into a fork, `module.fork` advances 
 `module.logs` shows her at work. Attached with the designer's grant, it loads the module live and promotes it.
 
 **Control.** "Play the careful developer to FID, build the farm and tell me what it cost." `session.new { scenario:
-'develop', seed: 7 }`; the Chart Room's commands month by month (`time.advance { turns: 1 }`), decided by the queries
-`draft`, `envelope` and `readiness`; `fid { choice: 'go' }` and `session.handover`; `time.advance { until: { query:
+'develop', seed: 7 }`; the Chart Room's commands meeting by meeting (`time.advance { turns: 1 }`), decided by the
+queries `draft`, `envelope` and `readiness`; `fid { choice: 'open' }`, `fid { choice: 'go' }` and `session.handover`;
+`time.advance { until: { query:
 'books', pointer: '/done', test: { eq: true } }, auto: 0.6 }`; `query.run { name: 'summary' }` gives the cost, and
 `session.replay` says the whole run replays the same.
 

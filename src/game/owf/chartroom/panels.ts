@@ -8,6 +8,7 @@ import {
   SUMMER,
   calendarOf,
   monthLabel,
+  optionEnds,
   devSpent,
   lidarLevel,
   type DevGame,
@@ -90,7 +91,11 @@ export function head(G: DevGame): View {
     built: 'FID: built',
     walked: 'Walked away',
     lost: 'The zone lost',
+    lapsed: 'The option ran out',
   }[s.stage];
+
+  // the option on the seabed, while it runs: the lease signed at FID by then, or the seabed goes back
+  const until = s.stage === 'develop' || s.stage === 'fid' ? monthLabel(G.D, optionEnds(G)) : null;
 
   const devex = devSpent(s);
 
@@ -98,7 +103,7 @@ export function head(G: DevGame): View {
   const stakes = s.stakes && s.stakes !== 'standard' ? (s.stakes === 'relaxed' ? 'relaxed' : 'demanding') : null;
 
   return html`<h1>${G.D.zone.name}</h1><span class="when"><b>${monthLabel(G.D, s.month)}</b> · ${stage}${stakes ? html` · <span title="How much the sea’s other users ask of your layout, chosen with the game">stakeholders ${stakes}</span>` : nothing}</span>
-    <span class="meter" title="The option fee, paid every year until the lease is signed at FID">fee <b>${fee ? `€${fee.toFixed(1)}M/yr` : '—'}</b> · paid ${M(s.spent.fee)}</span>
+    <span class="meter" title="The option fee, paid every year until the lease is signed at FID: by the option's end, or the seabed goes back">fee <b>${fee ? `€${fee.toFixed(1)}M/yr` : '—'}</b> · paid ${M(s.spent.fee)}${until ? ` · option to ${until}` : ''}</span>
     <span class="meter ${devex > s.budget ? 'no' : ''}" title="The development budget: the team, the surveys, the consent">budget ${M(devex)} of ${M(s.budget)}</span>`;
 }
 

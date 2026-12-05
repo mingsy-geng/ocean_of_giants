@@ -1,6 +1,6 @@
 // The calls' shared pieces (calls.ts): plain data, the tests and conditions a long call stops on, the
 // Chart Room's named queries, the event tap, and the replay check.
-import { Type } from '@sinclair/typebox';
+import { Type, type TSchema } from '@sinclair/typebox';
 import {
   TJson,
   fromJSON,
@@ -26,6 +26,7 @@ import {
   ledgerOf,
   mappedCluster,
   monthLabel,
+  optionEnds,
   proposeEnvelope,
   readiness,
 } from '../game/owf/develop';
@@ -114,55 +115,98 @@ function described(description: string) {
   return Type.String({ description });
 }
 
+/** A Chart Room query: what it answers, its arguments (if any), and the answer. */
+export interface DevQuery {
+  doc: string;
+  args?: TSchema;
+  run: (w: World, args: JsonObject) => Json;
+}
+
 /** The Chart Room's queries by name (its state, ledger and readiness; the Chief Engineer's draft; the envelope). */
 export const DEV_QUERIES = {
-  state: (w: World) => plain(devOf(w)?.G.s),
+  state: {
+    doc: "The development's whole state (large): its stage and month, the lease, what the surveys know (`known`), your design (`/design`), the consent and its concerns, the CfD, the grid, the packages and the jack-up's summers (`slots`), the money spent, the board's agenda (each item's choices carry the command to send) and the log.",
+    run: (w) => plain(devOf(w)?.G.s),
+  },
   // (the game time, as the 3D game's own `time` names it: the month, its label and the stage; `oog://clock` reads it)
-  time: (w: World) => {
-    const d = devOf(w);
+  time: {
+    doc: 'The month (0 at the lease round, a month a step), its label (Mar Year 1…), the stage (lease; develop; fid: at the FID board; then built, walked, lost to another bidder, or lapsed) and when the option on the seabed runs out (`optionEnds`: FID by then, or the seabed goes back).',
+    run: (w) => {
+      const d = devOf(w);
 
-    return d ? { month: d.G.s.month, clock: monthLabel(d.G.D, d.G.s.month), stage: d.G.s.stage } : null;
-  },
-  ledger: (w: World) => {
-    const d = devOf(w);
+      if (!d) return null;
+      const end = optionEnds(d.G);
 
-    return d ? plain(ledgerOf(d.G)) : null;
+      return {
+        month: d.G.s.month,
+        clock: monthLabel(d.G.D, d.G.s.month),
+        stage: d.G.s.stage,
+        optionEnds: { month: end, clock: monthLabel(d.G.D, end) },
+      };
+    },
   },
-  readiness: (w: World) => {
-    const d = devOf(w);
+  ledger: {
+    doc: "Your design's numbers: its turbines (`n`) and MW, the energy (MWh a year: `p50`, `p90`, the capacity factor `cf`, the wake and electrical losses as shares), the capex (EUR, by line, with its contingency), the opex (EUR a year), the LCOE and the strike floor (EUR/MWh: the strike the farm breaks even at, at the board's hurdle), the bank's sheet, the environment's counts and each concern's weight.",
+    run: (w) => {
+      const d = devOf(w);
 
-    return d ? plain({ ready: isReady(d.G), items: readiness(d.G) }) : null;
+      return d ? plain(ledgerOf(d.G)) : null;
+    },
   },
-  draft: (w: World, args: JsonObject) => {
-    const d = devOf(w),
-      goal = args.goal === 'cheapest' || args.goal === 'energy' ? args.goal : 'kindest';
+  readiness: {
+    doc: "FID's checklist: `ready`, and each item (the consent, the grid date, the revenue, the design frozen, the packages, the jack-up's summer, the ground surveyed) with whether it is met (`ok`; a `soft` one only warns). When ready: `fid { choice: 'open' }` (the board meets), then `fid { choice: 'go' }`.",
+    run: (w) => {
+      const d = devOf(w);
 
-    return d ? plain(autoDraft(d.G.D, d.G.zone, goal)) : null;
+      return d ? plain({ ready: isReady(d.G), items: readiness(d.G) }) : null;
+    },
   },
-  envelope: (w: World) => {
-    const d = devOf(w);
+  draft: {
+    doc: "A design the Chief Engineer drafts for the zone, for a goal: not yours (yours is the state's `/design`), a starting point. Send it as it is with `design { design }`; once the consent is applied for, a design must keep within its envelope.",
+    args: Type.Object({
+      goal: Type.Optional(
+        Type.Union([Type.Literal('kindest'), Type.Literal('cheapest'), Type.Literal('energy')], {
+          description: 'kindest (the default: clear of the birds and the fishing), cheapest, or energy.',
+        }),
+      ),
+    }),
+    run: (w, args) => {
+      const d = devOf(w),
+        goal = args.goal === 'cheapest' || args.goal === 'energy' ? args.goal : 'kindest';
 
-    return d ? plain(proposeEnvelope(d.G)) : null;
+      return d ? plain(autoDraft(d.G.D, d.G.zone, goal)) : null;
+    },
   },
-  contacts: (w: World) => {
-    const d = devOf(w);
+  envelope: {
+    doc: 'The design envelope the Head of Consents proposes, drawn round your design with a margin (its turbines, models and heights): send it with `envelope { envelope }` before `apply`. Once applied for, it is fixed, and every design must keep within it.',
+    run: (w) => {
+      const d = devOf(w);
 
-    return d
-      ? plain(d.G.zone.contacts.map((c) => ({ i: c.i, x: c.x, z: c.z, mapped: mappedCluster(d.G, c.i) })))
-      : null;
+      return d ? plain(proposeEnvelope(d.G)) : null;
+    },
   },
-} satisfies Record<string, (w: World, args: JsonObject) => Json>;
+  contacts: {
+    doc: "The seabed's contact clusters the geophysics found: each one's index `i`, its place, and whether the ROV has mapped it (`survey { kind: 'rov', cluster: i }`).",
+    run: (w) => {
+      const d = devOf(w);
+
+      return d
+        ? plain(d.G.zone.contacts.map((c) => ({ i: c.i, x: c.x, z: c.z, mapped: mappedCluster(d.G, c.i) })))
+        : null;
+    },
+  },
+} satisfies Record<string, DevQuery>;
 
 /** Run a named query on the session as it is (the Chart Room's in development, the 3D game's after). */
 export function runQuery(w: World, name: string, args: Json = {}): Json {
   const g = gameOf(w);
 
   if (phaseOf(w) === 'develop') {
-    const q = lookup(DEV_QUERIES, name);
+    const q: DevQuery | undefined = lookup(DEV_QUERIES, name);
 
     if (!q) throw new HostError('refused', `the Chart Room answers ${Object.keys(DEV_QUERIES).join(', ')}`);
 
-    return q(w, objectOf(args));
+    return q.run(w, objectOf(args));
   }
 
   if (!g) throw new HostError('refused', 'no session: session.new first');

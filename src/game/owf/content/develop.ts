@@ -274,6 +274,10 @@ export const LeaseDef = Type.Object({
     'A desk study narrows your estimate of the value (sd, share): without, with.',
   ),
   min_bid: Type.Number(),
+  option_years: doc(
+    Type.Integer({ minimum: 1 }),
+    'The option on the seabed (the agreement for lease): years from the award to sign the lease, at FID. Past them it lapses, and the seabed goes back.',
+  ),
 });
 
 export type LeaseDef = Static<typeof LeaseDef>;

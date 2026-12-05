@@ -7,6 +7,7 @@
 import type { ConcernDef } from '../content';
 import { CONCERN_IDS, type ConcernId } from './ledger';
 import { modelOf } from './design';
+import { nextCfdMonth } from './auctions';
 import {
   addItem,
   calendarOf,
@@ -36,7 +37,7 @@ export function applyBlockers(G: DevGame): string[] {
   if (s.known.birds < 24) out.push(`the bird counts: ${s.known.birds} of 24 months`);
   const mappedShare = s.known.geo.reduce((a, b) => a + b, 0) / s.known.geo.length;
 
-  if (mappedShare < 0.9) out.push('the geophysics has not mapped the zone');
+  if (mappedShare < 0.9) out.push("the geophysics has not mapped the zone (survey { kind: 'geo' }, a summer campaign)");
 
   if (!s.consent.envelope) out.push('no design envelope set');
 
@@ -214,7 +215,7 @@ export function consentMonth(G: DevGame): void {
       kind: 'deadline',
       who: 'community-officer',
       title: 'Accepted for examination',
-      text: `Six months of examination start now, with written answers due ${C.deadlines.map((d) => monthLabel(G.D, c.accept + d)).join(', ')}. Answer each concern at the Consent Table, or contest it. The CfD round is open to us from now.`,
+      text: `Six months of examination start now, with written answers due ${C.deadlines.map((d) => monthLabel(G.D, c.accept + d)).join(', ')}. Answer each concern at the Consent Table, or contest it. From now we may bid in the CfD round: the next opens in ${monthLabel(G.D, nextCfdMonth(G))}.`,
       choices: [],
     });
   }

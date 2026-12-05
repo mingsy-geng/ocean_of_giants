@@ -239,10 +239,10 @@ export class ChartRoom {
       s = G.s,
       st = this.st;
 
-    // the zone lost, or the design built or walked from: the Drawing Board is closed
+    // the zone lost, the design built or walked from, or the option run out: the Drawing Board is closed
     const cr = document.getElementById('cr');
 
-    cr?.classList.toggle('over', s.stage === 'lost' || s.stage === 'built' || s.stage === 'walked');
+    cr?.classList.toggle('over', s.stage !== 'lease' && s.stage !== 'develop' && s.stage !== 'fid');
     cr?.classList.toggle('lost', s.stage === 'lost');
     draw(this.el.head, head(G));
     draw(this.el.strip, strip(G));

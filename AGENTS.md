@@ -68,8 +68,11 @@ page in a production build (the desktop build too) grants no more than `play`, a
 ## Recipes
 
 - **Play the lease to FID**: the `play-to-fid` prompt. `session.new { scenario: 'develop', seed }`, then the Chart
-  Room's commands each month, `time.advance { turns: 1 }`; the queries `state`, `time`, `ledger`, `readiness`, `draft`,
-  `envelope` and `contacts` say what to do; at FID, `command.dispatch { type: 'fid', payload: { choice: 'go' } }`.
+  Room's commands at each board meeting, `time.advance { turns: 1 }` (a turn runs the months until the board has
+  something to hear; `months: 1` is one month); the queries `state`, `time`, `ledger`, `readiness`, `draft`,
+  `envelope` and `contacts` say what to do. When `readiness` says ready, `fid { choice: 'open' }` (the board meets),
+  then `fid { choice: 'go' }`. The option on the seabed runs ten years (`time`'s `optionEnds`): no FID by then, and the
+  seabed goes back.
 - **Build and run the farm**: `session.handover`, then
   `time.advance { until: { query: 'books', pointer: '/done', test: { eq: true } }, auto: 0.6 }`; `session.handover`
   again for operations.

@@ -6,7 +6,7 @@ import { fidGo, fidWalk, openFid, renegotiate, isReady } from './fid';
 import { bookSlot, fixPackage, releasePackage, reservePackage, setTrigger } from './market';
 import { advance, bringPartner, nextMonth } from './month';
 import { orderSurvey } from './surveys';
-import { say, type DevCommand, type DevGame } from './state';
+import { say, type DevCommand, type DevGame, type Stage } from './state';
 
 export interface DevResult {
   ok: boolean;
@@ -30,6 +30,10 @@ const frozen = (G: DevGame): string | null =>
     : G.s.stage === 'fid'
       ? 'the design is frozen at the FID board (delay to change it)'
       : 'the zone is closed';
+
+/** A concern not raised: the consent raises them once it is applied for. */
+const NOT_RAISED = (k: string): string =>
+  `the ${k} concern is not raised (the consent raises its concerns once applied for)`;
 
 /** Whether the consent's decision is made (its concerns can't change then). */
 const decided = (G: DevGame): boolean => G.s.consent.stage === 'consented' || G.s.consent.stage === 'refused';
@@ -121,7 +125,7 @@ function apply(G: DevGame): DevResult {
 function mitigate(G: DevGame, c: Of<'mitigate'>): DevResult {
   const card = G.s.consent.concerns[c.concern];
 
-  if (!card.raised) return no('not raised');
+  if (!card.raised) return no(NOT_RAISED(c.concern));
 
   if (decided(G)) return no('the decision is made');
   card.answered = c.on
@@ -136,7 +140,7 @@ function mitigate(G: DevGame, c: Of<'mitigate'>): DevResult {
 function contest(G: DevGame, c: Of<'contest'>): DevResult {
   const card = G.s.consent.concerns[c.concern];
 
-  if (!card.raised) return no('not raised');
+  if (!card.raised) return no(NOT_RAISED(c.concern));
 
   if (decided(G)) return no('the decision is made');
   card.contested = c.on;
@@ -194,9 +198,18 @@ function contract(G: DevGame, c: Of<'contract'>): DevResult {
   return yes;
 }
 
-function next(G: DevGame): DevResult {
-  if (G.s.stage !== 'develop') return no(G.s.stage === 'lease' ? 'bid for the zone first' : 'not in development');
-  advance(G);
+const NOT_DEVELOPING: Partial<Record<Stage, string>> = {
+  lease: 'bid for the zone first',
+  fid: 'at the FID board: go, delay, renegotiate or walk',
+  built: 'FID said Go: session.handover takes the farm to construction',
+  walked: 'we walked away',
+  lost: 'the zone went to another bidder',
+  lapsed: 'the option ran out: the seabed went back',
+};
+
+function next(G: DevGame, c: Of<'next'>): DevResult {
+  if (G.s.stage !== 'develop') return no(NOT_DEVELOPING[G.s.stage] ?? 'not in development');
+  advance(G, c.months);
 
   return yes;
 }
@@ -291,7 +304,7 @@ export function devCommand(G: DevGame, c: DevCommand): DevResult {
 
       return yes;
     case 'next':
-      return next(G);
+      return next(G, c);
     case 'fid':
       return fid(G, c);
   }
