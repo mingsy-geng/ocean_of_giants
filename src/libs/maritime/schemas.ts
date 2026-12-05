@@ -105,14 +105,14 @@ export type GroundKind = Static<typeof GroundKind>;
 
 export const Limit = Type.Object(
   {
-    hs: Type.Optional(Type.Number()),
-    wind: Type.Optional(Type.Number()),
-    wind10: Type.Optional(Type.Number()),
-    vis_km: Type.Optional(Type.Number()),
+    hs: Type.Optional(Type.Number({ minimum: 0 })),
+    wind: Type.Optional(Type.Number({ minimum: 0 })),
+    wind10: Type.Optional(Type.Number({ minimum: 0 })),
+    vis_km: Type.Optional(Type.Number({ minimum: 0 })),
   },
   {
     description:
-      'A weather limit: significant wave height (m), wind at hook height (m/s), wind at 10 m (m/s), visibility (km).',
+      'A weather limit: significant wave height (m), wind at hook height (m/s), wind at 10 m (m/s), visibility (km); none below 0.',
   },
 );
 

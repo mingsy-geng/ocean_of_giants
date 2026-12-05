@@ -253,7 +253,7 @@ export const DevCommand = doc(
       },
       {
         description:
-          "Order a survey campaign (in development). `kind`: lidar (the wind, `months` 12 or 24; `both` starts the 24 months of bird counts with it), birds (24 months; the consent needs them), geo (the geophysics: maps the zone, a summer campaign; the consent needs it), cpt (the ground at each turbine of your design without one), or rov (a contact cluster the geophysics has mapped: `cluster`, the contacts query's i). `months` and `cluster` count only where they matter (send 0 and -1 otherwise).",
+          "Order a survey campaign (in development). `kind`: lidar (the wind, `months` 12 or 24: the record it ends with, so 24 after a first 12 is a second year; `both` starts the 24 months of bird counts with it), birds (24 months; the consent needs them), geo (the geophysics: maps the zone, a summer campaign; the consent needs it), cpt (the ground at each turbine of your design without one), or rov (a contact cluster the geophysics has mapped: `cluster`, the contacts query's i). `months` and `cluster` count only where they matter (send 0 and -1 otherwise).",
       },
     ),
     Type.Object(
@@ -475,11 +475,14 @@ export const LogLine = Type.Object({
 export type LogLine = Static<typeof LogLine>;
 
 export const Spent = Type.Object({
-  fee: Type.Number(),
-  surveys: Type.Number(),
-  consent: Type.Number(),
-  team: Type.Number(),
-  deposits: doc(Type.Number(), 'Deposits holding a package or a summer: part of the price paid at FID.'),
+  fee: doc(Type.Number(), "The lease's option fee paid so far (EUR): not counted against the development budget."),
+  surveys: doc(Type.Number(), "The survey campaigns and the lease desk's study (EUR): against the development budget."),
+  consent: doc(Type.Number(), "The consent's application (EUR): against the budget."),
+  team: doc(Type.Number(), "The development team's months (EUR): against the budget."),
+  deposits: doc(
+    Type.Number(),
+    'Deposits holding a package or a summer: part of the price paid at FID, not counted against the budget.',
+  ),
   forfeited: Type.Optional(
     doc(
       Type.Number(),
@@ -540,7 +543,10 @@ export const DevState = Type.Object({
   rng: Type.Number(),
   month: Type.Number(),
   stage: Stage,
-  budget: Type.Number(),
+  budget: doc(
+    Type.Number(),
+    "The development budget (EUR): what the surveys, the consent, the team and deposits lost may spend before the board hears of it (`overBudget`). The lease fee, the deposits holding packages and summers, and a partner's price are not counted against it.",
+  ),
   overBudget: Type.Optional(
     doc(
       Type.Number(),

@@ -1,7 +1,7 @@
 // Every action in the Chart Room is a command: plain data, checked, applied to the state. The UI never writes
 // the state itself; it dispatches these and reads the ledger and the state back.
 import { buyDesk, cfdRound, leaseRound, signPpa } from './auctions';
-import { applyConsent, applyGrid, setEnvelope } from './consent';
+import { applyConsent, applyGrid, concernDef, setEnvelope } from './consent';
 import { fidGo, fidWalk, openFid, renegotiate, isReady } from './fid';
 import { bookSlot, fixPackage, releasePackage, reservePackage, setTrigger } from './market';
 import { advance, bringPartner, nextMonth } from './month';
@@ -34,6 +34,18 @@ const frozen = (G: DevGame): string | null =>
 /** A concern not raised: the consent raises them once it is applied for. */
 const NOT_RAISED = (k: string): string =>
   `the ${k} concern is not raised (the consent raises its concerns once applied for)`;
+
+/** Why the project is not in development, by its stage. */
+const NOT_DEVELOPING: Partial<Record<Stage, string>> = {
+  lease: 'bid for the zone first',
+  fid: 'at the FID board: go, delay, renegotiate or walk',
+  built: 'FID said Go: session.handover takes the farm to construction',
+  walked: 'we walked away',
+  lost: 'the zone went to another bidder',
+  lapsed: 'the option ran out: the seabed went back',
+};
+
+const notDeveloping = (G: DevGame): string => NOT_DEVELOPING[G.s.stage] ?? 'not in development';
 
 /** Whether the consent's decision is made (its concerns can't change then). */
 const decided = (G: DevGame): boolean => G.s.consent.stage === 'consented' || G.s.consent.stage === 'refused';
@@ -123,11 +135,16 @@ function apply(G: DevGame): DevResult {
 }
 
 function mitigate(G: DevGame, c: Of<'mitigate'>): DevResult {
-  const card = G.s.consent.concerns[c.concern];
+  const card = G.s.consent.concerns[c.concern],
+    offered = concernDef(G, c.concern)?.mitigations.map((m) => m.id) ?? [];
 
   if (!card.raised) return no(NOT_RAISED(c.concern));
 
   if (decided(G)) return no('the decision is made');
+
+  // (the concern's own mitigations: the content's develop /consent/concerns)
+  if (!offered.includes(c.mitigation))
+    return no(`the ${c.concern} concern has no mitigation '${c.mitigation}' (${offered.join(', ')})`);
   card.answered = c.on
     ? [...new Set([...card.answered, c.mitigation])]
     : card.answered.filter((m) => m !== c.mitigation);
@@ -157,6 +174,10 @@ function cfdBid(G: DevGame, c: Of<'cfdBid'>): DevResult {
 
   // a strike is a price: above nothing, and a number (none: the round sat out)
   if (c.strike !== null && !(Number.isFinite(c.strike) && c.strike > 0)) return no('a strike is a price over €0');
+
+  // (a sealed strike over the ceiling is no bid: refused, not cut to the ceiling)
+  if (c.strike !== null && c.strike > G.D.cfd.ceiling_eur)
+    return no(`the round's ceiling is €${G.D.cfd.ceiling_eur}: a strike at or under it`);
   cfdRound(G, c.strike);
 
   return yes;
@@ -170,14 +191,22 @@ function ppa(G: DevGame): DevResult {
 }
 
 function pkg(G: DevGame, c: Of<'package'>): DevResult {
-  // (at the FID board a package can be fixed, not let go: delay to change the packages)
-  if (G.s.stage === 'fid' && c.action !== 'fix') return no('the FID board: delay to change the packages');
+  const s = G.s,
+    st = s.packages.find((p) => p.id === c.id);
 
-  if (c.action === 'reserve') return reservePackage(G, c.id) ? yes : no('only an open package, in development');
+  // (at the FID board a package can be fixed, not let go: delay to change the packages)
+  if (s.stage === 'fid' && c.action !== 'fix') return no('the FID board: delay to change the packages');
+
+  if (s.stage !== 'develop' && s.stage !== 'fid') return no(notDeveloping(G));
+
+  if (!st) return no(`no package '${c.id}'`);
+
+  if (c.action === 'reserve')
+    return reservePackage(G, c.id) ? yes : no(`only an open package (this one is ${st.state})`);
 
   if (c.action === 'fix') return fixPackage(G, c.id) ? yes : no('already fixed');
 
-  return releasePackage(G, c.id) ? yes : no('only a reserved package');
+  return releasePackage(G, c.id) ? yes : no(`only a reserved package (this one is ${st.state})`);
 }
 
 function slot(G: DevGame, c: Of<'slot'>): DevResult {
@@ -198,17 +227,8 @@ function contract(G: DevGame, c: Of<'contract'>): DevResult {
   return yes;
 }
 
-const NOT_DEVELOPING: Partial<Record<Stage, string>> = {
-  lease: 'bid for the zone first',
-  fid: 'at the FID board: go, delay, renegotiate or walk',
-  built: 'FID said Go: session.handover takes the farm to construction',
-  walked: 'we walked away',
-  lost: 'the zone went to another bidder',
-  lapsed: 'the option ran out: the seabed went back',
-};
-
 function next(G: DevGame, c: Of<'next'>): DevResult {
-  if (G.s.stage !== 'develop') return no(NOT_DEVELOPING[G.s.stage] ?? 'not in development');
+  if (G.s.stage !== 'develop') return no(notDeveloping(G));
   advance(G, c.months);
 
   return yes;
@@ -278,7 +298,9 @@ export function devCommand(G: DevGame, c: DevCommand): DevResult {
     case 'contest':
       return contest(G, c);
     case 'grid':
-      return applyGrid(G) ? yes : no('applied already, or not in development');
+      if (G.s.stage !== 'develop') return no(notDeveloping(G));
+
+      return applyGrid(G) ? yes : no('applied already');
     case 'cfdBid':
       return cfdBid(G, c);
     case 'partner':

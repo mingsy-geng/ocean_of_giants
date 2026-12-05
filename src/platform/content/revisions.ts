@@ -58,6 +58,13 @@ function unjson(v: Json, at = ''): string | null {
   return null;
 }
 
+/** A `test` op that failed: where, and what is there (its JSON, cut short), so the next try can be right. */
+function testFailed(path: string, was: Json | undefined): string {
+  const there = was === undefined ? 'nothing' : JSON.stringify(was);
+
+  return `test failed at ${path || "''"}: it is ${there.length > 120 ? `${there.slice(0, 117)}...` : there}`;
+}
+
 /**
  * Apply ops to a copy of `doc`; returns the new value and the inverse ops (in the order to apply them), or why not.
  * `guard`: the inverse tests, before it undoes each op, that what the op wrote is still there, so an undo after
@@ -88,7 +95,7 @@ export function applyPatch(
 
     if (!segs.length) {
       if (op.op === 'test') {
-        if (JSON.stringify(root) !== JSON.stringify(op.value)) return { why: `test failed at '' ` };
+        if (JSON.stringify(root) !== JSON.stringify(op.value)) return { why: testFailed('', root) };
         continue;
       }
 
@@ -124,7 +131,7 @@ export function applyPatch(
 
         if (guard) inverse.unshift({ op: 'test', path: at, value: structuredClone(op.value) });
       } else if (op.op === 'test') {
-        if (JSON.stringify(parent[i]) !== JSON.stringify(op.value)) return { why: `test failed at ${op.path}` };
+        if (JSON.stringify(parent[i]) !== JSON.stringify(op.value)) return { why: testFailed(op.path, parent[i]) };
       } else if (i >= parent.length) return { why: `${op.path}: no index ${last}` };
       else if (op.op === 'remove') {
         inverse.unshift({ op: 'add', path: op.path, value: parent[i] });
@@ -140,7 +147,7 @@ export function applyPatch(
         was = parent[last];
 
       if (op.op === 'test') {
-        if (JSON.stringify(was) !== JSON.stringify(op.value)) return { why: `test failed at ${op.path}` };
+        if (JSON.stringify(was) !== JSON.stringify(op.value)) return { why: testFailed(op.path, was) };
       } else if (op.op === 'remove') {
         if (!had) return { why: `no ${op.path} to remove` };
         inverse.unshift({ op: 'add', path: op.path, value: was });

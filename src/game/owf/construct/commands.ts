@@ -15,6 +15,7 @@ import { hammerStarted, requestCurtain } from './piling';
 import { MITIGATION } from '../../../libs/maritime/env/noise';
 import { setHelm } from './helm';
 import { found } from '../../../kernel';
+import { STABILITY } from '../../../libs/maritime/env/wakes/models';
 
 /** Answer a notice: mobilise (or not yet), a guard vessel over an exposed cable, a standing order for them. */
 export function answerNotice(ctx: SimContext, key: string, action: string): void {
@@ -69,7 +70,7 @@ const crewReq = (ctx: SimContext, id: string) => ctx.store.req(id, CREW);
 const noCrew = (ctx: SimContext, p: { crew: string }) => (crewOf(ctx, p.crew) ? null : `no crew '${p.crew}'`);
 
 export function registerCommands(bus: CommandBus<SimContext, SimCommands, SimCommandResults>): void {
-  bus.register('go', { apply: (ctx, p) => go(ctx, p.crew, p.source ?? 'player') });
+  bus.register('go', { validate: noCrew, apply: (ctx, p) => go(ctx, p.crew, p.source ?? 'player') });
   bus.register('withdrawGo', {
     validate: noCrew,
     apply: (ctx, p) => {
@@ -89,8 +90,15 @@ export function registerCommands(bus: CommandBus<SimContext, SimCommands, SimCom
       return { ok: true };
     },
   });
-  bus.register('mobilise', { apply: (ctx, p) => mobiliseYours(ctx, p.crew) });
+  bus.register('mobilise', { validate: noCrew, apply: (ctx, p) => mobiliseYours(ctx, p.crew) });
   bus.register('answerNotice', {
+    validate: (ctx, p) => {
+      const keys = ctx.store.resource(NOTICES).map((n) => n.key);
+
+      return keys.includes(p.key)
+        ? null
+        : `no notice '${p.key}' (${keys.length ? `open: ${keys.join(', ')}` : 'none is open'}; the store's notices resource holds them)`;
+    },
     apply: (ctx, p) => {
       answerNotice(ctx, p.key, p.action);
 
@@ -98,7 +106,7 @@ export function registerCommands(bus: CommandBus<SimContext, SimCommands, SimCom
     },
   });
   bus.register('setStormChoice', {
-    validate: (ctx) => (books(ctx).stormCall ? null : 'no storm call'),
+    validate: (ctx, p) => noCrew(ctx, p) ?? (books(ctx).stormCall ? null : 'no storm call'),
     apply: (ctx, p) => {
       found(books(ctx).stormCall, 'the storm call').choices[p.crew] = p.choice;
 
@@ -208,6 +216,10 @@ export function registerCommands(bus: CommandBus<SimContext, SimCommands, SimCom
   });
   bus.register('helm', { validate: noCrew, apply: (ctx, p) => setHelm(ctx, crewReq(ctx, p.crew), p.helm) });
   bus.register('setWind', {
+    validate: (_ctx, p) =>
+      p.stability === undefined || p.stability in STABILITY
+        ? null
+        : `no stability '${p.stability}' (${Object.keys(STABILITY).join(', ')})`,
     apply: (ctx, p) => {
       const W = ctx.store.resource(WIND);
 

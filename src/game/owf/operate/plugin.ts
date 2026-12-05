@@ -147,7 +147,7 @@ export const operatePlugin: SimPlugin = {
       validate: (ctx, p) =>
         opsOnly(ctx) ??
         (!(p.key in ORDER_VALUES) || !ORDER_VALUES[p.key].includes(p.value)
-          ? `no such order: ${p.key} = ${String(p.value)}`
+          ? `no such order: ${p.key} = ${String(p.value)}${p.key in ORDER_VALUES ? ` (${p.key}: ${ORDER_VALUES[p.key].join(', ')})` : ''}`
           : null),
       apply(ctx, p) {
         Object.assign(ctx.store.resource(DESK).orders, { [p.key]: p.value });
@@ -177,9 +177,10 @@ export const operatePlugin: SimPlugin = {
         for (const [id, b] of Object.entries(p.boats)) {
           if (!ctx.store.get(id, CREW)) return `no boat '${id}'`;
 
-          if (!K.floors.includes(b.floor)) return `no such floor: ${b.floor}`;
+          if (!K.floors.includes(b.floor)) return `no such floor: ${b.floor} (${K.floors.join(', ')})`;
+          const gone = b.sites.find((x) => !ctx.store.get(x, SITE));
 
-          if (b.sites.some((x) => !ctx.store.get(x, SITE))) return 'no such turbine';
+          if (gone !== undefined) return `no turbine '${gone}'`;
         }
 
         return null;
@@ -191,7 +192,8 @@ export const operatePlugin: SimPlugin = {
       },
     });
     commands.register('setStoryteller', {
-      validate: (ctx, p) => opsOnly(ctx) ?? (STORIES.includes(p.name) ? null : `no storyteller '${p.name}'`),
+      validate: (ctx, p) =>
+        opsOnly(ctx) ?? (STORIES.includes(p.name) ? null : `no storyteller '${p.name}' (${STORIES.join(', ')})`),
       apply(ctx, p) {
         desk(ctx).story.name = p.name;
 
@@ -201,7 +203,8 @@ export const operatePlugin: SimPlugin = {
 
     // wear and warning, the spares, the jack-up
     commands.register('warning', {
-      validate: (ctx, p) => opsOnly(ctx) ?? (ACTS.includes(p.act) ? null : `no such act: ${p.act}`),
+      validate: (ctx, p) =>
+        opsOnly(ctx) ?? (ACTS.includes(p.act) ? null : `no such act: ${p.act} (${ACTS.join(', ')})`),
       apply(ctx, p) {
         const why = actOn(ctx, p.id, p.act);
 
@@ -212,7 +215,7 @@ export const operatePlugin: SimPlugin = {
       validate: (ctx, p) =>
         opsOnly(ctx) ??
         (p.sensitivity && !(p.sensitivity in ctx.content.operations.wear.monitoring.settings)
-          ? 'no such sensitivity'
+          ? `no such sensitivity (${Object.keys(ctx.content.operations.wear.monitoring.settings).join(', ')})`
           : null),
       apply(ctx, p) {
         const W = wearOf(ctx);
@@ -228,7 +231,7 @@ export const operatePlugin: SimPlugin = {
       validate: (ctx, p) =>
         opsOnly(ctx) ??
         (p.part !== SMALL_KIT && !largeParts(ctx).includes(p.part)
-          ? `no such part: ${p.part}`
+          ? `no such part: ${p.part} (${[...largeParts(ctx), SMALL_KIT].join(', ')})`
           : Number.isInteger(p.n) && p.n >= 0 && p.n <= 20
             ? null
             : 'keep 0 to 20'),
@@ -253,7 +256,7 @@ export const operatePlugin: SimPlugin = {
       validate: (ctx, p) =>
         opsOnly(ctx) ??
         (!(p.vessel in ctx.content.operations.charters.vessels)
-          ? `no such charter: ${p.vessel}`
+          ? `no such charter: ${p.vessel} (${Object.keys(ctx.content.operations.charters.vessels).join(', ')})`
           : p.season === 'winter' || p.season === 'summer'
             ? null
             : `no such season: ${String(p.season)}`),
@@ -266,7 +269,9 @@ export const operatePlugin: SimPlugin = {
     commands.register('hireTechs', {
       validate: (ctx, p) =>
         opsOnly(ctx) ??
-        ([0, ...ctx.content.operations.techs.offers].includes(p.n) ? null : `no such hire: ${p.n} technicians`),
+        ([0, ...ctx.content.operations.techs.offers].includes(p.n)
+          ? null
+          : `no such hire: ${p.n} technicians (${ctx.content.operations.techs.offers.join(', ')}; 0 cancels)`),
       apply(ctx, p) {
         const why = hire(ctx, p.n, p.from, p.to, !!p.boat);
 

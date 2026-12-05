@@ -74,15 +74,17 @@ export function orderSurvey(G: DevGame, kind: SurveyKind, months: number, cluste
   const s = G.s,
     pts = kind === 'cpt' ? cptTargets(G) : [];
 
+  // (the lidar's months are the record it ends with: 12, or 24, a second year after a first)
+  if (kind === 'lidar' && months !== 12 && months !== 24)
+    return [`the lidar records 12 or 24 months (the record it ends with), not ${months}`];
+
+  if (kind === 'lidar' && months <= s.known.lidar)
+    return [`the lidar has ${s.known.lidar} months in hand: 24 for a second year`];
+
   // (a lidar's second year keeps the buoy where it is moored: no mooring again)
   const cost =
       kind === 'cpt' ? def.cost_eur * pts.length + 300_000 : kind === 'lidar' && s.known.lidar > 0 ? 0 : def.cost_eur,
-    len =
-      kind === 'lidar'
-        ? Math.max(12, Math.min(24, months)) - s.known.lidar
-        : kind === 'birds'
-          ? 24 - s.known.birds
-          : def.months;
+    len = kind === 'lidar' ? months - s.known.lidar : kind === 'birds' ? 24 - s.known.birds : def.months;
 
   s.campaigns.push({
     id: `C${s.next++}`,

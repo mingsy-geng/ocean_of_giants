@@ -203,7 +203,15 @@ export class OwfSession {
     const g = this.game,
       pack = this.pack();
 
-    if (!g || !pack || this.phase !== 'construct') throw new Error('no construction to take over');
+    if (this.phase === 'operate') throw new Error('the farm is in operations already: the last phase');
+
+    if (!g || this.phase !== 'construct') throw new Error('no construction to take over');
+
+    // (a scenario's farm is the scenario's alone: operations take over the farm FID built, whose pack they carry on)
+    if (!pack)
+      throw new Error(
+        "a scenario's build goes no further: operations take over a farm from FID (session.new 'develop', to FID's Go and two handovers), or start in them (session.new 'operate-winter', 'operate-year' or 'operate-summer')",
+      );
 
     const S = summary(g);
 
