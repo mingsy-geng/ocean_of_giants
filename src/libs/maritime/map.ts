@@ -118,8 +118,12 @@ export class MapGeometry {
       const [x0, z0] = c[i - 1],
         [x1, z1] = c[i];
 
+      // (an edge with no run along x, two points one above the other, has no single crossing: its first point)
       if (lx >= x0 && lx <= x1)
-        return { lz: z0 + ((z1 - z0) * (lx - x0)) / (x1 - x0), angle: Math.atan2(-(z1 - z0), x1 - x0) };
+        return {
+          lz: x1 > x0 ? z0 + ((z1 - z0) * (lx - x0)) / (x1 - x0) : z0,
+          angle: Math.atan2(-(z1 - z0), x1 - x0),
+        };
     }
 
     return { lz: 0, angle: 0 };
@@ -157,7 +161,8 @@ export class MapGeometry {
       const dx = b.x - a.x,
         dz = b.z - a.z;
 
-      const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz)));
+      // (two points in one place: the distance to it)
+      const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
       best = Math.min(best, Math.hypot(x - a.x - t * dx, z - a.z - t * dz));
     }
 

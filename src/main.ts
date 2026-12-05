@@ -121,7 +121,7 @@ async function contentFor(mods: string[]): Promise<Content> {
     if (path.startsWith(`mods/${WORKSPACE_MOD}/`)) {
       const file = workspaceFile(localStorage.getItem(WORKSPACE_KEY), path.slice(`mods/${WORKSPACE_MOD}/`.length));
 
-      if (file === null) throw new Error('there is no workspace from the editors in this browser');
+      if (file === null) throw new Error('there is no workspace from the editors in this browser (or it is damaged)');
 
       return file;
     }

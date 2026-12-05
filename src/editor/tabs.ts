@@ -13,6 +13,8 @@ export interface TabContext {
   /** An edit through the history; why not, or null. */
   /** `joined`: one step with the edit before it (undone and redone together). */
   edit(target: string, ops: PatchOp[], label: string, joined?: boolean): string | null;
+  /** Edits on several targets as one step: all of them, or none; why not, or null. */
+  editAll(edits: readonly { target: string; ops: PatchOp[]; label: string }[]): string | null;
   /** Show a node in the inspector (right). */
   select(target: string, path: string, label: string): void;
   /** The inspector's form for a node, in place. */

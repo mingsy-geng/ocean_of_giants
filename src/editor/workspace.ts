@@ -28,9 +28,11 @@ export function workspacePack(
   read: (target: string) => Json | undefined,
 ): PackFiles {
   const files: Record<string, Json> = {},
-    manifestFiles: JsonObject = {};
+    manifestFiles: JsonObject = {},
+    tables = new Set(targets.filter((t) => !t.includes('/')));
 
-  for (const target of [...targets].sort()) {
+  // (a table saved whole holds its maps or scenarios: one of them edited too is in it already)
+  for (const target of [...targets].sort().filter((t) => !tables.has(t.split('/')[0] ?? '') || tables.has(t))) {
     const value = read(target);
 
     if (value === undefined) throw new Error(`the workspace has no '${target}' to save`);
@@ -77,10 +79,17 @@ export const HISTORY_KEY = 'oog.workspace.history';
 /** The id a new game names to load the browser's workspace (`?mods=@workspace`). */
 export const WORKSPACE_MOD = '@workspace';
 
-/** A file of the workspace pack kept in the browser, as the content loader reads it (`mods/@workspace/<path>`). */
+/** A file of the workspace pack kept in the browser, as the content loader reads it (`mods/@workspace/<path>`); null
+ *  if there is none, or what is kept is not one (damaged). */
 export function workspaceFile(stored: string | null, path: string): Json | null {
   if (!stored) return null;
-  const pack = fromJSON(stored);
+  let pack: Json;
+
+  try {
+    pack = fromJSON(stored);
+  } catch {
+    return null;
+  }
 
   if (!isJsonObject(pack) || !isJsonObject(pack.manifest) || !isJsonObject(pack.files)) return null;
 

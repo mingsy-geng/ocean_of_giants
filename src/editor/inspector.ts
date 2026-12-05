@@ -53,7 +53,21 @@ export function schemaAt(root: TSchema, value: Json | undefined, path: string): 
 const itemName = (v: Json, i: number): string =>
   isJsonObject(v) && isString(v.id) ? v.id : isJsonObject(v) && isString(v.name) ? v.name : `${i + 1}`;
 
-/** A value as an input shows it. */
+/** A number typed in a field: none if it is empty or not a number. */
+function typed(e: Event): number | null {
+  const t = e.target instanceof HTMLInputElement ? e.target.value.trim() : '',
+    n = Number(t);
+
+  return t !== '' && Number.isFinite(n) ? n : null;
+}
+
+/** A field put back to the value it shows (what was typed in it was empty, or refused: drawn again, it would keep
+ *  the typing, its value being the same as it was drawn with). */
+function putBack(e: Event, value: Json | undefined): void {
+  if (e.target instanceof HTMLInputElement)
+    if (e.target.type === 'checkbox') e.target.checked = value === true;
+    else e.target.value = textOf(value);
+}
 
 export class Inspector {
   /** The sections open, by path. */
@@ -91,11 +105,15 @@ export class Inspector {
     return (ops, label) => this.editOn(t, ops, label);
   }
 
-  private setter(): (path: string, name: string, value: Json) => void {
+  /** Set a value: whether it was (refused, the window is drawn again with its note). */
+  private setter(): (path: string, name: string, value: Json) => boolean {
     const edit = this.editor();
 
     return (path, name, value) => {
-      if (edit([{ op: 'replace', path, value }], `set ${name}`)) this.redraw();
+      if (!edit([{ op: 'replace', path, value }], `set ${name}`)) return true;
+      this.redraw();
+
+      return false;
     };
   }
 
@@ -125,9 +143,9 @@ export class Inspector {
           step=${kind === 'Integer' ? '1' : 'any'}
           .value=${textOf(value)}
           @change=${(e: Event) => {
-            const n = Number(e.target instanceof HTMLInputElement ? e.target.value : NaN);
+            const n = typed(e);
 
-            if (Number.isFinite(n)) set(path, name, n);
+            if (n === null || !set(path, name, n)) putBack(e, value);
           }}
         />
       </label>`;
@@ -138,7 +156,7 @@ export class Inspector {
         <input
           .value=${textOf(value)}
           @change=${(e: Event) => {
-            if (e.target instanceof HTMLInputElement) set(path, name, e.target.value);
+            if (e.target instanceof HTMLInputElement && !set(path, name, e.target.value)) putBack(e, value);
           }}
         />
       </label>`;
@@ -150,7 +168,7 @@ export class Inspector {
           type="checkbox"
           .checked=${value === true}
           @change=${(e: Event) => {
-            if (e.target instanceof HTMLInputElement) set(path, name, e.target.checked);
+            if (e.target instanceof HTMLInputElement && !set(path, name, e.target.checked)) putBack(e, value);
           }}
         />
       </label>`;
@@ -168,7 +186,8 @@ export class Inspector {
           <span class="ed-k">${name}</span>
           <select
             @change=${(e: Event) => {
-              if (e.target instanceof HTMLSelectElement) set(path, name, fromJSON(e.target.value));
+              if (e.target instanceof HTMLSelectElement && !set(path, name, fromJSON(e.target.value)))
+                e.target.value = toJSON(value);
             }}
           >
             ${choices.map((c) => html`<option .value=${c} ?selected=${c === toJSON(value)}>${fromJSON(c)}</option>`)}
@@ -190,9 +209,9 @@ export class Inspector {
                   step="any"
                   .value=${textOf(value[i])}
                   @change=${(e: Event) => {
-                    const n = Number(e.target instanceof HTMLInputElement ? e.target.value : NaN);
+                    const n = typed(e);
 
-                    if (Number.isFinite(n)) set(`${path}/${i}`, `${name} ${i + 1}`, n);
+                    if (n === null || !set(`${path}/${i}`, `${name} ${i + 1}`, n)) putBack(e, value[i]);
                   }}
                 />`
               : html`<span>${toJSON(value[i])}</span>`,
@@ -220,6 +239,48 @@ export class Inspector {
         }}
       ></textarea>
     </label>`;
+  }
+
+  /** A table by key: its entries, each to take away, and a new one by its key. */
+  private record(item: TSchema, value: { [k: string]: Json }, path: string, name: string): View {
+    const edit = this.editor();
+
+    const add = (e: Event): void => {
+      const field = e.target instanceof Element ? e.target.closest('.ed-row')?.querySelector('input') : null,
+        k = field?.value.trim() ?? '';
+
+      if (!k || k in value) return;
+      edit(
+        [{ op: 'add', path: `${path}/${seg(k)}`, value: fromJSON(toJSON(Value.Create(item))) }],
+        `add ${k} to ${name}`,
+      );
+    };
+
+    return html`${Object.entries(value).flatMap(([k, v]) =>
+      k.startsWith('_')
+        ? []
+        : [
+            html`<div class="ed-item">
+                ${this.node(item, v, `${path}/${seg(k)}`, k)}
+                <button
+                  class="ed-del"
+                  title="Remove it"
+                  @click=${() => edit([{ op: 'remove', path: `${path}/${seg(k)}` }], `remove ${name} ${k}`)}
+                >
+                  ×
+                </button>
+              </div>`,
+          ],
+    )}
+      <div class="ed-row">
+        <input
+          placeholder="a new key"
+          @keydown=${(e: KeyboardEvent) => {
+            if (e.key === 'Enter') add(e);
+          }}
+        />
+        <button class="ed-add" @click=${add}>+ add</button>
+      </div>`;
   }
 
   /** A nested object, a list or a table: a section, drawn while it is open. */
@@ -277,11 +338,7 @@ export class Inspector {
         </button>`;
     } else if (isOpen && isJsonObject(value) && kind === 'Record') {
       const item = recordItem(s);
-      body = item
-        ? html`${Object.entries(value).flatMap(([k, v]) =>
-            k.startsWith('_') ? [] : [this.node(item, v, `${path}/${seg(k)}`, k)],
-          )}`
-        : nothing;
+      body = item ? this.record(item, value, path, name) : nothing;
     }
 
     const size = Array.isArray(value) ? ` (${value.length})` : '';

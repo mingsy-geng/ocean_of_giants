@@ -36,6 +36,9 @@ function setIn(cx: TabContext, at: string, key: string, value: Json, label: stri
   cx.edit('extra', ops, label);
 }
 
+/** The most tokens listed at once (a find narrows them). */
+const SHOWN = 60;
+
 function tokens(cx: TabContext): View {
   if (!NAMES.length) {
     void names().then(() => cx.render());
@@ -44,7 +47,8 @@ function tokens(cx: TabContext): View {
   }
 
   const theme = objectOf(objectOf(cx.host.read('extra')).theme),
-    shown = NAMES.filter((k) => !filter || k.includes(filter)).slice(0, 60);
+    found = NAMES.filter((k) => !filter || k.includes(filter)),
+    shown = found.slice(0, SHOWN);
 
   return html`<input
       placeholder="Find a token (ink, accent, site-…)"
@@ -69,7 +73,12 @@ function tokens(cx: TabContext): View {
         ${hex ? html`<input type="color" .value=${v} @change=${set} />` : nothing}
         <input .value=${v} @change=${set}
       /></label>`;
-    })}`;
+    })}
+    ${
+      found.length > shown.length
+        ? html`<small>${shown.length} of ${found.length} tokens shown: find one by its name for the rest</small>`
+        : nothing
+    }`;
 }
 
 export const lookTab: EditorTab = {

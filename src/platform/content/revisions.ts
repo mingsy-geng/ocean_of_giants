@@ -4,7 +4,7 @@
 // change is shared. Consumers watch the keys they derive from (`watch('maps', rebuild)`). Edits are JSON Patch (RFC
 // 6902: add, remove, replace, test) with their inverse made as they apply, for undo and for unloading.
 import type { TSchema } from '@sinclair/typebox';
-import { isJsonObject, issues, uncommented, type Json } from '../../kernel';
+import { isJsonObject, isNumber, issues, uncommented, type Json } from '../../kernel';
 
 export type PatchOp =
   | { op: 'add' | 'replace'; path: string; value: Json }
@@ -25,16 +25,66 @@ export type PatchResult = { ok: true; inverse: PatchOp[]; revision: Revision } |
 
 const unescape = (s: string): string => s.replace(/~1/g, '/').replace(/~0/g, '~');
 
-/** A JSON Pointer's segments ('/berths/2/lx' -> ['berths', '2', 'lx']). */
-export const pointer = (path: string): string[] => (path === '' ? [] : path.split('/').slice(1).map(unescape));
+/** A JSON Pointer's segments ('/berths/2/lx' -> ['berths', '2', 'lx']); a path that is not one (no leading '/')
+ *  throws, as RFC 6901 has it, rather than lose its first segment. */
+export const pointer = (path: string): string[] => {
+  if (path === '') return [];
 
-/** Apply ops to a copy of `doc`; returns the new value and the inverse ops (in the order to apply them), or why not. */
-export function applyPatch(doc: Json, ops: readonly PatchOp[]): { value: Json; inverse: PatchOp[] } | { why: string } {
+  if (!path.startsWith('/')) throw new Error(`'${path}' is not a JSON pointer: it starts with '/'`);
+
+  return path.split('/').slice(1).map(unescape);
+};
+
+/** An array's index as a pointer gives it: digits with no leading zero (RFC 6901), else NaN ('' is no index). */
+const indexOf = (s: string): number => (/^(0|[1-9][0-9]*)$/.test(s) ? Number(s) : NaN);
+
+/** The first number in `v` that JSON cannot hold (NaN, Infinity), by its path; null if there is none. */
+function unjson(v: Json, at = ''): string | null {
+  if (isNumber(v)) return Number.isFinite(v) ? null : at || '/';
+
+  if (Array.isArray(v)) {
+    for (let i = 0; i < v.length; i++) {
+      const bad = unjson(v[i] ?? null, `${at}/${i}`);
+
+      if (bad) return bad;
+    }
+  } else if (isJsonObject(v))
+    for (const [k, x] of Object.entries(v)) {
+      const bad = unjson(x, `${at}/${k}`);
+
+      if (bad) return bad;
+    }
+
+  return null;
+}
+
+/**
+ * Apply ops to a copy of `doc`; returns the new value and the inverse ops (in the order to apply them), or why not.
+ * `guard`: the inverse tests, before it undoes each op, that what the op wrote is still there, so an undo after
+ * another change to the same place (an edit made past the history) fails instead of undoing the wrong thing.
+ */
+export function applyPatch(
+  doc: Json,
+  ops: readonly PatchOp[],
+  guard = false,
+): { value: Json; inverse: PatchOp[] } | { why: string } {
   let root: Json = structuredClone(doc);
   const inverse: PatchOp[] = [];
 
   for (const op of ops) {
-    const segs = pointer(op.path);
+    let segs: string[];
+
+    try {
+      segs = pointer(op.path);
+    } catch (e) {
+      return { why: e instanceof Error ? e.message : String(e) };
+    }
+
+    if (op.op !== 'remove' && op.op !== 'test') {
+      const bad = unjson(op.value);
+
+      if (bad) return { why: `${op.path}: ${bad === '/' ? 'the value' : bad} is not a number JSON can hold` };
+    }
 
     if (!segs.length) {
       if (op.op === 'test') {
@@ -53,7 +103,7 @@ export function applyPatch(doc: Json, ops: readonly PatchOp[]): { value: Json; i
 
     for (const s of segs.slice(0, -1)) {
       const next: Json | undefined = Array.isArray(parent)
-        ? parent[Number(s)]
+        ? parent[indexOf(s)]
         : isJsonObject(parent)
           ? parent[s]
           : undefined;
@@ -63,13 +113,16 @@ export function applyPatch(doc: Json, ops: readonly PatchOp[]): { value: Json; i
     }
 
     if (Array.isArray(parent)) {
-      const i = last === '-' ? parent.length : Number(last);
+      const i = last === '-' ? parent.length : indexOf(last);
 
       if (!Number.isInteger(i) || i < 0 || i > parent.length) return { why: `${op.path}: no index ${last}` };
 
       if (op.op === 'add') {
+        const at = op.path.replace(/\/-$/, `/${i}`);
         parent.splice(i, 0, structuredClone(op.value));
-        inverse.unshift({ op: 'remove', path: op.path.replace(/\/-$/, `/${i}`) });
+        inverse.unshift({ op: 'remove', path: at });
+
+        if (guard) inverse.unshift({ op: 'test', path: at, value: structuredClone(op.value) });
       } else if (op.op === 'test') {
         if (JSON.stringify(parent[i]) !== JSON.stringify(op.value)) return { why: `test failed at ${op.path}` };
       } else if (i >= parent.length) return { why: `${op.path}: no index ${last}` };
@@ -79,6 +132,8 @@ export function applyPatch(doc: Json, ops: readonly PatchOp[]): { value: Json; i
       } else {
         inverse.unshift({ op: 'replace', path: op.path, value: parent[i] });
         parent[i] = structuredClone(op.value);
+
+        if (guard) inverse.unshift({ op: 'test', path: op.path, value: structuredClone(op.value) });
       }
     } else if (isJsonObject(parent)) {
       const had = last in parent,
@@ -94,6 +149,8 @@ export function applyPatch(doc: Json, ops: readonly PatchOp[]): { value: Json; i
         if (op.op === 'replace' && !had) return { why: `no ${op.path} to replace` };
         inverse.unshift(had ? { op: 'replace', path: op.path, value: was } : { op: 'remove', path: op.path });
         parent[last] = structuredClone(op.value);
+
+        if (guard) inverse.unshift({ op: 'test', path: op.path, value: structuredClone(op.value) });
       }
     } else return { why: `${op.path}: its parent is not an object or an array` };
   }
@@ -110,6 +167,9 @@ export interface ContentAccess {
   set(key: string, value: Json): void;
   /** The schema of a key's value, to check an edit. */
   schemaOf(key: string): TSchema | undefined;
+  /** What else is wrong with a key's new value (`before` is its value now), past its schema: what makes no sense,
+   *  or what the game cannot build from it. Why not, or null. */
+  check?(key: string, before: Json, after: Json): string | null;
 }
 
 /** The content and its revisions: its keys are swapped, never edited in place. */
@@ -129,13 +189,14 @@ export class ContentRevisions {
     return this.n;
   }
 
-  /** Apply a JSON Patch to one content key (paths within it); checked against the key's schema; watchers told. */
-  patch(key: string, ops: readonly PatchOp[], by = 'edit'): PatchResult {
+  /** Apply a JSON Patch to one content key (paths within it); checked against the key's schema and the game's own
+   *  check before anything changes; watchers told. `guard`: the inverse tests first (applyPatch). */
+  patch(key: string, ops: readonly PatchOp[], by = 'edit', guard = false): PatchResult {
     const before = this.access.get(key);
 
     if (before === undefined) return { ok: false, why: `no content key '${key}'` };
 
-    const r = applyPatch(before, ops);
+    const r = applyPatch(before, ops, guard);
 
     if ('why' in r) return { ok: false, why: `${key}: ${r.why}` };
 
@@ -147,6 +208,9 @@ export class ContentRevisions {
       if (found.length) return { ok: false, why: `${key} ${found.map((f) => `${f.path}: ${f.message}`).join('; ')}` };
     }
 
+    const wrong = this.access.check?.(key, before, r.value);
+
+    if (wrong) return { ok: false, why: `${key}: ${wrong}` };
     this.access.set(key, r.value);
 
     return {

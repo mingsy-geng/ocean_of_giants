@@ -28,6 +28,10 @@ const PICK_PX = 14;
 export class Gizmos {
   readonly group = new THREE.Group();
   private marks = new Map<string, THREE.Group>();
+  /** Each mark's material, and the colour token it wears unselected. */
+  private mats = new Map<string, { mat: THREE.MeshBasicMaterial; token: string }>();
+  /** The mark lit as selected, as last drawn. */
+  private lit: string | null = null;
   private drag: { h: MapHandle; to: P2 } | null = null;
   selected: string | null = null;
   private post = new THREE.CylinderGeometry(0.06, 0.06, 1, 6).translate(0, 0.5, 0);
@@ -61,11 +65,11 @@ export class Gizmos {
       if (!g) {
         g = new THREE.Group();
 
-        const mat = new THREE.MeshBasicMaterial({
-          color: colour(h.kind === 'harbour' ? 'highlight' : h.kind === 'site' ? 'accent' : 'accent-2'),
-          depthTest: false,
-          fog: false,
-        });
+        const token = h.kind === 'harbour' ? 'highlight' : h.kind === 'site' ? 'accent' : 'accent-2',
+          mat = new THREE.MeshBasicMaterial({ color: colour(token), depthTest: false, fog: false });
+
+        this.mats.set(h.id, { mat, token });
+        this.lit = null; // (drawn again: a new mark may be the selected one)
 
         g.add(new THREE.Mesh(this.post, mat), new THREE.Mesh(this.cap, mat));
         g.userData.noInk = true;
@@ -84,10 +88,12 @@ export class Gizmos {
       if (!seen.has(id)) {
         this.group.remove(g);
         this.marks.delete(id);
+        this.mats.get(id)?.mat.dispose();
+        this.mats.delete(id);
       }
   }
 
-  /** Each frame: the marks keep their size on screen; the selected one lit. */
+  /** Each frame: the marks keep their size on screen; the selected one lit (the chart's highlight) and bigger. */
   update(camDist: number): void {
     if (!this.on) return;
     const s = Math.max(20, camDist * 0.03);
@@ -96,6 +102,16 @@ export class Gizmos {
       const big = id === this.selected || g.userData.kind === 'harbour' ? 1.5 : g.userData.kind === 'coast' ? 0.7 : 1;
       g.scale.setScalar(s * big);
     }
+
+    if (this.lit === this.selected) return;
+
+    for (const id of [this.lit, this.selected]) {
+      const m = id === null ? undefined : this.mats.get(id);
+
+      m?.mat.color.set(colour(id === this.selected ? 'highlight' : m.token));
+    }
+
+    this.lit = this.selected;
   }
 
   private screen(p: P2, rect: DOMRect): { x: number; y: number } | null {
@@ -130,7 +146,13 @@ export class Gizmos {
     if (phase === 'down') {
       const h = this.hit(e);
 
-      if (!h) return false;
+      // (the open sea: nothing picked, as on the chart; the camera takes the drag)
+      if (!h) {
+        if (this.selected) this.host.pick(null);
+
+        return false;
+      }
+
       this.selected = h.id;
       this.host.pick(h);
       this.drag = { h, to: h.at };

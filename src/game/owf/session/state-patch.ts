@@ -18,6 +18,8 @@ type Target =
   | { kind: 'resource'; name: string; rest: string };
 
 function targetOf(path: string): Target | string {
+  if (!path.startsWith('/')) return `${path}: a path is a JSON pointer, from '/'`;
+
   const [root, a, b, ...more] = pointer(path),
     rest = more.length ? `/${more.map(escape).join('/')}` : '';
 

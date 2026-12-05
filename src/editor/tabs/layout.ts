@@ -24,15 +24,18 @@ const sitesOf = (custom: Record<string, Json>): DrawnSite[] =>
   });
 
 const cablesOf = (custom: Record<string, Json>): DrawnCable[] =>
-  (Array.isArray(custom.cables) ? custom.cables : []).flatMap((c) => {
+  (Array.isArray(custom.cables) ? custom.cables : []).map((c) => {
     const o = objectOf(c);
 
-    return isString(o.child) && isString(o.parent) ? [{ child: o.child, parent: o.parent }] : [];
+    // (kept in their places, a broken one too: an edit names a cable by its index)
+    return { child: isString(o.child) ? o.child : '', parent: isString(o.parent) ? o.parent : '' };
   });
 
 /** The farm as the scenario has it: its layout, and the drawn sites and cables if it is drawn. */
 interface DrawnFarm {
   custom: boolean;
+  /** A drawn farm is kept (the farm went back to its hex rings since). */
+  kept: boolean;
   sites: DrawnSite[];
   cables: DrawnCable[];
 }
@@ -41,14 +44,14 @@ function farmOf(cx: TabContext): DrawnFarm {
   const F = objectOf(objectOf(cx.host.read(cx.host.scenarioTarget())).farm),
     C = objectOf(F.custom);
 
-  return { custom: F.layout === 'custom', sites: sitesOf(C), cables: cablesOf(C) };
+  return { custom: F.layout === 'custom', kept: F.custom !== undefined, sites: sitesOf(C), cables: cablesOf(C) };
 }
 
 /** What a layout gets wrong: turbines too close, a cable that doesn't reach a substation. */
 export function layoutProblems(sites: readonly DrawnSite[], cables: readonly DrawnCable[], minGap: number): string[] {
   const out: string[] = [],
     ids = new Set(sites.map((s) => s.id)),
-    up = new Map(cables.map((c) => [c.child, c.parent]));
+    up = new Map(cables.flatMap((c) => (c.child && c.parent ? [[c.child, c.parent] as const] : [])));
 
   for (let i = 0; i < sites.length; i++)
     for (let j = i + 1; j < sites.length; j++) {
@@ -176,6 +179,14 @@ function drawn(cx: TabContext, sites: DrawnSite[], cables: DrawnCable[]): View {
                 const v = e.target.value,
                   k = cables.findIndex((c) => c.child === s.id);
 
+                // (no cable: its cable taken away, not one to nowhere)
+                if (!v) {
+                  if (k >= 0)
+                    cx.edit(target, [{ op: 'remove', path: `/farm/custom/cables/${k}` }], `${s.id}'s cable taken away`);
+
+                  return;
+                }
+
                 cx.edit(
                   target,
                   k < 0
@@ -227,8 +238,23 @@ export const layoutTab: EditorTab = {
         This scenario's farm is built as hex rings round the substation. Draw it by hand to move, add and take away
         turbines and choose their cables: the farm as it stands is copied as drawn (${now.sites.length} turbines).
       </p>
+      ${
+        f.kept
+          ? button({
+              label: `Back to the drawn farm (${f.sites.length} turbines)`,
+              title: 'The farm drawn before, as it was left',
+              click: () =>
+                cx.edit(
+                  target,
+                  [{ op: 'replace', path: '/farm/layout', value: 'custom' }],
+                  'the farm back to its drawing',
+                ),
+            })
+          : nothing
+      }
       ${button({
-        label: 'Draw this farm by hand',
+        label: f.kept ? 'Draw it afresh from the farm as built' : 'Draw this farm by hand',
+        title: f.kept ? 'The drawn farm is replaced by a copy of the farm as built (Undo brings it back)' : '',
         click: () =>
           cx.edit(
             target,
