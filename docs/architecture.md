@@ -390,7 +390,15 @@ It reports progress and can be cancelled. In the Chart Room (`src/agent/dev-time
 `months` runs month by month, and so does `until` (a `{ query, pointer, test }`: the Chart Room raises no events, and
 its months never reach another phase). Each turn clears the board's agenda and sits out a CfD round left open, so a
 run stops early when the board has something to answer (a choice, a deadline, the FID board, a CfD round open), and
-its result has the months run, the agenda and the titles of what passed on the way.
+its result has the months run, the agenda (each choice with its command) and the titles of what passed on the way.
+Each clock takes its own units and refuses the other's: months and turns in the Chart Room, hours (and `auto`) in the
+3D world, so a month asked of the 3D world is not an hour run.
+
+A refusal says what is wrong, against what was meant: a command's payload is checked against its schema, and against
+a union (a helm's `hold` or `port`, a campaign's setting by its key) the check names the member the payload was meant
+for and what it lacks (`kernel/schema.ts`, `issues`), or what it may be. An id that names nothing is refused by name,
+with the ids there are where they are few; a value past what the content allows (a strike over the CfD round's
+ceiling, a lidar record of 13 months) is refused, not cut to fit.
 
 There is no other way in: no call reaches past the registries and the store. `store.get` reads the plain data a save
 holds, never live objects; `state.patch` writes it through the schemas a load checks (like the other direct writes, it

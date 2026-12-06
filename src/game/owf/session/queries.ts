@@ -9,6 +9,7 @@ import { when } from '../../../libs/maritime/journal';
 import { summary } from '../construct/summary';
 import { books, turbineSites } from '../construct/helpers';
 import { reportCard } from '../operate/queries';
+import { operating } from './phase';
 
 type Q = QueryDef<SimContext>;
 
@@ -87,8 +88,16 @@ export const OPERATE_QUERIES = {
   reportCard: defineQuery(
     'reportCard',
     none,
-    "The operating year's report card: revenue, O&M, availability.",
-    (g: SimContext) => reportCard(g),
+    "The operating year's report card: revenue, O&M, availability (in operations: session.handover after the build, or an operate-* scenario).",
+    (g: SimContext) => {
+      // (construction has no operating year to report: its books are the `summary` and `books` queries)
+      if (!operating(g))
+        throw new Error(
+          "the report card is the operating year's: in construction, read `summary` or `books` (session.handover takes a farm from FID on to operations)",
+        );
+
+      return reportCard(g);
+    },
     Type.Object({
       from: S,
       to: S,

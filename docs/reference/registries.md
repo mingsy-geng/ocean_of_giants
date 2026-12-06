@@ -139,7 +139,7 @@ What the plugins registered: each entry's key, its owner (the plugin that regist
 - `summary` (owf.construct): The campaign so far: days, cost, storms, faults, first power.
 - `books` (owf.construct): The construction books: the ledger, the energy, the calls.
 - `sites` (owf.construct): Every turbine site and its stage.
-- `reportCard` (owf.operate): The operating year's report card: revenue, O&M, availability.
+- `reportCard` (owf.operate): The operating year's report card: revenue, O&M, availability (in operations: session.handover after the build, or an operate-* scenario).
 
 ## commands
 

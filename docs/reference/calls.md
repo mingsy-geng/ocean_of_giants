@@ -16,11 +16,11 @@ Arguments: object
 
 ### `command.dispatch` (play)
 
-Send a command ({ type, payload }); its result, or why not. inspect.describe('command', type) gives its schema.
+Send a command ({ type, payload }); its result, or why not. inspect.describe { kind: 'command', key: type } gives its schema. In the Chart Room the result has `said` too: what the board's people said of it as it happened (the lease round's envelopes, the CfD round's clearing, a survey ordered).
 
 Arguments: object
 - `type`: string
-- `payload` (optional): any
+- `payload` (optional): object — The command's fields, as an object (not a string of JSON); none for a command without (desk, apply).
 
 ### `command.list` (play)
 
@@ -40,7 +40,7 @@ Arguments: object
 
 ### `content.patch` (direct)
 
-Edit a content key (a JSON Patch within it), checked against its schema; logged; the world follows.
+Edit a content key (a JSON Patch within it), checked against its schema; logged; the world follows. Not in the editor's history, so it has no undo: editor.apply makes the same edit with an inverse, undone by editor.undo.
 
 Arguments: object
 - `key`: string
@@ -71,7 +71,7 @@ Arguments: object
 
 ### `editor.apply` (direct)
 
-An editor's edit ({ target: 'maps/north-sea-east', ops, label }): in the designer's history (marked as yours), undone like theirs.
+An editor's edit ({ target: 'maps/north-sea-east', ops, label }): in the designer's history (marked as yours), undone like theirs. Checked against the target's schema; a map's edit that makes an error (what the sim cannot sail or build) is refused, and its result has the map's `warnings` (what stands but makes no sense: a berth on land, the harbour off the shore).
 
 Arguments: object
 - `target`: string
@@ -100,7 +100,7 @@ Arguments: object
 
 ### `events.since` (observe)
 
-The events since a cursor (0: all kept, the last 2000), and the cursor to ask with next. The view's moments (`marine.surface`) are not kept.
+The session's events since a cursor (0: all kept, the last 2000), and the cursor to ask with next. A new session starts them afresh (its cursor runs on); a handover keeps them. The view's moments (`marine.surface`) are not kept.
 
 Arguments: object
 - `cursor` (optional): number
@@ -252,7 +252,7 @@ Arguments: object
 
 ### `script.run` (author)
 
-Run a TypeScript snippet once (development): its body gets { api, game, query, dispatch } and may return JSON. Its source is logged (.oog/scripts.jsonl). Target 'fork' or 'live'.
+Run a TypeScript snippet once (development): its body gets { api, game, query, dispatch } and may return JSON. Its types are stripped, not checked (module.check checks a module's). Its source is logged (.oog/scripts.jsonl). Target 'fork' (the default: module.load's headless fork, not the session you play) or 'live' (the target's game).
 
 Arguments: object
 - `source`: string
@@ -345,7 +345,7 @@ Arguments: object
 
 ### `time.advance` (play)
 
-Run the clock within a wall-clock budget (s); sends progress, can be cancelled. In the 3D world: some hours, or until a condition holds ({ event }, { phase }, or { query, pointer, test }); `auto` lets the dev autopilot answer the calls (GO at that chance or better). In the Chart Room: turns (board meetings, 1 if nothing is given: each runs the months until the board has something to hear, at most 18), months, or until a { query, pointer, test } holds (tested month by month). It stops early when the board has something to answer (a choice, a deadline, the FID board, a CfD round open: each turn clears the agenda), and its result has the months run, the board's agenda and the titles of what passed on the way.
+Run the clock within a wall-clock budget (s); sends progress, can be cancelled. In the 3D world: some hours, or until a condition holds ({ event }, { phase }, or { query, pointer, test }); `auto` lets the dev autopilot answer the calls (GO at that chance or better). In the Chart Room: turns (board meetings, 1 if nothing is given: each runs the months until the board has something to hear, at most 18), months, or until a { query, pointer, test } holds (tested month by month). It stops early when the board has something to answer (a choice, a deadline, the FID board, a CfD round open: each turn clears the agenda), and its result has the months run, the board's agenda (each choice with its command, `cmd`) and `passed`: the titles of the agenda items the board heard during the run and the run's next month cleared unseen (the agenda the last result showed, which you have seen, is not among them). The other phase's units (months or turns in the 3D world, hours or auto in the Chart Room) are refused.
 
 Arguments: object
 - `hours` (optional): number
@@ -365,7 +365,7 @@ Arguments: object
 
 ### `time.step` (play)
 
-Step the clock: substeps of 0.1 h in the 3D world; in the Chart Room, turns (board meetings: each runs the months until the board has something to hear, at most 18) or months. The Chart Room's result has the months run and the board's agenda.
+Step the clock: substeps of 0.1 h in the 3D world; in the Chart Room, turns (board meetings: each runs the months until the board has something to hear, at most 18) or months. The other phase's units are refused. The Chart Room's result has the months run and the board's agenda.
 
 Arguments: object
 - `substeps` (optional): number
@@ -480,7 +480,7 @@ Arguments: object
 
 ### `module.load` (author)
 
-Build a module and load it: into a fork (a headless session in oog: 'fork', the default) or into the target's game ('live').
+Build a module and load it: into a fork ('fork', the default) or into the target's game ('live'). The fork is a headless session in oog, made at the first call that needs it (with this call's `scenario` and `seed`, else 'whole-farm', seed 7, one ring of turbines) and kept between calls: a later `scenario` or `seed` does not remake it (module.fork { name: 'session.new', args } does).
 
 Arguments: object
 - `id`: string

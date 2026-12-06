@@ -172,7 +172,7 @@ const SPECS = [
   ],
   [
     'module.load',
-    "Build a module and load it: into a fork (a headless session in oog: 'fork', the default) or into the target's game ('live').",
+    "Build a module and load it: into a fork ('fork', the default) or into the target's game ('live'). The fork is a headless session in oog, made at the first call that needs it (with this call's `scenario` and `seed`, else 'whole-farm', seed 7, one ring of turbines) and kept between calls: a later `scenario` or `seed` does not remake it (module.fork { name: 'session.new', args } does).",
     {
       id: { type: 'string' },
       target: { type: 'string', enum: ['fork', 'live'] },
@@ -207,7 +207,7 @@ const SPECS = [
   ],
   [
     'script.run',
-    "Run a TypeScript snippet once (development): its body gets { api, game, query, dispatch } and may return JSON. Its source is logged (.oog/scripts.jsonl). Target 'fork' or 'live'.",
+    "Run a TypeScript snippet once (development): its body gets { api, game, query, dispatch } and may return JSON. Its types are stripped, not checked (module.check checks a module's). Its source is logged (.oog/scripts.jsonl). Target 'fork' (the default: module.load's headless fork, not the session you play) or 'live' (the target's game).",
     { source: { type: 'string' }, target: { type: 'string', enum: ['fork', 'live'] } },
     ['source'],
   ],
