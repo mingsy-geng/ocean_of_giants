@@ -5,7 +5,8 @@
 // Each is a Target: { call(name, args, { progress, signal, by }), close() }.
 import { build } from 'esbuild';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -72,12 +73,17 @@ export async function buildBundle(): Promise<void> {
   });
 }
 
-/** The host's bundle, imported: a fresh copy (after a build), or the one this process has (a worker's runs). */
+/** The host's bundle, imported: as it was last built (a build that changed it, a copy of its own), or the one this
+ *  process has (a worker's runs). */
 export async function importBundle(fresh = true): Promise<typeof AgentNode> {
-  const href = pathToFileURL(BUNDLE).href;
+  const href = pathToFileURL(BUNDLE).href,
+    // (by its content, not the clock: a module imported is never freed, so a new address for every headless target
+    // kept a whole engine for each, and a server checking module after module grew ~50 MB a check; a session's state
+    // is its own, not the engine module's, so targets of one build share it)
+    built = fresh ? createHash('sha1').update(readFileSync(BUNDLE)).digest('hex').slice(0, 16) : null;
 
   // SAFETY: the bundle is tools/agent-node.ts built by buildBundle (the caller builds it first)
-  return (await import(fresh ? `${href}?t=${Date.now()}` : href)) as typeof AgentNode;
+  return (await import(built ? `${href}?b=${built}` : href)) as typeof AgentNode;
 }
 
 /** The headless host: tools/agent-node.ts bundled for Node, then imported. */
@@ -378,8 +384,17 @@ async function drive({ port, W, H, level, dev, end }: Driven): Promise<Target> {
   return {
     call: async (name, args = {}, cx = {}) => {
       if (name === 'view.screenshot') {
+        // (a loading screen fading out, its work done, is waited out: a picture taken just after a session.new or an
+        // experience's launch showed it half gone over the page; one still loading is what the page shows)
         await send('Runtime.evaluate', {
-          expression: 'new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))',
+          expression: `new Promise((r) => {
+            const t0 = performance.now(),
+              tick = () =>
+                document.querySelector('#loading.done') && performance.now() - t0 < 2000
+                  ? setTimeout(tick, 50)
+                  : requestAnimationFrame(() => requestAnimationFrame(r));
+            tick();
+          })`,
           awaitPromise: true,
         });
 

@@ -41,6 +41,7 @@ import {
   COMPONENTS,
   passes,
   replayOf,
+  snapshotOf,
   runQuery,
   str,
   tick,
@@ -650,13 +651,12 @@ export function addCalls(host: EngineHost, w: World): void {
     call(
       'session.snapshot',
       'play',
-      "The session as a save holds it (its store, phase and seed) and its log's length.",
-      NoArgs,
-      () => {
-        const s = need(w.session(), NO_SESSION);
-
-        return plain({ phase: s.phase, seed: s.seed, state: s.snapshot(), log: s.log.entries.length });
-      },
+      "The session as a save holds it (its store, phase and seed) and its log's length. The whole store is large in the 3D world (100 KB and more, past what an MCP answer carries): `brief` gives its digest and each part's size, `path` one part (a JSON pointer in `state`: /resources/books, /components/crew/wtiv).",
+      Type.Object({
+        path: Type.Optional(Type.String()),
+        brief: Type.Optional(Type.Boolean()),
+      }),
+      (a) => snapshotOf(need(w.session(), NO_SESSION), objectOf(a)),
     ),
     call(
       'session.log',

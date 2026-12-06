@@ -184,7 +184,7 @@ export function makeHelp(hud: Hud): Panel & {
             hud.ctx.game().scenario,
             hud.ctx.game().content.operations.contract,
             auto
-              ? html`<button data-continue="1" title="Load the autosave">Continue: ${auto.clock}${auto.revenue === undefined ? `, ${auto.live}/${auto.sites} live` : `, ${eur(auto.revenue)} earned`}</button>`
+              ? html`<button data-continue="1" title="Load the autosave">Continue the saved game: ${auto.clock}${auto.revenue === undefined ? `, ${auto.live}/${auto.sites} live` : `, ${eur(auto.revenue)} earned`}</button>`
               : nothing,
             app.ways(),
           ),
@@ -234,7 +234,7 @@ export function makeHelp(hud: Hud): Panel & {
           : nothing
       }
       <p>${way.keys}</p>
-      <div class="cta"><button data-menu style="margin-right:auto" title="${first ? '' : 'The game is saved as you leave (the autosave)'}">${icon('main-menu')} Main menu</button>${first && auto ? html`<button data-continue="1" title="Load the autosave">Continue: ${auto.clock}, ${auto.live}/${auto.sites} live</button>` : nothing}<button data-start="1" class="on">${first ? 'Start the campaign' : 'Back to the sea'}</button></div>`,
+      <div class="cta"><button data-menu style="margin-right:auto" title="${first ? '' : 'The game is saved as you leave (the autosave)'}">${icon('main-menu')} Main menu</button>${first && auto ? html`<button data-continue="1" title="Load the autosave">Continue the saved game: ${auto.clock}, ${auto.live}/${auto.sites} live</button>` : nothing}<button data-start="1" class="on">${first ? 'Start the campaign' : 'Back to the sea'}</button></div>`,
       );
     },
   };

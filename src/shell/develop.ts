@@ -82,6 +82,10 @@ export class DevelopApp implements RoomHost {
   private kept = new Map<string, Ledger>();
   /** The log's entries the page has followed (a command that came another way, an agent's, is past them). */
   private heard = 0;
+  /** A command given since the page opened: the game is under way (the tour's offer goes, unanswered). */
+  private moved = false;
+  /** Take the tour's offer back, if it is up (it stayed over the cards for as long as no one clicked it). */
+  private withdrawOffer: (() => void) | null = null;
   /** The game's commands on their bus, and the log every one goes into. */
   session!: DevSession;
   /** The session the game belongs to: the shell carries it to the 3D world at FID. */
@@ -191,15 +195,15 @@ export class DevelopApp implements RoomHost {
     // has moved on)
     if (flag('tutorial')) this.later(() => this.tutorial(), 700);
     else if (!this.store.get(TOUR_KEY))
-      this.later(
-        () =>
-          offerTour(
-            () => this.tutorial(),
-            () => this.store.set(TOUR_KEY, '1'),
-            document.getElementById('cr-main'),
-          ),
-        900,
-      );
+      this.later(() => {
+        // (a game already under way, by the player or an agent's commands, is past the offer)
+        if (this.moved) return;
+        this.withdrawOffer = offerTour(
+          () => this.tutorial(),
+          () => this.store.set(TOUR_KEY, '1'),
+          document.getElementById('cr-main'),
+        );
+      }, 900);
   }
 
   /** Run something soon, unless this page has gone by then. */
@@ -354,6 +358,7 @@ export class DevelopApp implements RoomHost {
       r = this.session.bus.dispatch(c.type, c);
 
     this.heard = this.session.log.entries.length;
+    this.movedOn();
     this.L = null;
     this.kept.clear();
 
@@ -370,6 +375,13 @@ export class DevelopApp implements RoomHost {
     return r;
   }
 
+  /** The game under way: the tour's offer, if it is up, goes. */
+  private movedOn(): void {
+    this.moved = true;
+    this.withdrawOffer?.();
+    this.withdrawOffer = null;
+  }
+
   /** Commands that came another way (an agent's, over the protocol, straight to the session's bus): the page follows
    *  them as it does its own (the numbers afresh, the card each leads to, the save). */
   private followLog(): void {
@@ -379,6 +391,7 @@ export class DevelopApp implements RoomHost {
     this.heard = all.length;
 
     if (!fresh.length) return;
+    this.movedOn();
     this.L = null;
     this.kept.clear();
     this.save();
