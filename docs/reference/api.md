@@ -78,7 +78,7 @@ A mod's code imports only types from `@oog/api`; its factory is handed this obje
 
 ### SimPlugin.register({ game, reg, schedule, commands, events })
 
-A sim plugin registers here: `reg.roles`, `reg.stepTypes`, `reg.effects`, `reg.limitFns`, `reg.queries`, `reg.commands` (its own, run by `plugin.command`); `schedule.add({ id, order, run(ctx, dtH) })` (a system each substep; `cadence: 'turn'` for a turn); `events.on(type, fn)`. `game` is the game as a SimContext. `dispose(why)` is called with `'unload'` or `'reload'`.
+A sim plugin registers here: `reg.roles`, `reg.stepTypes`, `reg.effects`, `reg.limitFns`, `reg.queries`, `reg.commands` (its own, run by `plugin.command`); `schedule.add({ id, order, run(ctx, dtH) })` (a system each substep; `cadence: 'turn'` for a turn); `events.on(type, fn)`. `game` is the game as a SimContext. `dispose(why)` is called with `'unload'` or `'reload'`: what it registered here (the registries, the schedule, its event listeners) goes by itself; dispose takes back what it made otherwise (an entity it spawned, a timer).
 
 ### SimContext
 

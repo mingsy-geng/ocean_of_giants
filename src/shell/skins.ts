@@ -9,7 +9,7 @@ export const skinName = (id: string): string => SKINS.find((s) => s.id === id)?.
 import { applyTheme } from '../present/theme/theme';
 import type { Content } from '../game/owf/content';
 import { Settings, webStorage } from './persistence';
-import { PACK_DIRS } from '../platform/content';
+import { PACK_DIRS, packFile } from '../platform/content';
 
 const SKIN_SETTING = 'skin';
 
@@ -34,10 +34,28 @@ const read = async (url: string) => {
   return fromJSON(await r.text());
 };
 
+/** Whether the server has a file (a dev server answers a missing one with the page itself). */
+const has = async (url: string): Promise<boolean> => {
+  const r = await fetch(url);
+
+  return r.ok && !(r.headers.get('content-type') ?? '').includes('text/html');
+};
+
+/** Where a mod's skin is: its pack (mods/<id>/), or in development, a module not promoted yet, its scratch folder
+ *  (mods/.scratch/<id>/, module.scaffold's), so its author can wear it (`ui.skin { id: 'mod:<id>' }`) before
+ *  mods.promote. */
+async function located(id: string): Promise<string> {
+  const m = id.startsWith('mod:') ? id.slice('mod:'.length) : null;
+
+  if (!import.meta.env.DEV || !m || m.startsWith('.') || (await has(packFile('mods', `${m}/pack.json`)))) return id;
+
+  return (await has(packFile('mods', `.scratch/${m}/pack.json`))) ? `mod:.scratch/${m}` : id;
+}
+
 /** Wear a skin (and remember it when `remember`); the paper skin is the stylesheet's own, so it needs no fetch to
  *  start with, but switching back to it clears what another skin set. */
 export async function wearSkin(id: string, settings: Settings | null = null): Promise<void> {
-  applySkin(await loadSkin(read, PACK_DIRS.skins, id));
+  applySkin(await loadSkin(read, PACK_DIRS.skins, await located(id)));
   settings?.set(SKIN_SETTING, id);
 }
 

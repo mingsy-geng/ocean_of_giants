@@ -75,10 +75,15 @@ export function releasePackage(G: DevGame, id: PackageId): boolean {
   const st = G.s.packages.find((p) => p.id === id);
 
   if (!st || st.state !== 'reserved') return false;
+
+  const lost = st.deposit,
+    def = G.D.packages.find((p) => p.id === id);
+
   st.state = 'open';
-  G.s.spent.deposits -= st.deposit;
-  G.s.spent.forfeited = (G.s.spent.forfeited ?? 0) + st.deposit;
+  G.s.spent.deposits -= lost;
+  G.s.spent.forfeited = (G.s.spent.forfeited ?? 0) + lost;
   st.deposit = 0;
+  say(G, 'cfo', `${def?.name ?? id}: let go. Its deposit of €${(lost / 1e6).toFixed(1)}M is forfeit.`);
 
   return true;
 }
@@ -215,7 +220,7 @@ export function marketMonth(G: DevGame): void {
       addItem(G, {
         kind: 'trigger',
         who: 'cfo',
-        title: `${def.label} has moved ${(moved * 100).toFixed(1)}%`,
+        title: `${def.label}: ${moved >= 0 ? 'up' : 'down'} ${Math.abs(moved * 100).toFixed(1)}%`,
         text: `Your trigger: call me if ${def.label.toLowerCase()} moves ${Math.round(t.pct * 100)}%. The packages that follow it are on the Procurement Desk.`,
         choices: [],
       });

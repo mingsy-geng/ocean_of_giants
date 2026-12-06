@@ -14,6 +14,7 @@ import {
   valueAt,
   type Json,
   type JsonObject,
+  type Store,
   type StoreSnapshot,
 } from '../kernel';
 import { replayGameWithCode } from '../game/owf/session/replay';
@@ -329,6 +330,21 @@ function sorted(j: Json): Json {
   );
 }
 
+/** Each store with the resources the other has made: a resource is made the first time anything reads it, so a
+ *  page's view that reads one in its first frame (outside the log) makes it there and not in a replay. Made on the
+ *  other side too, it is its default: the same if the first side's is untouched, a difference if not. */
+function settleBoth(a: Store, b: Store): void {
+  for (const [from, to] of [
+    [a, b],
+    [b, a],
+  ] as const)
+    for (const name of Object.keys(from.snapshot().resources)) {
+      const k = from.keyOf(name);
+
+      if (k && 'init' in k && k.init && !to.hasResource(k)) to.resource(k);
+    }
+}
+
 /** The session replayed from its log on fresh content (the mods it started with, the code its log loads): the same
  *  state or not. */
 export async function replayOf(w: World, s: SessionLike): Promise<ReplayCheck> {
@@ -346,8 +362,9 @@ export async function replayOf(w: World, s: SessionLike): Promise<ReplayCheck> {
 
   // (a session from the lease replays as a session; a 3D game started on its own, as a game)
   if (!s.game || info?.pack !== undefined || (info && !isString(info.scenario))) {
-    const r = await replaySessionWithCode(fresh, s.seed, s.log, run, plugins),
-      same = settled(r) === settled(s);
+    const r = await replaySessionWithCode(fresh, s.seed, s.log, run, plugins);
+    settleBoth(r.store, s.store);
+    const same = settled(r) === settled(s);
 
     return { same, differs: same ? [] : differs(r.store.snapshot(), s.store.snapshot()) };
   }
@@ -360,6 +377,7 @@ export async function replayOf(w: World, s: SessionLike): Promise<ReplayCheck> {
   if (info) g.store.setResource(SESSION, info); // (the session's own record, which a bare game hasn't)
   g.store.resource(NOTICES);
   s.store.resource(NOTICES);
+  settleBoth(g.store, s.store);
 
   const a = g.store.snapshot(),
     b = s.store.snapshot(),

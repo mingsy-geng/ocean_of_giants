@@ -81,7 +81,7 @@ object
 
 ### `storm`
 
-object
+object — Construction's storm call: a storm past the limit (Hs) inside the forecast's lookahead. Its `choices` are the crews on it, each at its default; setStormChoice changes one, answerStorm sends it (a page holds its clock for it; a call not sent by the storm's start is sent then, as it stands). Operations call no storm: the desk rides them by its rules, a notice (key storm:<t>) saying so.
 - `start`: number
 - `end`: number
 - `peak`: number

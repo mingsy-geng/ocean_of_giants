@@ -9,7 +9,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { isJsonObject, isNumber, isString, objectOf, valueAt, type Json } from '../src/kernel/json.ts';
+import { isJsonObject, isNumber, isString, objectOf, valueAt, type Json, type JsonObject } from '../src/kernel/json.ts';
 import { packFile, type PACK_DIRS } from '../src/platform/content/folders.ts';
 import type { CallContext, Level } from '../src/agent/protocol.ts';
 import type * as AgentNode from './agent-node.ts';
@@ -382,7 +382,24 @@ async function drive({ port, W, H, level, dev, end }: Driven): Promise<Target> {
           expression: 'new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))',
           awaitPromise: true,
         });
-        const shot = await send('Page.captureScreenshot', { format: 'png' });
+
+        // a size asked for: the page scaled to fit it, its shape kept (the page itself stays at --size)
+        const want = objectOf(args),
+          w = isNumber(want.width) && want.width > 0 ? want.width : null,
+          h = isNumber(want.height) && want.height > 0 ? want.height : null;
+
+        let clip: JsonObject | undefined;
+
+        if (w || h) {
+          const m = await send('Page.getLayoutMetrics', {}),
+            vw = Number(valueAt(m, '/result/cssVisualViewport/clientWidth') ?? 0),
+            vh = Number(valueAt(m, '/result/cssVisualViewport/clientHeight') ?? 0),
+            scale = Math.min(w ? w / vw : Infinity, h ? h / vh : Infinity);
+
+          if (vw > 0 && vh > 0 && Number.isFinite(scale)) clip = { x: 0, y: 0, width: vw, height: vh, scale };
+        }
+
+        const shot = await send('Page.captureScreenshot', clip ? { format: 'png', clip } : { format: 'png' });
 
         return { mime: 'image/png', data: valueAt(shot, '/result/data') ?? null };
       }

@@ -22,5 +22,6 @@ export function toggleLens(app: App, name: string): void {
   } else if (own) L[own] = !L[own];
   else if (app.present.render.lenses.has(name)) {
     if (!mine.delete(name)) mine.add(name);
-  } else throw new Error(`no lens '${name}'`);
+  } else
+    throw new Error(`no lens '${name}' (${[...LENS_NAMES, 'sea', ...app.present.render.lenses.keys()].join(', ')})`);
 }

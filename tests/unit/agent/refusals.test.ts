@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { EngineHost } from '../../../src/agent/protocol';
 import { addCalls } from '../../../src/agent/calls';
-import { HeadlessWorld } from '../../../src/agent/world';
+import { HeadlessWorld, gameOf } from '../../../src/agent/world';
+import { PILING } from '../../../src/game/owf/construct/state';
 import { isJsonObject, isNumber, isString, valueAt, type Json, type JsonObject } from '../../../src/kernel';
 import { freshContent } from '../../helpers/content';
 
@@ -88,15 +89,13 @@ describe('commands: their payloads, their ids, their unions', () => {
     const h = await host('whole-farm'),
       crew = await aCrew(h);
 
-    expect(await why(h, 'helm', { crew, helm: { kind: 'hold', x: 1 } })).toBe(
-      'helm: /helm/z Expected required property',
-    );
+    expect(await why(h, 'helm', { crew, helm: { kind: 'hold', x: 1 } })).toBe('helm: /helm/z Missing (required)');
     expect(await why(h, 'helm', { crew, helm: { kind: 'dock' } })).toBe(
       "helm: /helm/kind Expected one of 'hold', 'port'",
     );
     expect(await why(h, 'helm', { crew, helm: 'port' })).toBe('helm: /helm Expected an object or null');
     expect(await why(h, 'setOrder', { crew, order: { goAt: 0.7 } })).toBe(
-      'setOrder: /order/waitBelow Expected required property',
+      'setOrder: /order/waitBelow Missing (required)',
     );
     expect(await why(h, 'order', { crew, site: 'T1', mode: 'later' })).toBe(
       "order: /mode Expected one of 'next', 'queue'",
@@ -105,6 +104,29 @@ describe('commands: their payloads, their ids, their unions', () => {
       /^setCampaign: \/key Expected one of 'serviceStart', 'drones', 'serviceOrder', .*'repairAt'$/,
     );
     expect(await why(h, 'setCampaign', { key: 'fly', value: 1 })).toBe('setCampaign: /value Expected boolean');
+  });
+
+  it('names a field not taken, in words a reader knows (not "Expected never")', async () => {
+    const h = await host('whole-farm');
+
+    expect(await why(h, 'answerStorm', { x: 1 })).toBe('answerStorm: /x Unexpected property (none is taken here)');
+  });
+
+  it('replays the same when a read made a resource the log never touched (a page view reads one in its first frame)', async () => {
+    const w = new HeadlessWorld(() => freshContent()),
+      h = new EngineHost('direct');
+
+    addCalls(h, w);
+    await h.call('session.new', { scenario: 'whole-farm', seed: 7, rings: 1 });
+
+    const store = gameOf(w)?.store;
+
+    expect(store?.hasResource(PILING)).toBe(false);
+    store?.resource(PILING); // (made by the read alone, at its default)
+    expect(await h.call('session.replay', {})).toMatchObject({ same: true });
+
+    if (store) store.resource(PILING).pileNo = 5; // (changed: a difference all the same)
+    expect(await h.call('session.replay', {})).toMatchObject({ same: false, differs: ['resource piling'] });
   });
 
   it('documents every command of the 3D world', async () => {

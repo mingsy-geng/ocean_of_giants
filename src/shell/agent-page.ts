@@ -9,14 +9,14 @@
 import { EngineHost, HostError, levelRank, LEVELS, type Level } from '../agent/protocol';
 import './agent.css';
 import { addCalls } from '../agent/calls';
-import type { ModsPort, NewSession, PagePorts, Phase, SessionLike, World } from '../agent/world';
-import { runScript, type Script } from '../agent/code';
+import type { InlinePack, ModsPort, NewSession, PagePorts, Phase, SessionLike, World } from '../agent/world';
+import { packData, runScript, type Script } from '../agent/code';
 import { importModule, startMods } from './mod-manager';
 import type { SimPlugin } from '../game/owf/session/game';
 import { manifestOf } from '../platform/content';
 import { Director, directorBeats, experienceFrom, launch } from './experience';
 import type { Content } from '../game/owf/content';
-import { isJsonObject, isString, plain, textOf, type Json, type JsonObject } from '../kernel';
+import { isJsonObject, plain, textOf, type Json, type JsonObject } from '../kernel';
 import { SEASONS } from './modes/setup';
 
 /** A string field of a message as text. */
@@ -27,7 +27,10 @@ import { DevelopApp } from './develop';
 import type { Shell } from './shell';
 import { nextFrame } from '../present/lifecycle';
 import { viewShare } from './view-share';
-import { wornSkin } from '../present/theme/skin';
+import { SKINS, wornSkin } from '../present/theme/skin';
+import { CREW, VESSEL } from '../libs/maritime/components';
+import { LENS_NAMES } from '../present/ui/context';
+import { books } from '../game/owf/construct/helpers';
 
 declare global {
   interface Window {
@@ -69,6 +72,10 @@ export class PageWorld implements World {
   /** The director playing on the page, if one is. */
   private directing: Director | null = null;
   private pristine: Content | null = null;
+  /** The modules given whole (module.load live, mods.load), by id: a new session's app takes them too. */
+  private inline = new Map<string, InlinePack>();
+  /** The app they were last loaded into. */
+  private carriedTo: App | DevelopApp | null = null;
   readonly page: PagePorts;
 
   readonly mods: ModsPort;
@@ -94,18 +101,43 @@ export class PageWorld implements World {
         ),
       load: async (p) => {
         const manifest = manifestOf(p.manifest, 'the module'),
-          data = new Map<string, Json>();
+          data = packData(manifest, p.files),
+          a = app();
 
-        for (const [key, path] of Object.entries(manifest.files))
-          if (isString(path) && p.files[path] !== undefined) data.set(key, p.files[path]);
-
-        const m = await app().mods.loadInline(manifest, data, p.code);
+        const m = await a.mods.loadInline(manifest, data, p.code);
+        this.inline.set(manifest.id, p);
+        this.carriedTo = a;
 
         return plain({ id: m.id, plugins: (m.plugin?.sim ?? []).map((s) => s.id), keys: [...data.keys()] });
       },
       fromUrl: async (url) => plain({ id: (await app().mods.load(url)).id }),
       reload: (id) => app().mods.reload(id),
-      unload: (id) => app().mods.unload(id),
+      unload: (id) => {
+        const a = app();
+
+        if (!a.mods.loaded.has(id))
+          throw new Error(`no mod '${id}' is loaded (${[...a.mods.loaded.keys()].join(', ') || 'none is'})`);
+        a.mods.unload(id);
+        this.inline.delete(id);
+      },
+      // a new session is a new app (the shell swapped it): the modules given whole go into it too
+      carry: async () => {
+        const a = this.act(),
+          ids = [...this.inline.keys()];
+
+        if (!ids.length || a === this.carriedTo) return { carried: [], waiting: [] };
+
+        if (!(a instanceof App)) return { carried: [], waiting: ids };
+        this.carriedTo = a;
+
+        for (const p of this.inline.values()) {
+          const manifest = manifestOf(p.manifest, 'the module');
+
+          if (!a.mods.loaded.has(manifest.id)) await a.mods.loadInline(manifest, packData(manifest, p.files), p.code);
+        }
+
+        return { carried: ids, waiting: [] };
+      },
       logs: (id) => app().mods.logs.get(id) ?? [],
       exec: async (code) => {
         const m = await importModule(code);
@@ -196,14 +228,22 @@ export class PageWorld implements World {
     const s = this.session(),
       m = this.modIds.length ? `&mods=${this.modIds.join(',')}` : '';
 
-    if (!s) throw new Error('no session');
+    if (!s) throw new Error('no session: session.new first');
     const next: Phase = s.phase === 'develop' ? 'construct' : 'operate';
+
+    // (as the headless session's handover: an unbuilt farm stays, the page not left for an operations page)
+    if (s.phase === 'construct' && s.game && !books(s.game).done)
+      throw new Error('the farm is not built yet: books /done is false (time.advance until it is, then hand over)');
+
     await this.shell.open(
       next === 'construct' ? `?pack=build&play&paused${m}` : `?mode=operate&pack=check&play&paused${m}`,
       true,
     );
 
-    if (this.session()?.phase !== next) throw new Error(`the session did not hand over to ${next} (is it ready?)`);
+    if (this.session()?.phase !== next)
+      throw new Error(
+        `the session did not hand over to ${next} (${next === 'construct' ? "is FID's Go given? `readiness`, then `fid`" : 'is the farm built?'})`,
+      );
   }
 
   private ports(): PagePorts {
@@ -250,6 +290,9 @@ export class PageWorld implements World {
             },
             selected: a.sel,
             panels: open,
+            // what plays on the page: a director's beats (director.play), an experience (experience.launch)
+            director: this.directing?.state() ?? null,
+            experience: new URLSearchParams(location.search).get('experience'),
           });
         }
 
@@ -261,7 +304,7 @@ export class PageWorld implements World {
           c = a.camera;
 
         if (o.follow) {
-          a.lookAt(o.follow);
+          a.lookAt(vesselId(a, o.follow));
 
           return;
         }
@@ -275,21 +318,47 @@ export class PageWorld implements World {
         if (o.pitch !== undefined) view.pitch = o.pitch;
         c.jumpTo(o.x ?? c.goal.target.x, o.z ?? c.goal.target.z, view);
       },
-      lens: (name) => {
-        // (the built-in lenses, `sea`, and any a plugin adds: render.lenses)
-        this.app().setLens(name);
+      lens: (name, on) => {
+        // (the built-in lenses, `sea`, and any a plugin adds: render.lenses); the app's own switch toggles, so a lens
+        // already as asked is left
+        const a = this.app(),
+          own = LENS_NAMES.find((n) => n === name),
+          now = own ? a.lens[own] : a.pluginLenses().find((l) => l.id === name)?.on;
+
+        if (name === 'sea' || now === undefined || now !== on) a.setLens(name);
       },
       panel: (id, open) => {
-        const el = document.getElementById(id);
+        const el = document.getElementById(id),
+          a = this.act();
 
-        if (!el) throw new Error(`no panel '${id}' on the page`);
+        if (!el) {
+          const ids = Array.from(document.querySelectorAll<HTMLElement>('.paper[id]'))
+            .filter((e) => e.dataset.keep !== 'page')
+            .map((e) => e.id);
+
+          throw new Error(`no panel '${id}' on the page (${ids.join(', ') || 'none'})`);
+        }
 
         // the page's own (the agent badge and its Revoke) can't be hidden by an agent
         if (el.dataset.keep === 'page') throw new Error(`'${id}' is the page's, not a panel`);
+
+        // the Chart Room's card is the room's: it draws the one its state names (hidden here, the next draw showed
+        // it again), so it closes through the room
+        if (a instanceof DevelopApp && id === 'cr-card' && !open) {
+          a.room.openCard(null);
+
+          return;
+        }
+
         el.classList.toggle('hidden', !open);
       },
       skin: async (id) => {
         const a = this.shell.activity;
+
+        if (!SKINS.some((k) => k.id === id) && !/^mod:[a-z0-9][a-z0-9.-]*$/.test(id))
+          throw new Error(
+            `no skin '${id}' (the game's: ${SKINS.map((k) => k.id).join(', ')}; a mod's or a module's: mod:<its id>)`,
+          );
 
         if (a?.setSkin) await a.setSkin(id);
         else {
@@ -303,7 +372,11 @@ export class PageWorld implements World {
         if (fn) fn(new KeyboardEvent('keydown'));
         else dispatchEvent(new KeyboardEvent('keydown', { key: keyOf(this.app(), name) }));
       },
-      pick: (entity) => this.app().select(entity, false),
+      pick: (entity) => {
+        const a = this.app();
+
+        a.select(entity === null ? null : vesselId(a, entity), false);
+      },
       experience: async (m) => {
         const exp = experienceFrom(m);
 
@@ -348,10 +421,28 @@ export class PageWorld implements World {
 }
 
 /** The key an action is bound to (for a built-in action without a plugin's handler). */
+/** A vessel's id (a crew and her boat: what the card and the camera take), or why not, before anything takes it (a
+ *  card that took an id naming nothing threw at every frame after). */
+function vesselId(app: App, id: string): string {
+  const s = app.game.store;
+
+  if (s.has(id, CREW) && s.has(id, VESSEL)) return id;
+
+  throw new Error(
+    `no vessel '${id}' (the vessels: ${s
+      .ids(CREW)
+      .filter((v) => s.has(v, VESSEL))
+      .join(', ')})`,
+  );
+}
+
 function keyOf(app: App, action: string): string {
   const key = Object.entries(app.present.keyMap()).find(([, a]) => a === action)?.[0];
 
-  if (!key) throw new Error(`no key does '${action}'`);
+  if (!key)
+    throw new Error(
+      `no key does '${action}' (${[...new Set([...app.present.actions.keys(), ...Object.values(app.present.keyMap())])].join(', ')})`,
+    );
 
   return key.replace(/^(ctrl|shift)\+/, '');
 }

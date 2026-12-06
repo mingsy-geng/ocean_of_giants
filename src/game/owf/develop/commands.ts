@@ -74,13 +74,22 @@ function blueprint(G: DevGame, c: Of<'blueprint'>): DevResult {
     s.blueprints.push({ name: c.name || `Blueprint ${s.blueprints.length + 1}`, design: s.design });
 
     if (s.blueprints.length > 6) s.blueprints.shift();
-  } else if (c.op === 'load') {
-    const b = s.blueprints[c.i],
-      why = frozen(G);
+
+    return yes;
+  }
+
+  const n = s.blueprints.length;
+
+  if (c.i === undefined) return no(`${c.op} which: \`i\`, its place in state's \`blueprints\` (0 the oldest)`);
+
+  const b = s.blueprints[c.i];
+
+  if (!b) return no(`no blueprint ${c.i} (${n ? `there are ${n}: 0 to ${n - 1}` : 'none is kept'})`);
+
+  if (c.op === 'load') {
+    const why = frozen(G);
 
     if (why) return no(why);
-
-    if (!b) return no('no such blueprint');
     s.design = b.design;
   } else s.blueprints.splice(c.i, 1);
 
@@ -167,10 +176,18 @@ function contest(G: DevGame, c: Of<'contest'>): DevResult {
   return yes;
 }
 
-function cfdBid(G: DevGame, c: Of<'cfdBid'>): DevResult {
-  if (G.s.cfd.open == null) return no('no round is open');
+/** What settled the revenue, for a refusal: a PPA or a CfD, at its price. */
+const settledBy = (G: DevGame): string => {
+  const w = G.s.cfd.won;
 
-  if (G.s.cfd.won) return no('the revenue is settled');
+  return !w ? '' : G.s.cfd.ppa ? `a corporate PPA at €${w.strike}` : `a CfD at €${w.strike}`;
+};
+
+function cfdBid(G: DevGame, c: Of<'cfdBid'>): DevResult {
+  // (settled first: a PPA shuts the round's door too, and "no round is open" hid why)
+  if (G.s.cfd.won) return no(`the revenue is settled: ${settledBy(G)}`);
+
+  if (G.s.cfd.open == null) return no('no round is open');
 
   // a strike is a price: above nothing, and a number (none: the round sat out)
   if (c.strike !== null && !(Number.isFinite(c.strike) && c.strike > 0)) return no('a strike is a price over €0');
@@ -184,7 +201,7 @@ function cfdBid(G: DevGame, c: Of<'cfdBid'>): DevResult {
 }
 
 function ppa(G: DevGame): DevResult {
-  if (G.s.cfd.won) return no('the revenue is settled');
+  if (G.s.cfd.won) return no(`the revenue is settled: ${settledBy(G)}`);
   signPpa(G);
 
   return yes;
@@ -289,8 +306,22 @@ export function devCommand(G: DevGame, c: DevCommand): DevResult {
       return leaseBid(G, c);
     case 'survey':
       return survey(G, c);
-    case 'envelope':
-      return setEnvelope(G, c.envelope) ? yes : no('the envelope is fixed once applied for');
+    case 'envelope': {
+      const e = c.envelope,
+        ids = G.D.turbines.map((t) => t.id),
+        unknown = e.models.filter((m) => !ids.includes(m));
+
+      if (!e.models.length) return no(`the envelope names a turbine model at least (${ids.join(', ')})`);
+
+      if (unknown.length) return no(`no turbine model ${unknown.map((m) => `'${m}'`).join(', ')} (${ids.join(', ')})`);
+
+      if (!(e.maxTip > 0)) return no('maxTip: the highest tip (m), over 0');
+
+      if (!(e.maxTurbines >= 1)) return no('maxTurbines: one at least');
+
+      return setEnvelope(G, e) ? yes : no('the envelope is fixed once applied for');
+    }
+
     case 'apply':
       return apply(G);
     case 'mitigate':
@@ -304,6 +335,14 @@ export function devCommand(G: DevGame, c: DevCommand): DevResult {
     case 'cfdBid':
       return cfdBid(G, c);
     case 'partner':
+      // (only when the board asks: before, a partner's money came cheap whenever wanted)
+      if ((G.s.overBudget ?? 0) >= 3) return no('a partner is already in');
+
+      if (G.s.overBudget !== 2)
+        return no(
+          "only when the board asks for one: a quarter over the development budget (state's `budget`, `overBudget`)",
+        );
+
       return bringPartner(G) ? yes : no('a partner is already in');
     case 'ppa':
       return ppa(G);

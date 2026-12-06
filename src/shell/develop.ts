@@ -80,6 +80,8 @@ export class DevelopApp implements RoomHost {
   room!: ChartRoom;
   private L: Ledger | null = null;
   private kept = new Map<string, Ledger>();
+  /** The log's entries the page has followed (a command that came another way, an agent's, is past them). */
+  private heard = 0;
   /** The game's commands on their bus, and the log every one goes into. */
   session!: DevSession;
   /** The session the game belongs to: the shell carries it to the 3D world at FID. */
@@ -141,6 +143,7 @@ export class DevelopApp implements RoomHost {
 
     if (!this.owf.dev) throw new Error('the session has no development game');
     this.session = this.owf.dev;
+    this.heard = this.session.log.entries.length;
     this.G = this.session.G;
     this.startDesign = this.G.s.design;
     exposeChartRoom(this);
@@ -163,7 +166,10 @@ export class DevelopApp implements RoomHost {
     watchPalette(() => this.room.refresh(false), this.life.signal); // the chart's canvas redraws in a new skin
     window.oogChartRoom = this;
     addEventListener('pagehide', () => this.save(), { signal: this.life.signal });
-    frames.add((t) => this.room.frame(t), this.life.signal);
+    frames.add((t) => {
+      this.followLog();
+      this.room.frame(t);
+    }, this.life.signal);
     this.loading.done();
     this.music.start();
     this.soundPanel = new SoundPanel(
@@ -347,6 +353,7 @@ export class DevelopApp implements RoomHost {
       before = c.type === 'design' || !this.room ? null : this.ledger(),
       r = this.session.bus.dispatch(c.type, c);
 
+    this.heard = this.session.log.entries.length;
     this.L = null;
     this.kept.clear();
 
@@ -361,6 +368,22 @@ export class DevelopApp implements RoomHost {
     }
 
     return r;
+  }
+
+  /** Commands that came another way (an agent's, over the protocol, straight to the session's bus): the page follows
+   *  them as it does its own (the numbers afresh, the card each leads to, the save). */
+  private followLog(): void {
+    const all = this.session.log.entries,
+      fresh = all.slice(Math.min(this.heard, all.length));
+
+    this.heard = all.length;
+
+    if (!fresh.length) return;
+    this.L = null;
+    this.kept.clear();
+    this.save();
+
+    for (const e of fresh) if (e.k === 'cmd' && conforms(DevCommand, e.payload)) this.room.follow(e.payload);
   }
 
   draw(d: Design, label: string): void {

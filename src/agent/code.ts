@@ -4,8 +4,8 @@
 // moment (`codeRunner`). A script's own commands and steps aren't logged apart from it: the replay runs the script,
 // which makes them again. The headless world loads its mods with this; a page loads them through its mod manager
 // (the panels too), which logs the same entries, and replays with this (the sim's side only).
-import { isJsonObject, isString, plain, type Json, type SessionLog } from '../kernel';
-import { manifestOf, type PackManifest } from '../platform/content';
+import { isJsonObject, isString, plain, type Json, type JsonObject, type SessionLog } from '../kernel';
+import { fileList, manifestOf, type PackManifest } from '../platform/content';
 import type { Game } from '../game/owf/session/game';
 import type { CodeRunner } from '../game/owf/session/replay';
 import { oogApi, type ModFactory } from '../shell/mod-api';
@@ -24,6 +24,8 @@ interface Loaded {
   before: Map<string, Json>;
   name: string;
   version: string;
+  /** Its pack as it was loaded: a new session's game takes it again (carry). */
+  pack: InlinePack;
 }
 
 /** A pack as its body in the log. */
@@ -37,12 +39,27 @@ export function packOf(body: Json | null): InlinePack {
   return { manifest: body.manifest ?? null, files: body.files, code: isString(code) ? code : null };
 }
 
-/** A pack's data by its content key (its manifest's files, read from the pack's files by path). */
+/** A pack's data by its content key (its manifest's files, read from the pack's files by path); a key of a collection
+ *  by id (`scenarios`, `maps`: `{ id: path }`) as the loader merges it, `{ id: data }`. */
 export function packData(manifest: PackManifest, files: Record<string, Json>): Map<string, Json> {
   const data = new Map<string, Json>();
 
-  for (const [key, path] of Object.entries(manifest.files))
-    if (isString(path) && files[path] !== undefined) data.set(key, files[path]);
+  for (const [key, path, id] of fileList(manifest)) {
+    const v = files[path];
+
+    if (v === undefined) continue;
+
+    if (id === null) {
+      data.set(key, v);
+      continue;
+    }
+
+    const t = data.get(key),
+      table: JsonObject = isJsonObject(t) ? { ...t } : {};
+
+    table[id] = v;
+    data.set(key, table);
+  }
 
   return data;
 }
@@ -53,7 +70,32 @@ export class GameCode {
   /** Each mod's own log (`api.log`), the last 200 lines. */
   readonly logs = new Map<string, string[]>();
 
+  /** The game the loaded mods are in. */
+  private game: Game | null = null;
+  /** Mods loaded before a session without a 3D world (the Chart Room): its next game takes them. */
+  private waiting: InlinePack[] = [];
+
   constructor(private readonly importer: Importer) {}
+
+  /** A new game (a new session's, or the next phase's): the mods loaded go into it too, each loaded afresh and logged
+   *  in its log, so a module tried in one session is there in the next (as `mods.list` says). A session with no 3D
+   *  world keeps them waiting for its first. The ids carried, and those waiting. */
+  async carry(g: Game | null): Promise<{ carried: string[]; waiting: string[] }> {
+    if (g && g === this.game) return { carried: [], waiting: [] };
+
+    const packs = [...[...this.loaded.values()].map((m) => m.pack), ...this.waiting],
+      ids = packs.map((p) => manifestOf(p.manifest, 'the module').id);
+
+    this.loaded.clear();
+    this.game = g;
+    this.waiting = g ? [] : packs;
+
+    if (!g) return { carried: [], waiting: ids };
+
+    for (const p of packs) await this.load(g, p);
+
+    return { carried: ids, waiting: [] };
+  }
 
   private say(id: string, what: readonly (string | number | boolean | null)[]): void {
     const lines = this.logs.get(id) ?? [];
@@ -88,7 +130,8 @@ export class GameCode {
 
     for (const s of plugin?.sim ?? []) g.plugins.reloadSync(s, g.pluginApi());
 
-    this.loaded.set(manifest.id, { plugin, before, name: manifest.name, version: manifest.version });
+    this.loaded.set(manifest.id, { plugin, before, name: manifest.name, version: manifest.version, pack: p });
+    this.game = g;
     g.log.code('load', manifest.id, packBody(p));
 
     return plain({ id: manifest.id, plugins: (plugin?.sim ?? []).map((s) => s.id), keys: [...data.keys()] });
@@ -115,7 +158,7 @@ export class GameCode {
 
     for (const s of plugin?.sim ?? []) g.plugins.reloadSync(s, g.pluginApi());
 
-    this.loaded.set(manifest.id, { plugin, before, name: manifest.name, version: manifest.version });
+    this.loaded.set(manifest.id, { plugin, before, name: manifest.name, version: manifest.version, pack: p });
     g.log.code('reload', manifest.id, packBody(p));
 
     return plain({ id: manifest.id, plugins: [...now], keys: [...data.keys()] });
@@ -134,9 +177,14 @@ export class GameCode {
   }
 
   list(): Json {
-    return plain(
-      [...this.loaded].map(([id, m]) => ({ id, name: m.name, version: m.version, code: m.plugin !== null })),
-    );
+    return plain([
+      ...[...this.loaded].map(([id, m]) => ({ id, name: m.name, version: m.version, code: m.plugin !== null })),
+      ...this.waiting.map((p) => {
+        const m = manifestOf(p.manifest, 'the module');
+
+        return { id: m.id, name: m.name, version: m.version, code: p.code !== null, waiting: 'for a 3D world' };
+      }),
+    ]);
   }
 
   /** Run a script's built module once, logged (by its hash) in the game's log. */

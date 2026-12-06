@@ -56,14 +56,14 @@ Arguments: object
 
 ### `director.play` (play)
 
-Play beats with the director (the experience schema's beats: a cut, a camera, lenses, a caption, seconds, a rate).
+Play beats with the director (the experience schema's beats: a cut, a camera, lenses, a caption, seconds, a rate). It runs the game's clock itself while the beats play (at a beat's rate, the calls answered by the auto-pilot), whatever the page's own clock says; view.state's `director` says where it is.
 
 Arguments: object
 - `beats`: array of items
 
 ### `director.stop` (play)
 
-Stop the director.
+Stop the director: the view stays as its last beat left it (the lenses, the camera): ui.lens and ui.camera set them again.
 
 Arguments: object
 
@@ -174,7 +174,7 @@ Arguments: object
 
 ### `mods.load` (author)
 
-Load a mod into the game: a pack given whole ({ manifest, files, code }: data by path, built code's text), or a folder's address ({ url }, a page). A mod already loaded is reloaded: its data and code swapped, the game keeping its state (unload it first for a fresh start).
+Load a mod into the game: a pack given whole ({ manifest, files, code }: `files` its data by path, each file's JSON parsed (an object, not its text); `code` the built code's text), or a folder's address ({ url }, a page). A mod already loaded is reloaded: its data and code swapped, the game keeping its state (unload it first for a fresh start). A mod loaded goes into the next session's game too (session.new, session.handover: their results name it).
 
 Arguments: object
 - `manifest` (optional): any
@@ -198,7 +198,7 @@ Arguments: object
 
 ### `mods.unload` (author)
 
-Unload a mod: what it registered goes, the content as it was before it.
+Unload a mod: what it registered goes, the content as it was before it (one not loaded is refused).
 
 Arguments: object
 - `id`: string
@@ -402,10 +402,11 @@ Arguments: object
 
 ### `ui.lens` (play)
 
-Set a lens: under, wake, noise, survey, or sea.
+Put a lens on (`on` false: take it off): under, wake, noise, survey (it shows the seabed, so under comes on with it), a mod's lens by its name, or sea (every lens off). Lenses combine: one on leaves the others as they are.
 
 Arguments: object
 - `name`: string
+- `on` (optional): boolean
 
 ### `ui.panel` (play)
 
@@ -433,7 +434,7 @@ Arguments: object
 
 ### `view.screenshot` (observe)
 
-A picture of the view (PNG; `hud` says whether the HUD is in it). The headless target has none; the browser target takes the whole page; attached, it is the 3D canvas until the designer shares their view (the badge's 'Share view'), then the page as they see it.
+A picture of the view (PNG; `hud` says whether the HUD is in it). The headless target has none; the browser target takes the whole page, scaled to fit `width` and `height` if given (its shape kept); attached, it is the 3D canvas at its own size until the designer shares their view (the badge's 'Share view'), then the page as they see it.
 
 Arguments: object
 - `width` (optional): number

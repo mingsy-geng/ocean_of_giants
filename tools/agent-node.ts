@@ -2,10 +2,10 @@
 // read from public/data and public/mods, sessions without a view. `oog` bundles this file with esbuild and imports it.
 // Mods and scripts load into its sessions as they do into a page: a pack's data patched in as revisions, its
 // code (built by `oog`) imported from its text and its sim plugins registered; unloaded, the game is as it was.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { loadPacksSync, type Content } from '../src/game/owf/content';
 import { fromJSON, type Json } from '../src/kernel';
-import { manifestOf } from '../src/platform/content';
+import { fileList, manifestOf } from '../src/platform/content';
 import { EngineHost, type Level } from '../src/agent/protocol';
 import { addCalls } from '../src/agent/calls';
 import { HeadlessWorld, gameOf, type ModsPort } from '../src/agent/world';
@@ -25,7 +25,7 @@ async function importText(code: string): Promise<{ default?: unknown }> {
 }
 
 /** Mods and scripts in the headless world's session (agent/code.ts: each logged in the session's log). */
-function headlessMods(world: HeadlessWorld): ModsPort {
+export function headlessMods(world: HeadlessWorld): ModsPort {
   const code = new GameCode(importText);
 
   const game = () => {
@@ -39,7 +39,12 @@ function headlessMods(world: HeadlessWorld): ModsPort {
   return {
     list: () => code.list(),
     load: (p) => code.load(game(), p),
-    unload: (id) => code.unload(game(), id),
+    unload: (id) => {
+      if (!code.loaded.has(id))
+        throw new Error(`no mod '${id}' is loaded (${[...code.loaded.keys()].join(', ') || 'none is'})`);
+      code.unload(game(), id);
+    },
+    carry: () => code.carry(gameOf(world)),
     logs: (id) => code.logs.get(id) ?? [],
     exec: (src) => code.exec(gameOf(world), src),
   };
@@ -49,8 +54,16 @@ function headlessMods(world: HeadlessWorld): ModsPort {
 export function headless(root: string, level: Level = 'direct'): Headless {
   const read = (p: string): Json => fromJSON(readFileSync(`${root}/public/${p}`, 'utf8'));
 
-  const load = (mods: string[]): Content =>
-    loadPacksSync(read, '', [PACK_DIRS.core, ...mods.map((m) => packFile('mods', m))]);
+  const load = (mods: string[]): Content => {
+    // (a mod is a folder of public/mods by its id: a module of one's own is loaded by module.load, and carries over)
+    for (const m of mods)
+      if (!/^[a-z0-9][a-z0-9.-]*$/.test(m) || !existsSync(`${root}/public/${packFile('mods', `${m}/pack.json`)}`))
+        throw new Error(
+          `no mod '${m}' in public/mods/ (a mod by its id; a module of your own: module.load it, and it carries into the next session)`,
+        );
+
+    return loadPacksSync(read, '', [PACK_DIRS.core, ...mods.map((m) => packFile('mods', m))]);
+  };
 
   // (a mod with code, from public/mods/<id>/: its built code imported, its factory handed the API)
   const plugins = async (mods: string[]) => {
@@ -85,6 +98,18 @@ export function headless(root: string, level: Level = 'direct'): Headless {
 export function checkPack(root: string, folder: string): string | null {
   const read = (p: string): Json =>
     fromJSON(readFileSync(p.startsWith(`${PACK_DIRS.core}/`) ? `${root}/public/${p}` : `${root}/${p}`, 'utf8'));
+
+  // a file the pack names that isn't there: its key and its path, in the module (not the loader's ENOENT, a path
+  // from the disk's root)
+  try {
+    const m = manifestOf(fromJSON(readFileSync(`${root}/${folder}/pack.json`, 'utf8')), 'pack.json');
+
+    for (const [key, path, id] of fileList(m))
+      if (!existsSync(`${root}/${folder}/${path}`))
+        return `pack.json's files: '${id ? `${key}/${id}` : key}' names ${path}, which is not in the module`;
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e);
+  }
 
   try {
     loadPacksSync(read, '', [PACK_DIRS.core, folder]);

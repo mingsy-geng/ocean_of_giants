@@ -29,7 +29,15 @@ export class FrameLoop {
   }
 
   private tick = (t: number): void => {
-    for (const f of Array.from(this.subs)) f(t); // (a copy: a subscriber may leave during the frame)
+    // (a copy: a subscriber may leave during the frame)
+    for (const f of Array.from(this.subs))
+      try {
+        f(t);
+      } catch (e) {
+        // one subscriber that throws must not stop the page's one loop: every later frame (a loading screen's paint,
+        // the next activity's mount) waits on it, and the page would hang on its loading screen
+        console.error(e);
+      }
 
     if (this.subs.size) requestAnimationFrame(this.tick);
     else this.running = false;

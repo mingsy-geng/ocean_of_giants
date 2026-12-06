@@ -106,7 +106,19 @@ export function registerCommands(bus: CommandBus<SimContext, SimCommands, SimCom
     },
   });
   bus.register('setStormChoice', {
-    validate: (ctx, p) => noCrew(ctx, p) ?? (books(ctx).stormCall ? null : 'no storm call'),
+    validate: (ctx, p) => {
+      const call = books(ctx).stormCall,
+        on = call ? Object.keys(call.choices) : [];
+
+      return (
+        noCrew(ctx, p) ??
+        (!call
+          ? 'no storm call (one comes with a storm: the `storm` event)'
+          : on.includes(p.crew)
+            ? null
+            : `'${p.crew}' is not on the storm call (on it: ${on.join(', ') || 'no one'})`)
+      );
+    },
     apply: (ctx, p) => {
       found(books(ctx).stormCall, 'the storm call').choices[p.crew] = p.choice;
 
@@ -114,7 +126,7 @@ export function registerCommands(bus: CommandBus<SimContext, SimCommands, SimCom
     },
   });
   bus.register('answerStorm', {
-    validate: (ctx) => (books(ctx).stormCall ? null : 'no storm call'),
+    validate: (ctx) => (books(ctx).stormCall ? null : 'no storm call (one comes with a storm: the `storm` event)'),
     apply: (ctx) => {
       answerStorm(ctx);
 

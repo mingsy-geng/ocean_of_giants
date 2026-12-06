@@ -85,13 +85,39 @@ describe('the construction phase', () => {
 
   it('refuses a storm answer with no call, and changes settings', () => {
     const g = game();
-    expect(g.commands.dispatch('answerStorm', {})).toEqual({ ok: false, why: 'no storm call' });
+    expect(g.commands.dispatch('answerStorm', {})).toEqual({
+      ok: false,
+      why: 'no storm call (one comes with a storm: the `storm` event)',
+    });
     g.commands.dispatch('setThreshold', { crew: 'tpj', threshold: 0.5 });
     expect(g.store.req('tpj', CREW).threshold).toBe(0.5);
     g.commands.dispatch('setPackage', { crew: 'fiv', pkg: { curtain: 'bbc' } });
     expect(g.store.req('fiv', CREW).pkgDefault!.curtain).toBe('bbc');
     g.commands.dispatch('setWind', { from: 200 });
     expect(g.windNow().from).toBe(200);
+  });
+
+  it('takes a storm choice only for a crew on the call', () => {
+    const g = game();
+    books(g).stormCall = { start: g.t + 10, end: g.t + 30, peak: 5, choices: { tpj: 'ride' } };
+
+    expect(g.commands.dispatch('setStormChoice', { crew: 'fiv', choice: 'in' })).toEqual({
+      ok: false,
+      why: "'fiv' is not on the storm call (on it: tpj)",
+    });
+    expect(g.commands.dispatch('setStormChoice', { crew: 'tpj', choice: 'in' }).ok).toBe(true);
+    expect(books(g).stormCall?.choices).toEqual({ tpj: 'in' });
+  });
+
+  it("sends an unanswered storm call as it stands when the storm comes (it held every later storm's call)", () => {
+    const g = game();
+    books(g).stormCall = { start: g.t + 2, end: g.t + 30, peak: 5, choices: { tpj: 'in' } };
+
+    g.advance(1);
+    expect(books(g).stormCall).not.toBeNull(); // (still yours to answer before it comes)
+    g.advance(2);
+    expect(books(g).stormCall).toBeNull();
+    expect(g.store.req('tpj', CREW).shelter).toBeDefined();
   });
 
   it('suggests mobilising Anvil once piles are on the quay', () => {

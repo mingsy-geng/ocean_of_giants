@@ -240,12 +240,27 @@ export default tseslint.config(
     rules: { '@typescript-eslint/no-non-null-assertion': 'error' },
   },
   {
-    // Mods import the Mod API only (docs/architecture.md section 3).
+    // Mods import the Mod API only (docs/architecture.md section 3), and keep to the determinism rule (AGENTS.md rule
+    // 1): module.check's determinism stage found a Math.random or a clock only as two runs parting, with no line to fix
     files: ['mods/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
         { patterns: [{ group: ['**/src/**', '../**'], message: 'A mod imports @oog/api only.' }] },
+      ],
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'Math',
+          property: 'random',
+          message:
+            "A session replays from its log: a mod's chance is a seeded stream (ctx.rng(name)), not Math.random.",
+        },
+        {
+          object: 'Date',
+          property: 'now',
+          message: "A session replays from its log: a mod's time is the game's clock (ctx.t), not the wall clock.",
+        },
       ],
     },
   },

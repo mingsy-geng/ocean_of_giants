@@ -46,6 +46,21 @@ import {
   tick,
 } from './support';
 
+/** The modules loaded (module.load, mods.load) carried into the session's new game: what to say of them (nothing if
+ *  none). */
+async function carried(w: World): Promise<JsonObject> {
+  const r = await w.mods?.carry?.();
+
+  return !r || (!r.carried.length && !r.waiting.length)
+    ? {}
+    : {
+        modules: r.carried.length ? { loaded: r.carried } : { waiting: r.waiting, for: 'a 3D world (construction on)' },
+      };
+}
+
+/** No game: what to do about it (the main menu, or a server not yet given one). */
+const NO_SESSION = 'no session: session.new first';
+
 /** The clock's arguments by the phase they run in: the Chart Room counts turns and months, the 3D world hours. */
 const CHART_ROOM_ONLY = ['turns', 'months'],
   WORLD_ONLY = ['hours', 'substeps', 'auto'];
@@ -191,7 +206,7 @@ export function addCalls(host: EngineHost, w: World): void {
       "The store's entities, or those with a component.",
       Type.Object({ component: Type.Optional(Type.String()) }),
       (a) => {
-        const s = need(w.session(), 'no session').store,
+        const s = need(w.session(), NO_SESSION).store,
           c = str(objectOf(a).component);
 
         if (!c) return plain(s.entities());
@@ -247,7 +262,7 @@ export function addCalls(host: EngineHost, w: World): void {
       }),
       (a) => {
         const o = objectOf(a),
-          snap = need(w.session(), 'no session').store.snapshot();
+          snap = need(w.session(), NO_SESSION).store.snapshot();
 
         const v: Json | undefined = isString(o.resource)
           ? plain(snap.resources[o.resource] ?? null)
@@ -273,7 +288,7 @@ export function addCalls(host: EngineHost, w: World): void {
       Type.Object({ component: Type.String(), pointer: Type.Optional(Type.String()), test: Type.Optional(Test) }),
       (a) => {
         const o = objectOf(a),
-          snap = need(w.session(), 'no session').store.snapshot(),
+          snap = need(w.session(), NO_SESSION).store.snapshot(),
           rows = snap.components[textOf(o.component)] ?? {};
 
         return plain(
@@ -303,7 +318,7 @@ export function addCalls(host: EngineHost, w: World): void {
       },
     ),
     call('perf', 'observe', "The store's size, the log's length, the clock.", NoArgs, () => {
-      const s = need(w.session(), 'no session');
+      const s = need(w.session(), NO_SESSION);
       const snap = s.store.snapshot();
 
       return plain({
@@ -318,7 +333,7 @@ export function addCalls(host: EngineHost, w: World): void {
     call(
       'view.screenshot',
       'observe',
-      "A picture of the view (PNG; `hud` says whether the HUD is in it). The headless target has none; the browser target takes the whole page; attached, it is the 3D canvas until the designer shares their view (the badge's 'Share view'), then the page as they see it.",
+      "A picture of the view (PNG; `hud` says whether the HUD is in it). The headless target has none; the browser target takes the whole page, scaled to fit `width` and `height` if given (its shape kept); attached, it is the 3D canvas at its own size until the designer shares their view (the badge's 'Share view'), then the page as they see it.",
       Type.Object({ width: Type.Optional(Type.Number()), height: Type.Optional(Type.Number()) }),
       async (a) => plain(await page().screenshot(objectOf(a))),
     ),
@@ -374,10 +389,12 @@ export function addCalls(host: EngineHost, w: World): void {
     call(
       'ui.lens',
       'play',
-      'Set a lens: under, wake, noise, survey, or sea.',
-      Type.Object({ name: Type.String() }),
+      "Put a lens on (`on` false: take it off): under, wake, noise, survey (it shows the seabed, so under comes on with it), a mod's lens by its name, or sea (every lens off). Lenses combine: one on leaves the others as they are.",
+      Type.Object({ name: Type.String(), on: Type.Optional(Type.Boolean()) }),
       (a) => {
-        page().lens(textOf(objectOf(a).name));
+        const o = objectOf(a);
+
+        page().lens(textOf(o.name), o.on !== false);
 
         return true;
       },
@@ -585,7 +602,11 @@ export function addCalls(host: EngineHost, w: World): void {
       'time.clock',
       'play',
       "The page's real-time clock: pause it, or set its speed (0..4). The headless clock runs only as it is advanced.",
-      Type.Object({ pause: Type.Optional(Type.Boolean()), speed: Type.Optional(Type.Number()) }),
+      Type.Object({
+        pause: Type.Optional(Type.Boolean()),
+        // (bounded: 9 was taken as 4 without a word)
+        speed: Type.Optional(Type.Number({ minimum: 0, maximum: 4 })),
+      }),
       (a) => page().clock(objectOf(a)),
     ),
 
@@ -607,7 +628,7 @@ export function addCalls(host: EngineHost, w: World): void {
         await w.newSession({ scenario: textOf(o.scenario), seed: num(o.seed) ?? 7, rings: num(o.rings) });
         tap.reset();
 
-        return plain({ phase: phaseOf(w), seed: o.seed });
+        return plain({ phase: phaseOf(w), seed: o.seed, ...(await carried(w)) });
       },
     ),
     call(
@@ -616,14 +637,14 @@ export function addCalls(host: EngineHost, w: World): void {
       "Hand the session on: FID's farm to construction (the Chart Room said Go), or the built farm to operations.",
       NoArgs,
       async () => {
-        const s = need(w.session(), 'no session');
+        const s = need(w.session(), NO_SESSION);
 
         if (w.handOver) await w.handOver();
         else if (s.phase === 'develop') s.toConstruction();
         else s.toOperations();
         tap.bind();
 
-        return plain({ phase: phaseOf(w) });
+        return plain({ phase: phaseOf(w), ...(await carried(w)) });
       },
     ),
     call(
@@ -632,7 +653,7 @@ export function addCalls(host: EngineHost, w: World): void {
       "The session as a save holds it (its store, phase and seed) and its log's length.",
       NoArgs,
       () => {
-        const s = need(w.session(), 'no session');
+        const s = need(w.session(), NO_SESSION);
 
         return plain({ phase: s.phase, seed: s.seed, state: s.snapshot(), log: s.log.entries.length });
       },
@@ -642,7 +663,7 @@ export function addCalls(host: EngineHost, w: World): void {
       'play',
       "The session's log: every command and step, in order (from an entry on).",
       Type.Object({ from: Type.Optional(Type.Number()) }),
-      (a) => plain(need(logOf(w), 'no session').entries.slice(num(objectOf(a).from) ?? 0)),
+      (a) => plain(need(logOf(w), NO_SESSION).entries.slice(num(objectOf(a).from) ?? 0)),
     ),
     call(
       'session.replay',
@@ -650,7 +671,7 @@ export function addCalls(host: EngineHost, w: World): void {
       "Replay the session from its log on fresh content, and say whether it comes out the same (the store's digest).",
       NoArgs,
       async () => {
-        const s = need(w.session(), 'no session'),
+        const s = need(w.session(), NO_SESSION),
           r = await replayOf(w, s);
 
         return plain({ same: r.same, differs: r.differs, entries: s.log.entries.length });

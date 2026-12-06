@@ -40,7 +40,10 @@ export const Campaign = Type.Object({
   done: Type.Number(),
   cluster: doc(Type.Union([Type.Number(), Type.Null()]), "A contact cluster (rov); the CPTs' places (cpt)."),
   pts: Type.Array(ChartPoint),
-  cost: Type.Number(),
+  cost: doc(
+    Type.Number(),
+    "Its price up front (EUR): the mooring, the vessel's mobilisation. A survey with a monthly rate (the lidar's, the bird counts') spends that each month on top, in `spent.surveys`.",
+  ),
 });
 
 export type Campaign = Static<typeof Campaign>;
@@ -216,12 +219,14 @@ export const DevCommand = doc(
       {
         type: Type.Literal('blueprint'),
         op: Type.Union([Type.Literal('save'), Type.Literal('load'), Type.Literal('delete')]),
-        name: Type.String(),
-        i: Type.Number(),
+        name: Type.Optional(Type.String({ description: "`save`'s name for it (none: 'Blueprint N')." })),
+        i: Type.Optional(
+          Type.Number({ description: "`load` and `delete`: which, its place in state's `blueprints` (0 the oldest)." }),
+        ),
       },
       {
         description:
-          'Keep designs to come back to (six at most): `save` the design as it is under `name`, `load` blueprint `i`, or `delete` it.',
+          'Keep designs to come back to (six at most: a seventh saved lets the oldest go): `save` the design as it is under `name`, `load` blueprint `i`, or `delete` it.',
       },
     ),
     Type.Object(
