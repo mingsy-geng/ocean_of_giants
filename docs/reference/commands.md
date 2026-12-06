@@ -76,13 +76,13 @@ object — Answer a notice (a call that waits for you, as the radio shows it): a
 
 ### `setStormChoice`
 
-object — Under a storm call, one crew's answer: 'in' (break off and shelter) or 'ride' (ride it out). answerStorm sends the call.
+object — Under a storm call, the answer for one crew on it (the call's `choices` name them; each starts at its default, 'in' if the storm passes her limit): 'in' (break off and shelter) or 'ride' (ride it out). answerStorm sends the call.
 - `crew`: string
 - `choice`: "in" | "ride"
 
 ### `answerStorm`
 
-object — Send the storm call as it stands (each crew's choice): those sent in break off, keeping what is done, and shelter until the storm has passed.
+object — Send the storm call as it stands (each crew's choice): those sent in break off, keeping what is done, and shelter until the storm has passed. A call not sent by the time the storm comes is sent then, as it stands.
 
 ### `orderSurvey`
 
@@ -139,7 +139,7 @@ object — How much a GO covers: the 'task' (her critical steps to the end of it
 
 ### `setWind`
 
-object — The wind dial, for the farm's wakes and yield: its direction, a fixed speed, the air's stability.
+object — The wind dial, for the farm's wakes and yield (what the farm makes: the store's farm resource, the wake lens): its direction, a fixed speed, the air's stability. It moves no weather: the crews' sea and their holds keep the forecast's. In operations the direction follows the year's weather again as it runs.
 - `from` (optional): number — Where the wind blows from (degrees).
 - `fixed` (optional): number | null — The wind at the hub held at this (m/s); null: the weather.
 - `stability` (optional): string — The air's stability, for the wakes' turbulence: stable, neutral or unstable.
@@ -243,11 +243,11 @@ object — Your design, whole: the turbine model and its hub height (m), the tur
 
 ### `blueprint`
 
-object — Keep designs to come back to (six at most): `save` the design as it is under `name`, `load` blueprint `i`, or `delete` it.
+object — Keep designs to come back to (six at most: a seventh saved lets the oldest go): `save` the design as it is under `name`, `load` blueprint `i`, or `delete` it.
 - `type`: "blueprint"
 - `op`: "save" | "load" | "delete"
-- `name`: string
-- `i`: number
+- `name` (optional): string — `save`'s name for it (none: 'Blueprint N').
+- `i` (optional): number — `load` and `delete`: which, its place in state's `blueprints` (0 the oldest).
 
 ### `desk`
 
