@@ -2,7 +2,8 @@
 // editor's history, the sim's systems and the packs' assets. Each write is a logged command, so a replay makes it again.
 // Added by addCalls (calls.ts); split from it to keep calls.ts under 600 lines.
 import { Type } from '@sinclair/typebox';
-import { isString, lookup, objectOf, plain, textOf, valueAt } from '../kernel';
+import { isString, lookup, objectOf, plain, textOf, valueAt, type Json } from '../kernel';
+import type { Game } from '../game/owf/session/game';
 import { mapIssues } from '../libs/maritime/map-check';
 import { PatchOpSchema } from '../game/owf/session/commands';
 import { NoArgs, type CallMaker, type EngineHost } from './protocol';
@@ -16,6 +17,27 @@ function mapWarnings(w: World, target: string): { path: string; message: string 
     def = id === null ? undefined : lookup(w.content().maps, id);
 
   return def ? mapIssues(def).flatMap((i) => (i.level === 'warn' ? [{ path: i.path, message: i.message }] : [])) : [];
+}
+
+/** What an edit of the fleet does not reach at once (its `ok` said nothing of it): the roster, read as a game
+ *  starts, and a role's data plan where the role's code plans (its code comes first). */
+function fleetNotes(g: Game, key: string, ops: Json): string[] {
+  if (key !== 'fleet' || !Array.isArray(ops)) return [];
+
+  const out = new Set<string>();
+
+  for (const op of ops) {
+    const path = textOf(objectOf(op).path),
+      role = /^\/roles\/([^/]+)(?:\/plan(?:\/.*)?)?$/.exec(path)?.[1];
+
+    if (path.startsWith('/roster'))
+      out.add('the roster is read as a game starts: the vessels in play keep theirs (session.new for a game with it)');
+
+    if (role && g.reg.roles.has(role))
+      out.add(`role '${role}' plans by its code, which comes first: a data plan is for a role without one`);
+  }
+
+  return [...out];
 }
 
 export function addDirectCalls(host: EngineHost, w: World, call: CallMaker): void {
@@ -33,12 +55,16 @@ export function addDirectCalls(host: EngineHost, w: World, call: CallMaker): voi
     call(
       'content.patch',
       'direct',
-      "Edit a content key (a JSON Patch within it), checked against its schema; logged; the world follows. Not in the editor's history, so it has no undo: editor.apply makes the same edit with an inverse, undone by editor.undo.",
+      "Edit a content key (a JSON Patch within it), checked against its schema; logged; the world follows, but for what is read as a game starts (the fleet's roster): the result's `notes` say what the edit does not reach at once. Not in the editor's history, so it has no undo: editor.apply makes the same edit with an inverse, undone by editor.undo.",
       Type.Object({ key: Type.String(), ops: Type.Array(PatchOpSchema) }),
-      (a, cx) =>
-        plain(
-          g3().dispatchJson('content.patch', { key: objectOf(a).key ?? '', ops: objectOf(a).ops ?? [], by: cx.by }),
-        ),
+      (a, cx) => {
+        const o = objectOf(a),
+          g = g3(),
+          r = plain(g.dispatchJson('content.patch', { key: o.key ?? '', ops: o.ops ?? [], by: cx.by })),
+          notes = valueAt(r, '/ok') === true ? fleetNotes(g, textOf(o.key), o.ops ?? []) : [];
+
+        return notes.length ? { ...objectOf(r), notes } : r;
+      },
     ),
     call(
       'content.get',

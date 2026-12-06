@@ -40,7 +40,7 @@ Arguments: object
 
 ### `content.patch` (direct)
 
-Edit a content key (a JSON Patch within it), checked against its schema; logged; the world follows. Not in the editor's history, so it has no undo: editor.apply makes the same edit with an inverse, undone by editor.undo.
+Edit a content key (a JSON Patch within it), checked against its schema; logged; the world follows, but for what is read as a game starts (the fleet's roster): the result's `notes` say what the edit does not reach at once. Not in the editor's history, so it has no undo: editor.apply makes the same edit with an inverse, undone by editor.undo.
 
 Arguments: object
 - `key`: string
@@ -291,9 +291,11 @@ Arguments: object
 
 ### `session.snapshot` (play)
 
-The session as a save holds it (its store, phase and seed) and its log's length.
+The session as a save holds it (its store, phase and seed) and its log's length. The whole store is large in the 3D world (100 KB and more, past what an MCP answer carries): `brief` gives its digest and each part's size, `path` one part (a JSON pointer in `state`: /resources/books, /components/crew/wtiv).
 
 Arguments: object
+- `path` (optional): string
+- `brief` (optional): boolean
 
 ## state
 
@@ -481,7 +483,7 @@ Arguments: object
 
 ### `module.load` (author)
 
-Build a module and load it: into a fork ('fork', the default) or into the target's game ('live'). The fork is a headless session in oog, made at the first call that needs it (with this call's `scenario` and `seed`, else 'whole-farm', seed 7, one ring of turbines) and kept between calls: a later `scenario` or `seed` does not remake it (module.fork { name: 'session.new', args } does).
+Build a module and load it: into a fork ('fork', the default) or into the target's game ('live'). The fork is a headless session in oog, made at the first call that needs it (with this call's `scenario` and `seed`, else 'whole-farm', seed 7, one ring of turbines) and kept between calls: a later `scenario` or `seed` does not remake it (module.fork { name: 'session.new', args } does, the modules loaded carried into it: module.unload one to leave it out).
 
 Arguments: object
 - `id`: string

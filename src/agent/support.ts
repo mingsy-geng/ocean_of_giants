@@ -4,6 +4,7 @@ import { Type, type TSchema } from '@sinclair/typebox';
 import {
   TJson,
   fromJSON,
+  hashText,
   isJsonObject,
   isNumber,
   isString,
@@ -328,6 +329,39 @@ function sorted(j: Json): Json {
       .sort()
       .map((k) => [k, sorted(j[k])]),
   );
+}
+
+/** A session's snapshot for `session.snapshot`: whole, its digest and each part's size (`brief`), or one part by its
+ *  pointer in the state (`path`): the whole is past what an MCP answer carries in the 3D world. */
+export function snapshotOf(s: SessionLike, o: JsonObject): Json {
+  const state = s.snapshot(),
+    head = { phase: s.phase, seed: s.seed, log: s.log.entries.length };
+
+  if (o.brief === true) {
+    const size = (j: Json): number => toJSON(j).length,
+      text = toJSON(state);
+
+    return plain({
+      ...head,
+      digest: hashText(text),
+      bytes: text.length,
+      entities: state.ids.length,
+      components: Object.fromEntries(Object.entries(state.components).map(([k, v]) => [k, size(plain(v))])),
+      resources: Object.fromEntries(Object.entries(state.resources).map(([k, v]) => [k, size(v)])),
+    });
+  }
+
+  if (!isString(o.path)) return plain({ ...head, state });
+
+  const part = valueAt(plain(state), o.path);
+
+  if (part === undefined)
+    throw new HostError(
+      'bad-args',
+      `nothing at ${o.path} in the state (/ids, /components/<name>/<entity>, /resources/<name>)`,
+    );
+
+  return plain({ ...head, path: o.path, state: part });
 }
 
 /** Each store with the resources the other has made: a resource is made the first time anything reads it, so a

@@ -267,7 +267,8 @@ export class Tour {
 
 /** A first visit: offer the tour (a note at the foot of the room; of `within`, the chart, when
  *  given, so it covers none of the panels beside it). */
-export function offerTour(onTake: () => void, onDecline: () => void, within: HTMLElement | null = null): void {
+/** Offer the tour; returns a way to take the offer back unanswered (the player moved on without it: declined). */
+export function offerTour(onTake: () => void, onDecline: () => void, within: HTMLElement | null = null): () => void {
   const el = document.createElement('div');
   el.id = 'tour-offer';
   el.className = 'paper';
@@ -287,4 +288,10 @@ export function offerTour(onTake: () => void, onDecline: () => void, within: HTM
     }
   });
   (within ?? document.body).appendChild(el);
+
+  return () => {
+    if (!el.isConnected) return;
+    el.remove();
+    onDecline();
+  };
 }

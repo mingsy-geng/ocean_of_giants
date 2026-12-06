@@ -129,6 +129,42 @@ describe('commands: their payloads, their ids, their unions', () => {
     expect(await h.call('session.replay', {})).toMatchObject({ same: false, differs: ['resource piling'] });
   });
 
+  it("gives the session's state in parts: its digest and sizes, or one part by its pointer (the whole is too big for an MCP answer)", async () => {
+    const h = await host('whole-farm'),
+      brief = await h.call('session.snapshot', { brief: true });
+
+    expect(at(brief, '/phase')).toBe('construct');
+    expect(at(brief, '/digest')).toMatch(/^[0-9a-f]{16}$/);
+    expect(at(brief, '/resources/books')).toBeGreaterThan(0);
+    expect(at(brief, '/components/crew')).toBeGreaterThan(0);
+    expect(at(brief, '/state')).toBeUndefined();
+
+    expect(at(await h.call('session.snapshot', { path: '/components/crew/wtiv/role' }), '/state')).toBe('wtiv');
+    await expect(h.call('session.snapshot', { path: '/resources/nothing' })).rejects.toThrow(
+      'nothing at /resources/nothing in the state',
+    );
+  });
+
+  it('says what an edit of the fleet does not reach at once: the roster, a data plan for a role with code', async () => {
+    const h = await host('whole-farm');
+
+    expect(
+      await h.call('content.patch', { key: 'fleet', ops: [{ op: 'replace', path: '/roster/0/name', value: 'Titan' }] }),
+    ).toMatchObject({ ok: true, notes: [expect.stringMatching(/^the roster is read as a game starts/)] });
+    expect(
+      await h.call('content.patch', {
+        key: 'fleet',
+        ops: [{ op: 'add', path: '/roles/wtiv/plan', value: [{ sail: 'quay', label: 'home' }] }],
+      }),
+    ).toMatchObject({
+      ok: true,
+      notes: ["role 'wtiv' plans by its code, which comes first: a data plan is for a role without one"],
+    });
+    expect(
+      await h.call('content.patch', { key: 'rules', ops: [{ op: 'replace', path: '/limits/tow/hs', value: 3 }] }),
+    ).toEqual({ ok: true });
+  });
+
   it('documents every command of the 3D world', async () => {
     const h = await host('whole-farm');
 
