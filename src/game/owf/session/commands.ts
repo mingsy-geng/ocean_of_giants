@@ -132,11 +132,11 @@ export const SimCommands = Type.Object({
       crew: Type.String(),
       choice: Type.Union([Type.Literal('in'), Type.Literal('ride')]),
     }),
-    "Under a storm call, one crew's answer: 'in' (break off and shelter) or 'ride' (ride it out). answerStorm sends the call.",
+    "Under a storm call, the answer for one crew on it (the call's `choices` name them; each starts at its default, 'in' if the storm passes her limit): 'in' (break off and shelter) or 'ride' (ride it out). answerStorm sends the call.",
   ),
   answerStorm: doc(
     Type.Record(Type.String(), Type.Never()),
-    "Send the storm call as it stands (each crew's choice): those sent in break off, keeping what is done, and shelter until the storm has passed.",
+    "Send the storm call as it stands (each crew's choice): those sent in break off, keeping what is done, and shelter until the storm has passed. A call not sent by the time the storm comes is sent then, as it stands.",
   ),
   orderSurvey: doc(
     Type.Object({
@@ -205,7 +205,7 @@ export const SimCommands = Type.Object({
         doc(Type.String(), "The air's stability, for the wakes' turbulence: stable, neutral or unstable."),
       ),
     }),
-    "The wind dial, for the farm's wakes and yield: its direction, a fixed speed, the air's stability.",
+    "The wind dial, for the farm's wakes and yield (what the farm makes: the store's farm resource, the wake lens): its direction, a fixed speed, the air's stability. It moves no weather: the crews' sea and their holds keep the forecast's. In operations the direction follows the year's weather again as it runs.",
   ),
   setOrder: doc(
     Type.Object({

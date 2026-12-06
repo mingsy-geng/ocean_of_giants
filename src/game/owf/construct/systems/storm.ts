@@ -25,6 +25,13 @@ export const stormWatch: SimSystem = {
     const B = books(ctx),
       S = ctx.content.rules.storm;
 
+    // the storm come with its call unanswered: the call's defaults stand (else no one shelters, and while the call is
+    // open no other storm is called)
+    if (B.stormCall && ctx.t >= B.stormCall.start) {
+      note(ctx, 'the storm is here and its call was never answered: its defaults stand', 'warn');
+      answerStorm(ctx);
+    }
+
     if (B.stormCall || Math.floor(ctx.t) === B.lastStormScan) return;
     B.lastStormScan = Math.floor(ctx.t);
 

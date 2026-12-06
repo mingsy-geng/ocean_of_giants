@@ -3,7 +3,7 @@
 // (a winter order waits); the lidar and the bird counts are clocks no money shortens. A CPT fixes the ground at the
 // draft's turbines (move one and its CPT is lost); geophysics maps the zone row by row as Sounder sails her lines.
 import type { ChartPoint, GroundKind, SurveyDef } from '../content';
-import { hasCpt } from './know';
+import { hasCpt, windEstimate } from './know';
 import { groundAt, type Zone } from './zone';
 import type { Ledger } from './ledger';
 import { SUMMER, addItem, calendarOf, ledgerOf, say, type Campaign, type DevGame, type SurveyKind } from './state';
@@ -236,8 +236,9 @@ const bandText = (L: Ledger): string =>
 
 /** The lidar's first year: the call to keep it out a second, or come in. */
 function lidarYear(G: DevGame): void {
+  // the lidar's reading (the truth with its own error), as the ledger has it: not the truth, which no survey tells
   const L = ledgerOf(G),
-    off = (G.zone.windErr * 100).toFixed(1);
+    off = ((windEstimate(G.D, G.zone, G.s.known, false, G.s.seed) - 1) * 100).toFixed(1);
 
   const c = G.s.campaigns.find((x) => x.kind === 'lidar' && x.done < x.months);
 
