@@ -134,7 +134,7 @@ export const API_DOCS = {
 /** What a mod's code is handed besides the API, for the reference: the contexts its hooks are called with. */
 export const CONTEXT_DOCS = {
   'SimPlugin.register({ game, reg, schedule, commands, events })':
-    "A sim plugin registers here: `reg.roles`, `reg.stepTypes`, `reg.effects`, `reg.limitFns`, `reg.queries`, `reg.commands` (its own, run by `plugin.command`); `schedule.add({ id, order, run(ctx, dtH) })` (a system each substep; `cadence: 'turn'` for a turn); `events.on(type, fn)`. `game` is the game as a SimContext. `dispose(why)` is called with `'unload'` or `'reload'`.",
+    "A sim plugin registers here: `reg.roles`, `reg.stepTypes`, `reg.effects`, `reg.limitFns`, `reg.queries`, `reg.commands` (its own, run by `plugin.command`); `schedule.add({ id, order, run(ctx, dtH) })` (a system each substep; `cadence: 'turn'` for a turn); `events.on(type, fn)`. `game` is the game as a SimContext. `dispose(why)` is called with `'unload'` or `'reload'`: what it registered here (the registries, the schedule, its event listeners) goes by itself; dispose takes back what it made otherwise (an entity it spawned, a timer).",
   SimContext:
     "What a system, a role's plan, a step type and a query are given: `store`, `content` (the packs' data, a mod's own under `content.extra[id]`), `scenario`, `map` (`quay`, `anchorage(kind)`, `worldToPort`, `portToWorld`), `t` (game hours), `rng(name)`, `cls(vessel)`, `windNow()`, `sun()`, `events`, `commands`, `reg`.",
   'ModPlugin.app(app)':

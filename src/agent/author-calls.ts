@@ -35,12 +35,16 @@ export function addAuthorCalls(host: EngineHost, w: World, call: CallMaker): voi
     call(
       'director.play',
       'play',
-      "Play beats with the director (the experience schema's beats: a cut, a camera, lenses, a caption, seconds, a rate).",
+      "Play beats with the director (the experience schema's beats: a cut, a camera, lenses, a caption, seconds, a rate). It runs the game's clock itself while the beats play (at a beat's rate, the calls answered by the auto-pilot), whatever the page's own clock says; view.state's `director` says where it is.",
       Type.Object({ beats: Type.Array(TJson) }),
       (a) => need(w.page, 'the director needs a page').director(objectOf(a).beats ?? []),
     ),
-    call('director.stop', 'play', 'Stop the director.', NoArgs, () =>
-      need(w.page, 'the director needs a page').director(null),
+    call(
+      'director.stop',
+      'play',
+      'Stop the director: the view stays as its last beat left it (the lenses, the camera): ui.lens and ui.camera set them again.',
+      NoArgs,
+      () => need(w.page, 'the director needs a page').director(null),
     ),
     call(
       'inspect.api',
@@ -55,7 +59,7 @@ export function addAuthorCalls(host: EngineHost, w: World, call: CallMaker): voi
     call(
       'mods.load',
       'author',
-      "Load a mod into the game: a pack given whole ({ manifest, files, code }: data by path, built code's text), or a folder's address ({ url }, a page). A mod already loaded is reloaded: its data and code swapped, the game keeping its state (unload it first for a fresh start).",
+      "Load a mod into the game: a pack given whole ({ manifest, files, code }: `files` its data by path, each file's JSON parsed (an object, not its text); `code` the built code's text), or a folder's address ({ url }, a page). A mod already loaded is reloaded: its data and code swapped, the game keeping its state (unload it first for a fresh start). A mod loaded goes into the next session's game too (session.new, session.handover: their results name it).",
       Type.Object({
         manifest: Type.Optional(TJson),
         files: Type.Optional(Type.Record(Type.String(), TJson)),
@@ -79,7 +83,10 @@ export function addAuthorCalls(host: EngineHost, w: World, call: CallMaker): voi
       async (a) => {
         const m = need(w.mods, 'no mods here');
 
-        await need(m.reload, 'reloading from files needs a page')(textOf(objectOf(a).id));
+        await need(
+          m.reload,
+          'reloading from files needs a page: here, load it again (mods.load, module.load: a load of a loaded mod reloads it)',
+        )(textOf(objectOf(a).id));
 
         return true;
       },
@@ -87,7 +94,7 @@ export function addAuthorCalls(host: EngineHost, w: World, call: CallMaker): voi
     call(
       'mods.unload',
       'author',
-      'Unload a mod: what it registered goes, the content as it was before it.',
+      'Unload a mod: what it registered goes, the content as it was before it (one not loaded is refused).',
       Type.Object({ id: Type.String() }),
       (a) => {
         need(w.mods, 'no mods here').unload(textOf(objectOf(a).id));

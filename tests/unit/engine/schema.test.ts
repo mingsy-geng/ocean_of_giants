@@ -29,7 +29,7 @@ describe('issues against a union', () => {
 
   it("names a tagged union's tags, or says what is wrong against the member tagged", () => {
     expect(first(Helm, { kind: 'dock' })).toEqual({ path: '/kind', message: "Expected one of 'hold', 'port'" });
-    expect(first(Helm, { kind: 'hold', x: 1 })).toEqual({ path: '/z', message: 'Expected required property' });
+    expect(first(Helm, { kind: 'hold', x: 1 })).toEqual({ path: '/z', message: 'Missing (required)' });
     expect(first(Setting, { key: 'zz', value: 1 })).toEqual({
       path: '/key',
       message: "Expected one of 'start', 'drones', 'fly'",
@@ -40,7 +40,7 @@ describe('issues against a union', () => {
   it("says what is wrong against the member of the value's kind, or what kinds it may be", () => {
     expect(first(Order, { order: { goAt: 0.7 } })).toEqual({
       path: '/order/waitBelow',
-      message: 'Expected required property',
+      message: 'Missing (required)',
     });
     expect(first(Order, { order: 'soon' })).toEqual({ path: '/order', message: 'Expected an object or null' });
     expect(first(Type.Union([Helm, Type.Null()]), 3)).toEqual({ path: '/', message: 'Expected an object or null' });

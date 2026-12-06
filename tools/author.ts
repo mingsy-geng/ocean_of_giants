@@ -172,7 +172,7 @@ const SPECS = [
   ],
   [
     'module.load',
-    "Build a module and load it: into a fork ('fork', the default) or into the target's game ('live'). The fork is a headless session in oog, made at the first call that needs it (with this call's `scenario` and `seed`, else 'whole-farm', seed 7, one ring of turbines) and kept between calls: a later `scenario` or `seed` does not remake it (module.fork { name: 'session.new', args } does).",
+    "Build a module and load it: into a fork ('fork', the default) or into the target's game ('live'). The fork is a headless session in oog, made at the first call that needs it (with this call's `scenario` and `seed`, else 'whole-farm', seed 7, one ring of turbines) and kept between calls: a later `scenario` or `seed` does not remake it (module.fork { name: 'session.new', args } does, the modules loaded carried into it: module.unload one to leave it out).",
     {
       id: { type: 'string' },
       target: { type: 'string', enum: ['fork', 'live'] },
@@ -360,9 +360,14 @@ const STAGES: Record<Stage, (dir: string, id: string) => Diagnostic[] | Promise<
       },
     });
 
-    const out: Diagnostic[] = [];
+    const out: Diagnostic[] = [],
+      results = await eslint.lintFiles(files);
 
-    for (const r of await eslint.lintFiles(files))
+    // typescript-eslint keeps the program it built for each tsconfig (one a module): a long-lived server checking
+    // module after module kept them all, ~270 MB each, until it ran out of memory (at about the 13th)
+    (await import('@typescript-eslint/parser')).clearCaches();
+
+    for (const r of results)
       for (const m of r.messages)
         out.push({
           stage: 'lint',
@@ -607,11 +612,30 @@ export function withAuthor(target: Target, level: Level = 'direct'): Target {
         host =
           t === 'live' ? target : await forkHost(text(a.scenario) || undefined, isNumber(a.seed) ? a.seed : undefined);
 
-      return { target: t, ...objectOf(await host.call('mods.load', pack)) };
+      const r = { target: t, ...objectOf(await host.call('mods.load', pack)) };
+
+      // (headless, a module's app hooks don't run: its panel, lens or view is seen in a page)
+      return t === 'fork' && pack.code !== null
+        ? {
+            ...r,
+            page: "its app hooks (a panel, a lens, a view) run only in a page: module.load { target: 'live' } with --browser or --attach",
+          }
+        : r;
     },
     'module.unload': async (a) => (await where(whereOf(a.target))).call('mods.unload', { id: text(a.id) }),
     'module.logs': async (a) => (await where(whereOf(a.target))).call('mods.logs', { id: text(a.id) }),
-    'module.fork': async (a) => (await forkHost()).call(text(a.name), a.args ?? {}),
+    'module.fork': async (a) => {
+      // (a call's own arguments go in `args`: beside it, they were dropped and the call ran without them)
+      const stray = Object.keys(a).filter((k) => k !== 'name' && k !== 'args');
+
+      if (stray.length)
+        throw new CallError(
+          `module.fork takes { name, args }: ${stray.map((k) => `'${k}'`).join(', ')} go in args (${text(a.name) || 'the call'}'s own arguments)`,
+          'refused',
+        );
+
+      return (await forkHost()).call(text(a.name), a.args ?? {});
+    },
     'mods.promote': async (a) => {
       const id = text(a.id),
         dir = need(id),

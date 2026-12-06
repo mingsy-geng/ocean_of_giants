@@ -433,6 +433,14 @@ export class ChartRoom {
     const r = this.host.dispatch(cmd);
 
     if (!r.ok && r.why) this.toast(r.why);
+    this.follow(cmd);
+
+    return r.ok;
+  }
+
+  /** Show where a command leads: the card it opens (the room's own buttons', and one that came another way, an
+   *  agent's over the protocol, as the page saw it in the log). */
+  follow(cmd: Parameters<RoomHost['dispatch']>[0]): void {
     const G = this.host.game();
 
     if (cmd.type === 'leaseBid' || cmd.type === 'desk') this.open('lease');
@@ -443,8 +451,6 @@ export class ChartRoom {
     else if (cmd.type === 'cfdBid') this.open('cfd');
     else if (cmd.type === 'dismiss' && !G.s.agenda.length) this.open(null);
     else this.refresh(true);
-
-    return r.ok;
   }
 
   private click(e: MouseEvent): void {

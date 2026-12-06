@@ -3,7 +3,8 @@
 // loop, so an activity that unmounts leaves nothing behind.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { FrameLoop } from '../../../src/present/lifecycle';
 
 const SRC = new URL('../../../src/', import.meta.url).pathname;
 const DIRS = ['game/owf/ui', 'game/owf/chartroom', 'game/owf/menu', 'present', 'shell'];
@@ -52,5 +53,30 @@ describe('the lifecycle', () => {
     );
 
     expect(raf).toEqual([]);
+  });
+
+  it('the frame loop runs on past a subscriber that throws (one bad frame hung every later mount on its paint)', () => {
+    const queued: FrameRequestCallback[] = [],
+      quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => queued.push(f));
+
+    try {
+      const loop = new FrameLoop();
+      let n = 0;
+
+      loop.add(() => {
+        throw new Error('a card reading nothing');
+      });
+      loop.add(() => n++);
+
+      for (let frame = 1; frame <= 3; frame++) queued.shift()?.(frame * 16);
+      expect(n).toBe(3); // (each frame went on past the throw, and the next was asked for)
+      expect(queued).toHaveLength(1);
+      expect(quiet).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.unstubAllGlobals();
+      quiet.mockRestore();
+    }
   });
 });

@@ -32,7 +32,8 @@ export interface PagePorts {
   viewState(): Json;
   activity(query: string): Promise<void>;
   camera(o: { x?: number; z?: number; dist?: number; yaw?: number; pitch?: number; follow?: string }): void;
-  lens(name: string): void;
+  /** A lens on (or off: `on` false); `sea` takes them all off. */
+  lens(name: string, on: boolean): void;
   panel(id: string, open: boolean): void;
   skin(id: string): Promise<void>;
   action(name: string): void;
@@ -80,6 +81,9 @@ export interface ModsPort {
   fromUrl?: (address: string) => Promise<Json>;
   reload?: (id: string) => Promise<void>;
   unload(id: string): void;
+  /** A new session (or a handover): the mods loaded go into its game too. The ids carried, and those waiting for a 3D
+   *  world (the Chart Room has none). */
+  carry?: () => Promise<{ carried: string[]; waiting: string[] }>;
   logs(id: string): string[];
   /** Run a script's built ES module: its default export, given the API and the session. */
   exec(code: string): Promise<Json>;
@@ -169,6 +173,7 @@ export class HeadlessWorld implements World {
   }
 
   useMods(ids: string[]): void {
+    this.load(ids); // (one that won't load is refused here, not kept for every later session)
     this.modIds = ids;
   }
 

@@ -178,6 +178,11 @@ const ofKind = (misses: Miss[], path: string): boolean =>
 function explained(e: Miss): SchemaIssue {
   const at = e.path || '/';
 
+  // (the checker's own words for these name nothing a reader knows: "Expected required property", "Expected never")
+  if (e.type === ValueErrorType.ObjectRequiredProperty) return { path: at, message: 'Missing (required)' };
+
+  if (e.type === ValueErrorType.Never) return { path: at, message: 'Unexpected property (none is taken here)' };
+
   if (e.type !== ValueErrorType.Union || !KindGuard.IsUnion(e.schema)) return { path: at, message: e.message };
 
   const members = e.schema.anyOf,
