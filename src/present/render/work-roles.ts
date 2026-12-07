@@ -3,21 +3,13 @@
 // hammer, Carrier's piles rolling off, Beacon's gangway, the cable layers' cables over the stern.
 import * as THREE from 'three';
 import { allCables, books, legPos, piling, site, turbineSites, towVessel } from '../../game/owf/queries';
-import {
-  bladeCog,
-  SPMT_H,
-  loadData,
-  loadNum,
-  lyingAlong,
-  type WorkFrame,
-  type WorkPresenter,
-  type Works,
-} from './works';
-import { clamp01, found } from '../../kernel';
+import { loadData, loadNum, lyingAlong, type WorkFrame, type WorkPresenter, type Works } from './works';
+import { EDGE, type StockKind } from './views/yard';
+import { planRoute, routeAt } from './spmt';
+import { clamp01, found, lerp } from '../../kernel';
 import type { Site } from '../../libs/maritime/components';
 import type { StepSpec } from '../../libs/maritime/jobs/spec';
 import type { VesselView } from './views/fleet';
-import type { LoadPose } from './views/crane';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -80,57 +72,74 @@ const slotOf = (v: VesselView, part: string, i: number): THREE.Group | undefined
   return (part === 'tower' ? deck.towers : part === 'nacelle' ? deck.nacelles : deck.blades)?.[i];
 };
 
-/** The loadout at the quay: the SPMTs drive the part from its laydown yard to the quay's edge under her crane, then
- *  she lifts it from the trailers onto its slot. */
+/** Each part's kind in the yard. */
+const STOCK: Record<Part, StockKind> = { tower: 'towers', nacelle: 'nacelles', blade: 'blades' };
+
+/** The part of each piece's time at the quay spent on the transporters. */
+const DRIVE = 0.35;
+
+/**
+ * The loadout at the quay. The set on her crane is the yard's last: its tower, then its nacelle, each driven on the
+ * transporters along its route to the quay's edge under her crane, and lifted from the trailers onto its deck slot.
+ * Then its rack of three blades is driven there with the first blade's time, and she lifts the blades off it, the top
+ * one first; the rack waits on its trailers until the set is aboard.
+ */
 function wtivLoadout(w: Works, { crew: sp, v }: WorkFrame, D: WtivDeck, load: NonNullable<WtivDeck['load']>) {
-  const obj = w.carried[load.part],
-    slot = slotOf(v, load.part, countOf(D, load.part)),
-    pick = w.tmpA,
+  const slot = slotOf(v, load.part, countOf(D, load.part)),
     set = w.tmpB;
 
   if (!slot) return null;
   slot.getWorldPosition(set.position);
   slot.getWorldQuaternion(set.quaternion);
 
-  // from the set's own place in the laydown yard: the standing tower, the nacelle, the blade rack
-  const i = books(w.ctx).sets,
-    yd = w.host.mainland.slot(
-      load.part === 'tower' ? 'towers' : load.part === 'nacelle' ? 'nacelles' : 'blades',
-      load.part === 'nacelle' ? Math.floor(i / 2) : i,
-    );
+  const kind = STOCK[load.part],
+    n = books(w.ctx).sets,
+    route = w.route(v, kind, n, `load:${sp.i}:${load.k}:${kind}`),
+    lq = Math.max(0, (load.q - DRIVE) / (1 - DRIVE));
 
-  const foot = yd.position.y - yd.size.y / 2,
-    blade = load.part === 'blade',
-    axis = V(0, 1, 0).applyQuaternion(set.quaternion);
+  const rig = (obj: THREE.Object3D) => w.rigFor(load.part, obj, `load:${sp.i}:${load.k}:${load.j}`);
 
-  pick.quaternion.copy(set.quaternion);
-  pick.position.copy(yd.position).setY(foot);
+  if (load.part !== 'blade') {
+    const obj = w.carried[load.part];
 
-  if (blade) pick.position.addScaledVector(axis.clone().setY(0), -bladeCog()).setY(yd.position.y);
+    if (load.q < DRIVE) {
+      w.ride(obj, kind, route, load.q / DRIVE);
 
-  const stg = w.quayStage(v, pick, blade ? 3 : Math.max(yd.size.x, yd.size.z) / 2),
-    DRIVE = 0.35;
+      return null;
+    }
 
-  const size = blade ? Math.min(yd.size.x, yd.size.z, 6) : Math.max(yd.size.x, yd.size.z);
+    const pick = w.staged(kind, route);
 
-  if (load.q < DRIVE) {
-    const e = clamp01(load.q / DRIVE),
-      k = smooth(e);
+    if (lq < 0.3) w.trailersAt(kind, route[route.length - 1], w.yard.carriage[kind].rideY);
 
-    obj.visible = true;
-    obj.quaternion.copy(pick.quaternion);
-    obj.position.lerpVectors(pick.position, stg.position, k);
-    obj.position.y = pick.position.y + SPMT_H * Math.min(1, e * 6);
-    w.placeSpmt(obj, foot, size, blade, loadData(obj).height ?? 117, axis);
-
-    return null;
+    return w.craneLift(v, lq, pick, set, obj, rig(obj));
   }
 
-  const lq = (load.q - DRIVE) / (1 - DRIVE);
+  // the rack: on its way with the first blade's time, then waiting at the quay's edge with the blades not yet lifted
+  const y = w.yard,
+    rack = y.rack,
+    b = load.j - 2,
+    blades = y.rackBlades;
 
-  if (lq < 0.3) w.placeSpmt(stg, foot, size, blade, loadData(obj).height ?? 117, axis);
+  w.ride(rack, kind, route, b === 0 ? load.q / DRIVE : 1);
+  const lifting = b > 0 || load.q >= DRIVE;
+  blades.forEach((o, k) => (o.visible = k < 3 - b - (lifting ? 1 : 0)));
 
-  return w.craneLift(v, lq, stg, set, obj, w.rigFor(load.part, obj, `load:${sp.i}:${load.k}:${load.j}`));
+  if (!lifting) return null;
+
+  const end = route[route.length - 1],
+    tier = y.tiers[2 - b],
+    obj = w.carried.blade;
+
+  const pick = {
+    position: y.toWorld(
+      { x: end.x + tier.position.x, z: end.z + tier.position.z },
+      y.carriage.blades.rideY + tier.position.y,
+    ),
+    quaternion: y.quaternion().multiply(tier.quaternion),
+  };
+
+  return w.craneLift(v, lq, pick, set, obj, rig(obj));
 }
 
 /** A lift at the turbine: tower, nacelle or blade from her deck onto it. */
@@ -276,61 +285,39 @@ const fiv: WorkPresenter = (w, { crew: sp, v, st, working, p }) => {
       k = Math.floor(x),
       u = x - k;
 
-    const pick = w.tmpA,
-      set = w.tmpB;
+    const set = w.tmpB;
 
     const deck = slots[Math.min(slots.length - 1, sp.cargo)];
 
     if (!deck) return null;
 
-    const yd = w.host.mainland.slot('piles', books(w.ctx).stock),
-      ds = v.slotWorld(deck);
-
-    pick.position.copy(yd.position);
-    pick.quaternion.copy(lyingAlong(yd));
+    const ds = v.slotWorld(deck);
     set.position.copy(ds.position);
     set.quaternion.copy(lyingAlong(ds));
 
-    // the pile comes from the yard on the SPMTs to the quay edge under her crane, then she lifts it aboard
-    const foot = yd.position.y - yd.size.y / 2,
-      r = loadNum(obj, 'r'),
-      len = loadNum(obj, 'len'),
-      DRIVE = 0.3;
-
-    const axis = V(1, 0, 0).applyQuaternion(pick.quaternion),
-      stg = w.quayStage(v, pick, r + 2);
-
-    // trailers from the pile's end
-    const tail = (pose: LoadPose): LoadPose => ({
-      position: pose.position.clone().addScaledVector(axis, -len / 2),
-      quaternion: pose.quaternion,
-    });
+    // the pile on her crane is the yard's last: driven along its route to the quay's edge under her crane, then
+    // lifted from the trailers onto her deck
+    const route = w.route(v, 'piles', books(w.ctx).stock, `pileload:${sp.i}:${k}`);
 
     if (u < DRIVE) {
-      const e = clamp01(u / DRIVE),
-        q = smooth(e);
-
-      obj.visible = true;
-      obj.quaternion.copy(pick.quaternion);
-      obj.position.lerpVectors(pick.position, stg.position, q);
-      obj.position.y = pick.position.y + SPMT_H * Math.min(1, e * 6);
-      w.placeSpmt(tail(obj), foot, 2 * r, true, len, axis);
+      w.ride(obj, 'piles', route, u / DRIVE);
 
       return null;
     }
 
     const lq = (u - DRIVE) / (1 - DRIVE);
 
-    if (lq < 0.3) w.placeSpmt(tail(stg), foot, 2 * r, true, len, axis);
+    if (lq < 0.3) w.trailersAt('piles', route[route.length - 1], w.yard.carriage.piles.rideY);
 
-    return w.craneLift(v, lq, stg, set, obj, w.rigFor('monopile', obj, `pileload:${sp.i}:${k}`));
+    return w.craneLift(v, lq, w.staged('piles', route), set, obj, w.rigFor('monopile', obj, `pileload:${sp.i}:${k}`));
   }
 
   return w.host.piling.craneTarget ? w.host.piling.craneTarget.clone() : null;
 };
 
-// Carrier: her piles shown as many as she carries; unloading, each rolls off on a transporter to its saddle on the
-// quay (the last one first).
+// Carrier: her piles shown as many as she carries. Unloading, the one nearest the quay goes first: the trailers
+// come under it on her deck, take it up and crab it ashore to the lane, then drive it along its route to its place in
+// the yard (the front of the pile stock) and set it down on its saddles.
 const barge: WorkPresenter = (w, { crew: sp, v, st, working, p }) => {
   const feeder = v.feeder,
     slots = v.feederSlots;
@@ -343,33 +330,63 @@ const barge: WorkPresenter = (w, { crew: sp, v, st, working, p }) => {
     k = Math.floor(x),
     u = x - k;
 
-  const aboard = unloading ? N - k - 1 : sp.cargo;
-  feeder.forEach((o, i) => (o.visible = i < aboard));
-  const m = w.mover;
+  const y = w.yard;
 
-  if (!m) return null;
-  m.visible = unloading;
-  const fs = slots[Math.min(slots.length - 1, N - k - 1)];
+  // her piles in the order they go ashore: nearest the quay first
+  const order = slots
+    .map((s, i) => ({ i, z: s ? y.toPort(v.slotWorld(s).position).z : Infinity }))
+    .sort((a, b) => a.z - b.z)
+    .map((o) => o.i);
+
+  feeder.forEach((o, i) => {
+    const at = order.indexOf(i);
+    o.visible = unloading ? at > k && at < N : i < sp.cargo;
+  });
+
+  const fs = slots[order[Math.min(slots.length - 1, k)]];
 
   if (!unloading || !fs) return null;
 
-  const from = v.slotWorld(fs),
-    to = w.host.mainland.slot('piles', books(w.ctx).stock);
+  const from = y.toPort(v.slotWorld(fs).position),
+    c = y.carriage.piles,
+    i = books(w.ctx).stock,
+    key = `unload:${sp.i}:${k}|piles:${i}|${Math.round(from.x)}`;
 
-  const lift = 1.2;
+  let route = y.routes.get(key);
 
-  const a = from.position.clone(),
-    b = to.position.clone();
+  if (!route) {
+    const q = y.slot('piles', i),
+      obstacles = y.obstacles({ kind: 'piles', i }),
+      ashore = { x: from.x, z: -(EDGE + q.half.z + 1.5) };
 
-  const along = smooth(clamp01((u - 0.12) / 0.76));
-  m.position.lerpVectors(a, b, along);
-  m.position.y =
-    u < 0.12
-      ? a.y + lift * smooth(u / 0.12)
-      : u > 0.88
-        ? b.y + lift * (1 - smooth((u - 0.88) / 0.12))
-        : a.y + (b.y - a.y) * along + lift;
-  m.quaternion.slerpQuaternions(lyingAlong(from), lyingAlong(to), along); // it turns as it is driven round
+    const rest = planRoute({
+      from: ashore,
+      to: q.c,
+      half: q.half,
+      obstacles,
+      area: y.plan.area,
+      lane: y.plan.lane,
+    }) ?? [ashore, q.c];
+
+    route = w.keep(key, [{ x: from.x, z: from.z }, ...rest]);
+  }
+
+  // on her deck, taken up; ashore (rising to the quay as it crosses), along the route; set down on its saddles
+  const lift = 0.6,
+    first = Math.abs(route[1].z - route[0].z) || 1;
+
+  const pos = routeAt(route, (u - 0.12) / 0.76),
+    off = clamp01(Math.abs(pos.z - route[0].z) / first);
+
+  const deckY = from.y + lift * smooth(clamp01(u / 0.12)),
+    h = u > 0.88 ? lerp(c.rideY, c.yardY, smooth((u - 0.88) / 0.12)) : lerp(deckY, c.rideY, u < 0.12 ? 0 : off);
+
+  const m = w.mover;
+  m.visible = true;
+  y.toWorld(pos, h, m.position);
+  m.quaternion.copy(y.quaternion());
+
+  if (u < 0.97) w.trailersAt('piles', pos, h);
 
   return null;
 };

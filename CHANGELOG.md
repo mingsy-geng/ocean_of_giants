@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.4
+
+The marshalling quay laid out for its transporters, and the chart readable in the dark skins.
+
+- **The quay's loadouts drive round what is on the quay.** A turbine set's parts no longer slide through the stock
+  between them and the vessel: the SPMTs drive each one along a route of straight legs, out of the stock to the
+  load-out lane and along it to the crane, its whole footprint kept clear of every stored part, crane and building.
+  Anvil's piles and the piles Carrier rolls ashore follow routes too, and Carrier lands the pile nearest the quay
+  first.
+- **The yard is laid out to be driven:** a clear load-out lane along the quay's edge; behind it each set's three
+  blades in one stacking rack, towers on stands, nacelles on transport frames, then the monopiles on saddles, every
+  block filling from the back and emptying from the front. The stock is the build pack's own turbine parts. A set's
+  blade rack drives to the quay's edge whole and Sea Giant lifts the blades off it, the top one first. The crawler
+  cranes are parked behind the stock and the harbour crane stands clear of the barge's roll-off.
+- **The chart in the dark skins:** night-watch, blueprint, bridge-glass and instrument tell the sea's depths and
+  the land's kinds apart. The hex grid shows or hides (the Chart panel's Grid button, or X), and the chart's legend
+  stands beside the Command desk instead of over it. Sites keep their colours after a skin change.
+
 ## 1.0.3
 
 Fixes from playtests of construction, a bug report on the map editor, and four rounds of agents playing, editing and

@@ -9,6 +9,18 @@
   font: 600 12px var(--display);
   color: var(--x-8a6a1a);
 }
+/* the hex grid's switch, on the chart only: at the header's end, as the camera jumps */
+#chartPanel h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+#chartPanel h3 .hexes {
+  margin-left: auto;
+  font-size: 10.5px;
+  padding: 1px 9px;
+  border-radius: 10px;
+}
 #minimap {
   width: 204px;
   height: 160px;

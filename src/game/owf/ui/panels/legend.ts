@@ -4,6 +4,9 @@ import type { Hud, Panel } from '../../../../present/ui/hud';
 import { mount } from '../../../../present/ui/dom';
 import { draw, html, type View } from '../../../../present/ui/kit';
 
+/** The panels a way to play stands on the left above the board, where the legend would go: it goes beside them. */
+const BESIDE = '#desk, #opsDesk';
+
 export function makeLegend(hud: Hud): Panel {
   const { ctx } = hud;
   const el = mount(hud.root, 'div', 'legend', 'paper hidden');
@@ -101,6 +104,13 @@ export function makeLegend(hud: Hud): Panel {
       const board = hud.get('board');
       const boardH = !board || board.folded() ? 62 : board.el.offsetHeight || 302;
       el.style.bottom = `${boardH + 19}px`;
+
+      // beside the desk on the left above the board (the command desk, the Ops desk), not over it
+      const desk = [...hud.root.querySelectorAll<HTMLElement>(BESIDE)].find(
+        (d) => d.offsetParent !== null && !d.classList.contains('hidden'),
+      );
+
+      el.style.left = desk ? `${desk.offsetLeft + desk.offsetWidth + 10}px` : '';
 
       if (k === key) return;
       key = k;
