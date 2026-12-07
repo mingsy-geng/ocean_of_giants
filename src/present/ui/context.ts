@@ -256,6 +256,10 @@ export interface UiApp {
   setSkin(id: string): Promise<void>;
   toggleMute(): void;
   toggleMusic(): void;
+  /** The chart's hex grid shows (the player's setting). */
+  readonly hexGrid: boolean;
+  /** Show or hide the chart's hex grid (the X key; the chart panel's Grid button). */
+  toggleHexGrid(): void;
   saveGame(slot: string): void;
   loadGame(slot: string): void;
   exportGame(): void;

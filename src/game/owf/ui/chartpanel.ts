@@ -64,7 +64,7 @@ export function makeChartPanel(hud: Hud): ChartPanel {
 
   drawView(
     el,
-    html`<h3>Chart <small id="mmWhere">at the farm</small></h3>
+    html`<h3>Chart <small id="mmWhere">at the farm</small><button data-hexes class="hexes hidden" title="The chart's hex grid: show or hide it (X)">Grid</button></h3>
     <canvas id="minimap" width="200" height="160"></canvas>
     <div class="lenses">${LENSES}<span class="plugin-lenses"></span></div>
     <div class="jumps"><button data-nav="farm">Farm</button><button data-nav="quay">Quay</button><button data-nav="vessel">Vessel</button><button data-nav="chart">Chart</button></div>`,
@@ -73,6 +73,7 @@ export function makeChartPanel(hud: Hud): ChartPanel {
   const canvas = found(el.querySelector<HTMLCanvasElement>('#minimap'), 'the minimap'),
     g = found(canvas.getContext('2d'), "the minimap's drawing"),
     where = found(el.querySelector('#mmWhere'), "the minimap's caption"),
+    hexes = found(el.querySelector<HTMLElement>('[data-hexes]'), "the chart's grid button"),
     extra = el.querySelector<HTMLElement>('.plugin-lenses');
 
   const W = 204,
@@ -143,6 +144,8 @@ export function makeChartPanel(hud: Hud): ChartPanel {
     const nav = closest(e, '[data-nav]');
 
     if (nav) panel.go(dataOf(nav, 'nav'));
+
+    if (closest(e, '[data-hexes]')) ctx.app.toggleHexGrid();
     const lens = closest(e, '[data-lens]');
 
     const name = word(lens?.dataset.lens, [...LENS_NAMES, 'sea'] as const);
@@ -205,6 +208,9 @@ export function makeChartPanel(hud: Hud): ChartPanel {
             : LENS_NAMES.some((n) => n === b.dataset.lens && L[n]) || mine.some((l) => l.on && l.id === b.dataset.lens),
         ),
       );
+      // the grid's button, on the chart only (the 3D sea has none to hide)
+      hexes.classList.toggle('hidden', ctx.camera.mode !== 'chart');
+      hexes.classList.toggle('on', ctx.app.hexGrid);
       t += dt;
 
       if (t < 0.2) return;

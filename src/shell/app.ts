@@ -172,6 +172,17 @@ export class App implements UiApp {
     this.autosaveFlag = on;
     this.settings.set('autosave', on ? 'on' : 'off');
   }
+  /** The chart's hex grid shows (the player's setting, kept between games). */
+  get hexGrid(): boolean {
+    return this.settings.get('hexGrid') !== 'off';
+  }
+  toggleHexGrid(): void {
+    const on = !this.hexGrid;
+
+    this.settings.set('hexGrid', on ? 'on' : 'off');
+    this.chart.showGrid(on);
+    this.toast(on ? 'Hex grid on' : 'Hex grid off');
+  }
   get night(): number {
     return this.presenter.night;
   }
@@ -288,6 +299,7 @@ export class App implements UiApp {
     L.set(0.8, 'Drawing the chart…');
     await L.paint();
     this.chart = new Chart(this.game, this.models.models, this.presenter, this.life.signal); // the chart view, when zoomed far out
+    this.chart.showGrid(this.hexGrid);
     this.pipeline = new Pipeline(this.renderer, this.presenter, this.camera.camera);
     const host = { onHeld: () => this.onHeld(), onDecision: () => this.onDecision() };
     this.time = new TimeController(() => this.game, host, this.mode === 'operate');

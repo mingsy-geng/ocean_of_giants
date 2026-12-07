@@ -23,7 +23,8 @@ import {
   BOUNDS,
   LANDFALL,
 } from './map';
-import { found, mulberry32, upsert } from '../../kernel';
+import { found, mulberry32 } from '../../kernel';
+import { vnoise } from './noise';
 import { SITE_COLORS as SITE, CABLE_COLORS as CABLE } from '../../game/owf/content';
 import { siteStage, allCables, piling, site as siteOf, turbineSites } from '../../game/owf/queries';
 import type { SimContext } from '../../libs/maritime/context';
@@ -97,6 +98,9 @@ const TOP = { sea: 0, beach: 12, land: 22, town: 22, forest: 22, hill: 58, port:
 
 const BASE = -30;
 
+/** A tile's radius, of the cell's, while the hex grid shows: the gap between two tiles is the grid's line. */
+const GRID_GAP = 0.955;
+
 // The chart's terrain from the skin's palette, read when the chart is built.
 const TERRAIN_TOKENS = {
   deep: 'x-1b7482',
@@ -124,35 +128,6 @@ const N6: [number, number][] = [
   [-1, 1],
 ];
 
-function vnoise(rand: () => number): (x: number, z: number) => number {
-  // smooth value noise on a coarse lattice (terrain patches)
-  const g = new Map<string, number>(),
-    cell = 1400;
-
-  const at = (i: number, j: number) => {
-    const k = `${i},${j}`;
-
-    return upsert(g, k, rand);
-  };
-
-  return (x, z) => {
-    const fx = x / cell,
-      fz = z / cell,
-      i = Math.floor(fx),
-      j = Math.floor(fz),
-      u = fx - i,
-      v = fz - j;
-
-    const s = (t: number) => t * t * (3 - 2 * t);
-
-    return THREE.MathUtils.lerp(
-      THREE.MathUtils.lerp(at(i, j), at(i + 1, j), s(u)),
-      THREE.MathUtils.lerp(at(i, j + 1), at(i + 1, j + 1), s(u)),
-      s(v),
-    );
-  };
-}
-
 export class Chart {
   readonly scene = new THREE.Scene();
   private background = new THREE.Color(colour('x-0e4652'));
@@ -165,6 +140,8 @@ export class Chart {
   private tileOf = new Map<string, number>();
   private tiles!: THREE.InstancedMesh;
   private cells: Cell[] = [];
+  /** The hex grid shows (the player's setting: the app's `hexGrid`). */
+  private gridShown = true;
   private siteColor = new Map<string, string>();
   private turbines = new Map<string, TurbineView>();
   private yard: [THREE.Object3D, THREE.Object3D][] = [];
@@ -265,13 +242,7 @@ export class Chart {
     const geo = new THREE.CylinderGeometry(1, 1, 1, 6, 1).translate(0, -0.5, 0); // pointy along z, top at 0
     const mesh = new THREE.InstancedMesh(geo, toon(colour('surface-bright')), cells.length);
 
-    const m = new THREE.Matrix4(),
-      R = size * 0.955;
-
     cells.forEach((c, i) => {
-      const top = found(c.top, "a tile's height");
-      m.makeScale(R, top - BASE, R).setPosition(c.x, top, c.z);
-      mesh.setMatrixAt(i, m);
       mesh.setColorAt(i, found(c.color, "a tile's colour"));
 
       if (c.site) this.tileOf.set(c.site.id, i);
@@ -279,11 +250,14 @@ export class Chart {
     mesh.receiveShadow = true; // tokens cast onto the tiles; tiles don't cast (no acne at wide zoom)
     this.tiles = mesh;
     this.cells = cells;
+    this.placeTiles();
     // a skin changed: the tiles take its palette (while this is the app's chart, and the app is up)
     watchPalette(() => this.recolour(), AbortSignal.any([this.life.signal, this.signal ?? this.life.signal]));
     this.scene.add(mesh);
 
     // trees on forest tiles, houses on town tiles
+    const m = new THREE.Matrix4();
+
     const trees = cells
       .filter((c) => c.kind === 'forest')
       .flatMap((c) => Array.from({ length: 5 }, () => ({ c, a: rand() * 6.28, r: 40 + rand() * 120 })));
@@ -466,14 +440,38 @@ export class Chart {
       .lerp(new THREE.Color(colour('x-2f4b52')), (cloud - 0.12) * 0.5 * day);
     this.night = Math.min(0.5, night); // (the pipeline draws the chart at this much night)
   }
-  /** The skin changed: every tile takes the new palette at its own shade. */
+  /** The skin changed: every tile takes the new palette at its own shade (the farm's sites take theirs again on the
+   *  next frame). */
   recolour(): void {
     this.cells.forEach((c, i) => {
       c.color = tileColour(c);
       this.tiles.setColorAt(i, c.color);
     });
+    this.siteColor.clear();
 
     if (this.tiles.instanceColor) this.tiles.instanceColor.needsUpdate = true;
+  }
+
+  /** Show the hex grid (the tiles a little apart, the floor between them drawn as its lines), or hide it (the tiles
+   *  meet edge to edge, so the map reads as land and sea alone). */
+  showGrid(on: boolean): void {
+    if (on === this.gridShown) return;
+    this.gridShown = on;
+    this.placeTiles();
+  }
+
+  /** Each tile at its place and height; apart (the grid) or edge to edge. */
+  private placeTiles(): void {
+    const m = new THREE.Matrix4(),
+      R = this.ctx.size * (this.gridShown ? GRID_GAP : 1);
+
+    this.cells.forEach((c, i) => {
+      const top = found(c.top, "a tile's height");
+      m.makeScale(R, top - BASE, R).setPosition(c.x, top, c.z);
+      this.tiles.setMatrixAt(i, m);
+    });
+    this.tiles.instanceMatrix.needsUpdate = true;
+    this.tiles.computeBoundingSphere(); // (for the culling: the tiles grew or shrank)
   }
 
   update(dt: number, cam: DioramaCamera): void {
