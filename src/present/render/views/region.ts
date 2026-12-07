@@ -6,7 +6,8 @@
 import * as THREE from 'three';
 import { toon, glow, PAL } from '../npr/materials';
 import { COAST, QUAY, QUAY_YAW, LANDFALL, HDD_EXIT, portToWorld, worldToPort } from '../map';
-import { namedParts, numbered, type Models } from './models';
+import { namedParts, type Models } from './models';
+import { QuayYard } from './yard';
 
 import { makeBuoy } from './fleet';
 import { makeKit, makeHills, mainlandTown, buildTown, mainlandRoads, mainlandGround, makeRoads } from './town';
@@ -17,21 +18,12 @@ import { found } from '../../../kernel';
 
 type P2 = { x: number; z: number };
 
-export type StockKind = 'piles' | 'towers' | 'stands' | 'nacelles' | 'blades';
-
-/** A stock item's slot in the world: its centre, the port's rotation, its size in the port frame. */
-export interface Slot {
-  position: THREE.Vector3;
-  quaternion: THREE.Quaternion;
-  size: THREE.Vector3;
-}
-
 export interface MainlandView {
   group: THREE.Group;
   floating: THREE.Group;
   port: THREE.Group;
-  setStock(piles: number, towers: number, nacelles?: number, blades?: number): void;
-  slot(kind: StockKind, i: number): Slot;
+  /** The quay's yard: its stock, and where the transporters drive it (yard.ts). */
+  yard: QuayYard;
   setLandfall(shore: ShoreState, pulling: boolean, t: number): void;
   update(night: number, t: number): void;
 }
@@ -70,39 +62,11 @@ export function makeMainland(models: Models): MainlandView {
 
   const port = models.port.clone(true);
 
-  // the quay's stock (nothing at the start): the laydown yard's monopiles, towers, nacelles and blades shown as
-  // many as are on the quay; the TPs come from Heron's yard, not this quay
-  const yard = (k: string, n: number) => namedParts(port, numbered(k, n));
-
-  const stock: Record<StockKind, THREE.Object3D[]> = {
-    piles: yard('YardMonopile', 12),
-    towers: yard('YardTower', 12),
-    stands: yard('YardTowerStand', 12),
-    nacelles: yard('YardNacelle', 6),
-    blades: yard('YardBlade', 12),
-  };
-
-  for (const o of yard('YardTP', 10)) o.visible = false;
-  // each stock item's centre and size in the port's own frame (measured with the port unrotated), for the lifts
-  const rot = port.rotation.y;
-  port.rotation.y = 0;
-  port.updateMatrixWorld(true);
-
-  const slots = Object.fromEntries<{ c: THREE.Vector3; size: THREE.Vector3 }[]>(
-    Object.entries(stock).map(([k, list]) => [
-      k,
-      list.map((o) => {
-        const b = new THREE.Box3().setFromObject(o);
-
-        return { c: b.getCenter(new THREE.Vector3()), size: b.getSize(new THREE.Vector3()) };
-      }),
-    ]),
-  );
-
-  port.rotation.y = rot;
   port.position.set(QUAY.x, 0, QUAY.z);
   port.rotation.y = QUAY_YAW;
   g.add(port);
+  // the yard's stock and its transporters' lanes (the port model's own yard art is hidden)
+  const yard = new QuayYard(port, models);
   const lights: THREE.Mesh[] = [];
 
   for (const [name, col] of [
@@ -165,28 +129,7 @@ export function makeMainland(models: Models): MainlandView {
     group: g,
     floating,
     port,
-    // the quay's stock: monopiles; the turbine sets' towers, nacelles and blade racks (each counted on its own, so
-    // a loadout takes them one by one)
-    setStock(piles: number, towers: number, nacelles = towers, blades = towers) {
-      stock.piles.forEach((o, i) => (o.visible = i < piles));
-      stock.towers.forEach((o, i) => (o.visible = i < towers));
-      stock.stands.forEach((o, i) => (o.visible = i < towers));
-      stock.nacelles.forEach((o, i) => (o.visible = i < Math.ceil(nacelles / 2)));
-      stock.blades.forEach((o, i) => (o.visible = i < blades));
-    },
-    // a stock item's slot in the world: { position (centre), quaternion (the port's), size (port frame) }
-    slot(kind: StockKind, i: number): Slot {
-      const list = slots[kind],
-        q = list[Math.max(0, Math.min(list.length - 1, i))];
-
-      port.updateWorldMatrix(true, false);
-
-      return {
-        position: port.localToWorld(q.c.clone()),
-        quaternion: port.getWorldQuaternion(new THREE.Quaternion()),
-        size: q.size,
-      };
-    },
+    yard,
     // the landfall's works: shore = world.shore { hdd, tjb, joint, jointed }; pulling: the cable coming ashore now
     setLandfall(shore: ShoreState, pulling: boolean, t: number) {
       const drilling = shore.hdd < 1,

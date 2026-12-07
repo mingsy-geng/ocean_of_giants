@@ -1,12 +1,13 @@
 // The campaign's work, drawn: the loads that ride a crane hook (a
 // tower, a nacelle, a blade in its yoke, a TP, each site's jacket, the substations' jackets and topsides, a monopile),
-// the quay's transporters (SPMTs) that bring each part from the laydown yard to the quay edge under a crane, and
-// every vessel's work each frame. What a vessel's work looks like is a work presenter registered by her role
+// the quay's transporters (SPMTs) that drive each piece along its route from the yard (yard.ts) to the quay's edge
+// under a crane, and every vessel's work each frame. What a vessel's work looks like is a work presenter registered by her role
 // (the app's `render.work` registry; the built-ins in work-roles.ts): it poses her deck cargo, her gear and any lift, and says where her crane should look.
 import * as THREE from 'three';
 import { craneLift, type LiftRig, type LoadPose } from './views/crane';
-import { isMesh, turbinePart, PILE_RUST, type Models } from './views/models';
-import { portToWorld, worldToPort } from './map';
+import { turbinePart, type Models } from './views/models';
+import { lyingPile, SPMT_H, type QuayYard, type StockKind } from './views/yard';
+import { planRoute, routeAt, type P2 } from './spmt';
 import { toon as toonMat } from './npr/materials';
 import { books, crewByRole, siteReq, tow } from '../../game/owf/queries';
 import { CREW, type Crew } from '../../libs/maritime/components';
@@ -17,7 +18,7 @@ import type { TurbineView } from './views/turbine';
 import type { StationView } from './views/station';
 import type { MainlandView } from './views/region';
 import type { PilingView } from './views/pilingview';
-import { clamp01, found, isNumber, lookup } from '../../kernel';
+import { clamp01, found, isNumber, lerp, lookup } from '../../kernel';
 import type { Registry } from '../../kernel';
 
 /** The blade yoke: rotor centre to the blade's centre of gravity (43.3 m on the 15 MW's 117 m blade;
@@ -30,7 +31,13 @@ export function scaleBlades(D: number): void {
   cog = 43.3 * (D / 240);
 }
 
-export const SPMT_H = 2.6; // the transporters' deck height: a part rides this high on them
+export { SPMT_H };
+
+/** The trailers the quay's drives may have out at once (two under a lying piece, one under a standing one). */
+const TRAILERS = 8;
+
+/** The routes kept per yard. */
+const ROUTES = 32;
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -105,12 +112,13 @@ const toonFor = (c: string) => (TOONS[c] ??= toonMat(c));
 
 export class Works {
   readonly carried: Record<string, THREE.Group> = {};
-  /** Carrier's pile rolling off on its transporter. */
-  mover: THREE.Group | null = null;
-  private quaySpmt = new THREE.Group();
+  /** Carrier's pile rolling ashore on its transporters. */
+  readonly mover: THREE.Group;
+  /** The quay's trailers, handed out each frame to the drives under way. */
+  private readonly trailers: THREE.Group[] = [];
+  private trailersOut = 0;
   readonly tmpA = new THREE.Object3D();
   readonly tmpB = new THREE.Object3D();
-  private tmpC = new THREE.Object3D();
 
   constructor(
     readonly host: WorksHost,
@@ -118,15 +126,20 @@ export class Works {
     /** Each role's work presenter, by role (the app's registry). */
     private readonly work: Registry<WorkPresenter>,
   ) {
-    this.makeCarried(models);
+    this.mover = this.makeCarried(models);
   }
 
   get ctx(): SimContext {
     return this.host.ctx;
   }
 
+  /** The quay's yard (made again with the mainland when the map changes). */
+  get yard(): QuayYard {
+    return this.host.mainland.yard;
+  }
+
   // Loads that ride a crane hook: a tower, a nacelle, a blade in its yoke, a TP; a jacket per jacket site.
-  private makeCarried(models: Models): void {
+  private makeCarried(models: Models): THREE.Group {
     const h = this.host,
       C = this.carried;
 
@@ -194,85 +207,32 @@ export class Works {
       C[`topside:${id}`] = tg;
     }
 
-    // a monopile lying on its side (Anvil's loadout from the quay), the size of her deck piles
-    const lying = (size: THREE.Vector3, color = PILE_RUST) => {
-      const len = Math.max(size.x, size.y, size.z),
-        r = Math.min(...[size.x, size.y, size.z].filter((v) => v < len * 0.99)) / 2 || 4;
-
-      const g = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 24).rotateZ(Math.PI / 2), toonFor(color));
-
-      const flange = new THREE.Mesh(
-        new THREE.CylinderGeometry(r * 1.06, r * 1.06, 1.2, 24).rotateZ(Math.PI / 2).translate(len / 2 - 0.6, 0, 0),
-        toonFor('#3A424A'),
-      );
-
-      for (const m of [body, flange]) {
-        m.castShadow = true;
-        g.add(m);
-      }
-
-      g.userData.r = r;
-      g.userData.len = len;
-
-      return g;
-    };
-
-    const anvil = Object.values(h.views).find((v) => v.kind === 'fiv'),
-      carrier = Object.values(h.views).find((v) => v.kind === 'barge');
-
-    const deck0 = anvil?.deckSlots?.[0];
-
-    if (deck0) C.monopile = lying(deck0.size);
-    // Carrier's piles roll off on a self-propelled modular transporter (SPMT): a pile and the trailer under it
-    const feed0 = carrier?.feederSlots?.[0];
-
-    if (feed0) {
-      const pile = lying(feed0.size),
-        r = loadNum(pile, 'r'),
-        len = loadNum(pile, 'len');
-
-      const spmt = new THREE.Group();
-
-      for (const x of [-len * 0.3, len * 0.3]) {
-        // two trailers, each a deck on rows of wheels, a saddle on top
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(18, 1.4, r * 3.2), toonFor('#E8762C'));
-        deck.position.set(x, -r - 1.4, 0);
-        const wheels = new THREE.Mesh(new THREE.BoxGeometry(16, 1.2, r * 3), toonFor('#2A3038'));
-        wheels.position.set(x, -r - 2.7, 0);
-        const saddle = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.4, r * 2.2), toonFor('#3A424A'));
-        saddle.position.set(x, -r - 0.2, 0);
-        spmt.add(deck, wheels, saddle);
-      }
-
-      spmt.traverse((o) => {
-        if (isMesh(o)) o.castShadow = true;
-      });
-      const mover = new THREE.Group();
-      mover.add(pile, spmt);
-      mover.userData.r = r;
-      mover.visible = false;
-      h.world.add(mover);
-      this.mover = mover;
-    }
+    // a monopile lying on its side, as the yard keeps them: the one Anvil's crane lifts from the quay, and the one
+    // rolling ashore from Carrier
+    const pile = this.yard.pile;
+    C.monopile = lyingPile(pile.len, pile.r);
+    const mover = lyingPile(pile.len, pile.r);
+    mover.visible = false;
+    h.world.add(mover);
 
     for (const o of Object.values(C)) {
       o.visible = false;
       h.world.add(o);
     }
 
-    // the quay's own SPMT pair: it drives each part from the laydown yard to the quay edge under the crane
-    for (let i = 0; i < 2; i++) {
+    // the quay's trailers: a deck on rows of wheels, scaled to each piece's footprint
+    for (let i = 0; i < TRAILERS; i++) {
       const t = new THREE.Group();
       const deck = new THREE.Mesh(new THREE.BoxGeometry(1, 1.4, 1).translate(0, -0.7, 0), toonFor('#E8762C'));
       const wheels = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 0.94).translate(0, -2, 0), toonFor('#2A3038'));
       deck.castShadow = wheels.castShadow = true;
       t.add(deck, wheels);
-      this.quaySpmt.add(t);
+      t.visible = false;
+      h.world.add(t);
+      this.trailers.push(t);
     }
 
-    this.quaySpmt.visible = false;
-    h.world.add(this.quaySpmt);
+    return mover;
   }
 
   /** A planned crane lift (crane.js) and its rigging: slings to the lift points, tugger lines to a blade's yoke. */
@@ -344,8 +304,10 @@ export class Works {
 
     for (const o of Object.values(this.carried)) o.visible = false;
 
-    if (this.mover) this.mover.visible = false;
-    this.quaySpmt.visible = false;
+    this.mover.visible = false;
+
+    for (const t of this.trailers) t.visible = false;
+    this.trailersOut = 0;
 
     for (const v of this.host.vessels) {
       if (v.vessel.hidden) continue;
@@ -368,59 +330,96 @@ export class Works {
     }
   }
 
-  /** The quay edge abeam a vessel's crane, where a part from the laydown yard is staged for the lift: the yard is
-   * 200 m and more back from the berths and the cranes reach ~150 m, so each part comes on the SPMTs. Returns the
-   * pick pose moved there (and up onto the trailers), from the pose it had in the yard. */
-  quayStage(v: VesselView, yardPick: LoadPose, half: number): THREE.Object3D {
-    const pv = found(v.crane, `${v.id}'s crane`).pivot.getWorldPosition(new THREE.Vector3()),
-      lp = worldToPort(pv.x, pv.z),
-      ly = worldToPort(yardPick.position.x, yardPick.position.z);
+  /**
+   * The route a piece drives from its place in the yard (place i of its kind) to the quay's edge under a vessel's
+   * crane, planned the first time it is asked for under `key` (the drive) and kept, so the piece keeps to it however
+   * the yard changes round it. Its stage is abeam her crane's king pin (a blade rack's: its blades' centre of gravity
+   * there), or straight in front of the piece when that is within 20 m, wherever the edge is clear.
+   */
+  route(v: VesselView, kind: StockKind, i: number, key: string): P2[] {
+    const y = this.yard,
+      pv = y.toPort(found(v.crane, `${v.id}'s crane`).pivot.getWorldPosition(V())),
+      id = `${key}|${kind}:${i}|${Math.round(pv.x)}`,
+      hit = y.routes.get(id);
 
-    const lx = lp.x + Math.max(-20, Math.min(20, ly.x - lp.x)),
-      w = portToWorld(lx, -Math.max(9, half + 5));
+    if (hit) return hit;
 
-    const out = this.tmpC;
-    out.quaternion.copy(yardPick.quaternion);
-    out.position.set(w.x, yardPick.position.y + SPMT_H, w.z);
+    const q = y.slot(kind, i),
+      obstacles = y.obstacles({ kind, i });
 
-    return out;
+    const ideal = pv.x - (kind === 'blades' ? y.bladeRoot + bladeCog() : 0);
+    const to = y.stage(ideal + Math.max(-20, Math.min(20, q.c.x - ideal)), q.half, obstacles);
+
+    return this.keep(
+      id,
+      planRoute({ from: q.c, to, half: q.half, obstacles, area: y.plan.area, lane: y.plan.lane }) ?? [q.c, to],
+    );
   }
-  /** The SPMT pair under a part at pose (standing: one trailer under its base; lying: two along its axis). */
-  placeSpmt(
-    pose: LoadPose,
-    footY: number,
-    size: number,
-    lying: boolean,
-    axisLen = 0,
-    along: THREE.Vector3 | null = null,
-  ): void {
-    const g = this.quaySpmt,
-      a = g.children[0],
-      b = g.children[1];
 
-    g.visible = true;
-    g.position.set(pose.position.x, footY + SPMT_H, pose.position.z);
+  /** A route kept under its drive's key (the oldest let go past a few dozen). */
+  keep(key: string, pts: P2[]): P2[] {
+    const r = this.yard.routes;
+    r.set(key, pts);
 
-    if (!lying || !along) {
-      g.quaternion.identity();
-      a.position.set(0, 0, 0);
-      a.scale.set(size + 4, 1, size + 4);
-      b.visible = false;
-
-      return;
+    for (const k of r.keys()) {
+      if (r.size <= ROUTES) break;
+      r.delete(k);
     }
 
-    const d = along.clone().setY(0).normalize();
-    g.quaternion.setFromUnitVectors(V(1, 0, 0), d);
-    b.visible = true;
-    a.position.set(axisLen * 0.2, 0, 0);
-    b.position.set(axisLen * 0.65, 0, 0);
-
-    for (const t of [a, b]) t.scale.set(14, 1, size + 3);
+    return pts;
   }
 
-  /** The turbine sets' parts still on the quay [towers, nacelles, blade racks]: while Sea Giant loads, the set on
-   * her crane leaves the quay part by part (its tower first, then the nacelle, then the blades). */
+  /**
+   * A piece at e (0..1) of its drive: the trailers come under it and take it up (the first 8%), then drive the route
+   * and stop at its end. The yard's rack is placed in the port's frame, any other piece in the world.
+   */
+  ride(obj: THREE.Object3D, kind: StockKind, route: readonly P2[], e: number): void {
+    const y = this.yard,
+      c = y.carriage[kind];
+
+    const up = clamp01(e / 0.08),
+      p = routeAt(route, (e - 0.08) / 0.92),
+      h = lerp(c.yardY, c.rideY, up * up * (3 - 2 * up));
+
+    obj.visible = true;
+
+    if (obj === y.rack) obj.position.set(p.x, h, p.z);
+    else {
+      y.toWorld(p, h, obj.position);
+      obj.quaternion.copy(y.quaternion(c.yaw));
+    }
+
+    this.trailersAt(kind, p, h);
+  }
+
+  /** A piece's pose on the trailers at the end of its route (its pick, for the crane). */
+  staged(kind: StockKind, route: readonly P2[]): LoadPose {
+    const y = this.yard,
+      c = y.carriage[kind];
+
+    return { position: y.toWorld(route[route.length - 1], c.rideY), quaternion: y.quaternion(c.yaw) };
+  }
+
+  /** The trailers under a piece whose centre is at p, its origin at height h (port frame). */
+  trailersAt(kind: StockKind, p: P2, h: number): void {
+    const y = this.yard,
+      c = y.carriage[kind],
+      top = h - (c.rideY - (y.ground + SPMT_H)),
+      q = y.quaternion();
+
+    for (const t of c.trailers) {
+      const o = this.trailers[this.trailersOut++];
+
+      if (!o) return;
+      o.visible = true;
+      y.toWorld({ x: p.x + t.dx, z: p.z }, top, o.position);
+      o.quaternion.copy(q);
+      o.scale.set(2 * t.hx, 1, 2 * t.hz);
+    }
+  }
+
+  /** The turbine sets' parts still in the yard [towers, nacelles, blade racks]: while Sea Giant loads, the set on
+   * her crane leaves it part by part (its tower first, then the nacelle, then its rack of blades on the trailers). */
   setsOnQuay(): [number, number, number] {
     const ctx = this.ctx,
       sp = crewByRole(ctx, 'wtiv'),
@@ -436,7 +435,7 @@ export class Works {
       return [n, n, n];
     const j = this.loadPart(sp, st).j;
 
-    return [n, n + (j < 1 ? 1 : 0), n + (j < 4 ? 1 : 0)];
+    return [n, n + (j < 1 ? 1 : 0), n + (j < 2 ? 1 : 0)];
   }
   /** The loadout's place: set k of N, part j (0 tower, 1 nacelle, 2-4 blades) and its progress q. */
   loadPart(sp: Crew, st: StepSpec): LoadoutPlace {

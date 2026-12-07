@@ -447,7 +447,7 @@ export class Presenter implements WorksHost {
     }
 
     const B = books(ctx);
-    this.mainland.setStock(B.stock, ...this.works.setsOnQuay());
+    this.mainland.yard.setStock(B.stock, ...this.works.setsOnQuay());
 
     const lode = crewByRole(ctx, 'eclv'),
       lst = lode?.plan[lode.i];
