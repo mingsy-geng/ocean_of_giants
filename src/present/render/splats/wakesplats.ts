@@ -66,7 +66,7 @@ export const WAKE_LOOK: WakeLook = {
   color: '#F4F7FA',
   reach: 13,
   mode: 'smoke',
-  flow: 0.004,
+  flow: 0.007,
   pale: '#8CDBE0',
   deep: '#1F337A',
 };
@@ -152,7 +152,7 @@ const vertexShader = /* glsl */ `
     vec3 ctr = streak ? c - 0.5 * t : c;
     // opacity: the smoke a splat carries spread over its tube's section and length
     float spread = streak ? min( 1.0, uTube0 / r ) * min( 1.0, 2.0 * r / max( l, 1e-6 ) ) : 48.0 * uDe * min( 1.0, uMist0 / r );
-    float a = flow ? ( streak ? 0.5 * uStreakA : uFlowA ) * spread * smoothstep( 0.03, 0.3, q.y )
+    float a = flow ? ( streak ? 0.5 * uStreakA : uFlowA ) * spread * smoothstep( 0.04, 0.35, q.y )
                    : ( streak ? uStreakA * mix( 1.0, q.x, uCores ) : uMistA ) * spread;
     // a grain: each particle a little denser or thinner than the next, as condensation is
     float h = fract( sin( float( p ) * 12.9898 ) * 43758.5453 );
@@ -199,7 +199,7 @@ const vertexShader = /* glsl */ `
     vec3 out_ = length( ctr.yz ) > 0.25 ? normalize( vec3( 0.0, ctr.yz ) ) : vec3( 0.0, 0.0, 1.0 );
     float lit = 0.5 + 0.5 * dot( out_, uSun );
     float shade = mix( 0.66, 1.0, lit ) * mix( 0.85, 1.0, smoothstep( -1.2, 1.0, ctr.z ) );
-    vColor = flow ? mix( uPale, uDeep, smoothstep( 0.05, 0.55, q.y ) ) * mix( 0.85, 1.0, shade )
+    vColor = flow ? mix( uPale, uDeep, smoothstep( 0.08, 0.42, q.y ) ) * mix( 0.85, 1.0, shade )
                   : uColor * shade * ( 1.0 + 0.08 * q.x );
     vec4 mvPosition = mv;
     #include <fog_vertex>
