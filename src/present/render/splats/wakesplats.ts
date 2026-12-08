@@ -40,12 +40,12 @@ export interface WakeLook {
 }
 
 export const WAKE_LOOK: WakeLook = {
-  tube0: 0.03,
-  tube1: 0.04,
+  tube0: 0.02,
+  tube1: 0.022,
   mist0: 0.1,
   mist1: 0.12,
-  streak: 0.35,
-  mist: 0.0025,
+  streak: 0.28,
+  mist: 0.0011,
   cores: 0.5,
   tip: 0.9,
   color: '#F4F7FA',

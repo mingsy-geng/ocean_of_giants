@@ -24,13 +24,14 @@ export const WAKE_FILMS = {
 };
 
 /** The most turbines given a wake at once (nearest the view's centre first). */
-const MAX_WAKES = 4;
+const MAX_WAKES = 3;
 
 /** The thrust coefficient the films were made at (drawn at full density there). */
 const FILM_CT = 0.78;
 
-/** How far downstream (rotor radii) a wake is drawn, and so looks for rotors to be taken in by. */
-const REACH = 13;
+/** How far downstream (rotor radii) a wake is drawn in the farm (it fades over the last two), and so looks for rotors
+ *  to be taken in by: the farm is drawn at 420 m for 1900 m, so a true-length wake would cross four rows. */
+const REACH = 9;
 
 type Films = { film: WakeFilm; tex: THREE.DataTexture }[];
 
@@ -170,6 +171,7 @@ export class WakeSplatView {
           sp.place(this.hub, flow, this.radius);
           sp.uniforms.uSea.value = sea;
           sp.setDiscs(discs);
+          sp.uniforms.uReach.value = REACH;
           sp.setLight(light.sun, 0.22 + 0.78 * light.day);
           sp.set(time, o);
         }
