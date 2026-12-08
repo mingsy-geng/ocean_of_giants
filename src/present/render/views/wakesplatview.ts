@@ -99,6 +99,8 @@ export class WakeSplatView {
     wind: WindNow,
     on: boolean,
     focus: THREE.Vector3,
+    /** Toward the sun (world, unit) and the day's light (0 night .. 1 day). */
+    light: { sun: THREE.Vector3; day: number } = { sun: new THREE.Vector3(0, 1, 0), day: 1 },
   ): void {
     if (on) this.load();
 
@@ -168,6 +170,7 @@ export class WakeSplatView {
           sp.place(this.hub, flow, this.radius);
           sp.uniforms.uSea.value = sea;
           sp.setDiscs(discs);
+          sp.setLight(light.sun, 0.22 + 0.78 * light.day);
           sp.set(time, o);
         }
     }

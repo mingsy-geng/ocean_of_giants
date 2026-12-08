@@ -118,7 +118,10 @@ turbine.updateMatrixWorld(true);
 
 const hub = hubAt();
 
-for (const w of wakes) w.place(hub, flow, R);
+for (const w of wakes) {
+  w.place(hub, flow, R);
+  w.setLight(sun.position.clone().normalize(), num('light', 1));
+}
 
 // views, in the wake's frame (x downwind, y left, z up) about a point 3 D downstream
 const along = new THREE.Vector3(flow.x, 0, flow.z),

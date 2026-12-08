@@ -492,7 +492,10 @@ export class Presenter implements WorksHost {
     this.sky.uniforms.uTime.value = this.realT;
     this.sky.uniforms.uWind.value.set(w.flow.x, w.flow.z);
     this.wake.update(dt, this.realT, sites, w, wakeOn, ctx.store.resource(FARM).ti);
-    this.wakeSplats.update(dt, this.turbines, sites, w, wakeOn && !this.underwater, this.focus);
+    this.wakeSplats.update(dt, this.turbines, sites, w, wakeOn && !this.underwater, this.focus, {
+      sun: this.sun.position.clone().sub(this.sun.target.position).normalize(),
+      day: this.env.day,
+    });
     this.piling.update(dt, this.realT, this.underwater, u, camDist);
     this.works.update(dt); // the cranes, cargo and gear (after the piling view: Anvil's hook follows it)
 

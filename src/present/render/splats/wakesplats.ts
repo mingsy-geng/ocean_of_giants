@@ -64,6 +64,7 @@ const vertexShader = /* glsl */ `
   uniform float uTime, uOpacity;
   uniform float uTube0, uTube1, uMist0, uMist1, uStreakA, uMistA, uCores, uTip, uReach, uSea;
   uniform vec2 uPx;          // one pixel in NDC (x, y)
+  uniform vec3 uSun;                  // toward the sun, in the wake's frame
   uniform vec4 uDiscs[ MAX_DISCS ];   // downstream rotors: centre (wake frame) and radius
   uniform int uNDisc;
   uniform float uKeep;
@@ -115,6 +116,9 @@ const vertexShader = /* glsl */ `
     // opacity: the smoke a splat carries spread over its tube's section and length
     float a = streak ? uStreakA * mix( 1.0, d.w, uCores ) * min( 1.0, uTube0 / r ) * min( 1.0, 2.0 * r / max( l, 1e-6 ) )
                      : uMistA * 48.0 * uDe * min( 1.0, uMist0 / r );
+    // a grain: each particle a little denser or thinner than the next, as condensation is
+    float h = fract( sin( float( p ) * 12.9898 ) * 43758.5453 );
+    a *= streak ? 0.8 + 0.4 * h : 0.5 + h;
     a *= smoothstep( 0.0, 0.03, age ) * ( 1.0 - smoothstep( 0.7 * uLife, uLife, age ) );
     a *= 1.0 - smoothstep( uReach - 2.0, uReach, ctr.x );
     a *= smoothstep( uSea, uSea + 0.08, ctr.z );
@@ -154,7 +158,10 @@ const vertexShader = /* glsl */ `
     vXY = 2.5 * position.xy;
     vA = a;
     // lit from above: the underside a little darker, the vortex cores a little brighter
-    vShade = mix( 0.8, 1.0, smoothstep( -1.2, 1.0, ctr.z ) ) * ( 1.0 + 0.08 * d.w );
+    // lit as a cloud is: the side toward the sun bright, the far side and the underside greyer, the cores brighter
+    vec3 out_ = length( ctr.yz ) > 0.25 ? normalize( vec3( 0.0, ctr.yz ) ) : vec3( 0.0, 0.0, 1.0 );
+    float lit = 0.5 + 0.5 * dot( out_, uSun );
+    vShade = mix( 0.66, 1.0, lit ) * mix( 0.85, 1.0, smoothstep( -1.2, 1.0, ctr.z ) ) * ( 1.0 + 0.08 * d.w );
     vec4 mvPosition = mv;
     #include <fog_vertex>
   }`;
@@ -163,13 +170,14 @@ const fragmentShader = /* glsl */ `
   #include <common>
   #include <fog_pars_fragment>
   uniform vec3 uColor;
+  uniform float uLight;
   varying vec2 vXY;
   varying float vA;
   varying float vShade;
   void main() {
     float a = vA * exp( -0.5 * dot( vXY, vXY ) );
     if ( a < 1.0 / 255.0 ) discard;
-    gl_FragColor = vec4( uColor * vShade, a );
+    gl_FragColor = vec4( uColor * vShade * uLight, a );
     #include <fog_fragment>
     gl_FragColor.rgb *= gl_FragColor.a;
   }`;
@@ -221,6 +229,8 @@ export class WakeSplats {
       uReach: { value: L.reach },
       uSea: { value: -h.hub },
       uPx: { value: new THREE.Vector2(1 / 800, 1 / 450) },
+      uSun: { value: new THREE.Vector3(0, 0.5, 0.87) },
+      uLight: { value: 1 },
       uDiscs: { value: Array.from({ length: MAX_DISCS }, () => new THREE.Vector4()) },
       uNDisc: { value: 0 },
       uKeep: { value: 0.15 },
@@ -281,6 +291,22 @@ export class WakeSplats {
 
     for (let i = 0; i < n; i++) this.uniforms.uDiscs.value[i].set(discs[i].x, discs[i].y, discs[i].z, discs[i].r);
     this.uniforms.uNDisc.value = n;
+  }
+
+  /** The light: toward the sun (world, unit; turned into the wake's frame) and how bright the day is (0..1). */
+  setLight(sun: THREE.Vector3, light: number): void {
+    const m = this.mesh.matrix.elements,
+      sx = Math.hypot(m[0], m[1], m[2]) || 1;
+
+    // the basis is orthogonal and uniformly scaled: its transpose over the scale turns world into the wake's frame
+    this.uniforms.uSun.value
+      .set(
+        (m[0] * sun.x + m[1] * sun.y + m[2] * sun.z) / sx,
+        (m[4] * sun.x + m[5] * sun.y + m[6] * sun.z) / sx,
+        (m[8] * sun.x + m[9] * sun.y + m[10] * sun.z) / sx,
+      )
+      .normalize();
+    this.uniforms.uLight.value = light;
   }
 
   /** The loop time (revolutions; blade 1 at azimuth 2 pi t) and the overall opacity. */
