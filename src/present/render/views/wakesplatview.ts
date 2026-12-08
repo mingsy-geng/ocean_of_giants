@@ -141,23 +141,27 @@ export class WakeSplatView {
         continue;
       }
 
-      if (!posed || !s) {
+      // (a wake no longer wanted - the view moved on, the turbine stopped - fades out as it is drawn)
+      const site = s ?? sites.find((o) => o.id === id);
+
+      if (!posed || !site) {
         for (const sp of [...w.free, ...w.waked]) sp.set(w.clock.time, 0);
+        this.drawn.set(id, { time: w.clock.time, waked: 0, discs: 0, opacity: 0 });
         continue;
       }
 
       if (this.waked && !w.waked.length) w.waked = this.make(this.waked);
 
       const time = w.clock.blade(this.blade, flow),
-        opacity = w.fade * THREE.MathUtils.clamp((s.ct ?? 0) / FILM_CT, 0.3, 1.1),
-        waked = wakedness(s.u, wind.hub),
+        opacity = w.fade * THREE.MathUtils.clamp((site.ct ?? 0) / FILM_CT, 0.3, 1.1),
+        waked = wakedness(site.u, wind.hub),
         k = w.waked.length ? waked : 0;
 
       // the running rotors downstream of this one, near enough its axis to take its wake in (the wake's frame)
       const discs = running
         .flatMap((o) => {
-          const dx = o.x - s.x,
-            dz = o.z - s.z,
+          const dx = o.x - site.x,
+            dz = o.z - site.z,
             x = (dx * fx + dz * fz) / this.radius,
             y = (dx * fz - dz * fx) / this.radius;
 
