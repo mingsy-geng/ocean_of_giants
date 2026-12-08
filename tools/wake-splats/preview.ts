@@ -64,35 +64,30 @@ fit();
 const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 5, 60000);
 const controls = new OrbitControls(camera, renderer.domElement);
 
-const urls = (q.get('films') ?? '/wakes/test-tips.wsplat,/wakes/test-mist.wsplat').split(',');
+const urls = (q.get('films') ?? '/wakes/iea15-tips.wsplat,/wakes/iea15-mist.wsplat').split(',');
+
+// a second turbine `pair` diameters downwind (`offset` across): it takes the first one's wake in and trails the
+// waked films (`waked`), turning at 7/8 of its speed, as the game's rotor-speed law has a turbine in a wake
+const pair = num('pair', 0),
+  offset = num('offset', 0);
+
+const wakedUrls = (q.get('waked') ?? '/wakes/iea15-waked-tips.wsplat,/wakes/iea15-waked-mist.wsplat').split(',');
 
 const [gltf, ...films] = await Promise.all([
   new GLTFLoader().loadAsync('/models/turbine-15mw.glb'),
-  ...urls.map((u) => loadWakeFilm(u)),
+  ...[...urls, ...(pair > 0 ? wakedUrls : [])].map(async (u) => loadWakeFilm(u)),
 ]);
 
-const turbine = gltf.scene;
-
-scene.add(turbine);
-
-const get = (n: string) => {
-  const o = turbine.getObjectByName(n);
-
-  if (!o) throw new Error(`the turbine has no ${n}`);
-
-  return o;
-};
-
-const head = get('NacelleGroup'),
-  rotor = get('Rotor'),
-  blade0 = get('Blade0');
-
-// the wind blows to `bearing` (from east, toward south positive: world x east, z south); the nacelle faces it
+// the wind blows to `bearing` (from east, toward south positive: world x east, z south); the nacelles face it
 const bearing = THREE.MathUtils.degToRad(num('wind', 0));
 const flow = { x: Math.cos(bearing), z: Math.sin(bearing) };
 
-// the model's rotor faces +z with no yaw: turn it to face into the wind (its front toward -flow)
-head.rotation.y = Math.atan2(-flow.x, -flow.z);
+const R = 120,
+  D = 2 * R;
+
+const along = new THREE.Vector3(flow.x, 0, flow.z),
+  left = new THREE.Vector3(flow.z, 0, -flow.x),
+  up = new THREE.Vector3(0, 1, 0);
 
 const NUM_KEYS = ['tube0', 'tube1', 'mist0', 'mist1', 'streak', 'mist', 'cores', 'tip', 'reach'] as const;
 const look: Partial<WakeLook> = {};
@@ -105,29 +100,67 @@ for (const kv of (q.get('look') ?? '').split(',').filter(Boolean)) {
   else if (key) look[key] = Number(v);
 }
 
-const wakes = films.map((f) => new WakeSplats(f, makeWakeTexture(f), look));
-
-for (const w of wakes) scene.add(w.mesh);
-
-const clock = new WakeClock();
-const R = 120;
-
-const hubAt = () => rotor.getWorldPosition(new THREE.Vector3());
-
-turbine.updateMatrixWorld(true);
-
-const hub = hubAt();
-
-for (const w of wakes) {
-  w.place(hub, flow, R);
-  w.setLight(sun.position.clone().normalize(), num('light', 1));
+/** One turbine: its model, its rotor and blade 0, its wake's films and clock, its speed (of the reference rpm). */
+interface Rig {
+  rotor: THREE.Object3D;
+  blade0: THREE.Object3D;
+  hub: THREE.Vector3;
+  wakes: WakeSplats[];
+  clock: WakeClock;
+  speed: number;
+  angle: number;
 }
 
-// views, in the wake's frame (x downwind, y left, z up) about a point 3 D downstream
-const along = new THREE.Vector3(flow.x, 0, flow.z),
-  left = new THREE.Vector3(flow.z, 0, -flow.x),
-  up = new THREE.Vector3(0, 1, 0);
+function rig(at: THREE.Vector3, fs: typeof films, speed: number): Rig {
+  const model = gltf.scene.clone(true);
 
+  model.position.copy(at);
+  scene.add(model);
+
+  const get = (n: string) => {
+    const o = model.getObjectByName(n);
+
+    if (!o) throw new Error(`the turbine has no ${n}`);
+
+    return o;
+  };
+
+  // the model's rotor faces +z with no yaw: turn it to face into the wind (its front toward -flow)
+  get('NacelleGroup').rotation.y = Math.atan2(-flow.x, -flow.z);
+  model.updateMatrixWorld(true);
+
+  const rotor = get('Rotor'),
+    hub = rotor.getWorldPosition(new THREE.Vector3());
+
+  const wakes = fs.map((f) => new WakeSplats(f, makeWakeTexture(f), look));
+
+  for (const w of wakes) {
+    scene.add(w.mesh);
+    w.place(hub, flow, R);
+    w.setLight(sun.position.clone().normalize(), num('light', 1));
+  }
+
+  return { rotor, blade0: get('Blade0'), hub, wakes, clock: new WakeClock(), speed, angle: 0 };
+}
+
+const rigs = [rig(new THREE.Vector3(), films.slice(0, urls.length), 1)];
+
+if (pair > 0) {
+  const at = along
+    .clone()
+    .multiplyScalar(pair * D)
+    .addScaledVector(left, offset * D);
+
+  rigs.push(rig(at, films.slice(urls.length), 7 / 8));
+
+  // the first wake is taken in by the second rotor (its centre in the first wake's frame, rotor radii)
+  for (const w of rigs[0].wakes) w.setDiscs([{ x: 2 * pair, y: 2 * offset, z: 0, r: 1 }]);
+}
+
+const hub = rigs[0].hub;
+const clock = rigs[0].clock;
+
+// views, in the wake's frame (x downwind, y left, z up) about a point 3 D downstream
 const P = (x: number, y: number, z: number) =>
   hub
     .clone()
@@ -142,6 +175,7 @@ const views = {
   front: [P(-5, 2, 0.6), P(0, 0, 0)],
   behind: [P(14, -3, 1.5), P(0, 0, 0)],
   near: [P(-1.2, 3.2, 0.8), P(1.2, 0, 0)],
+  pair: [P(-2.5, 8.5, 3.6), P(3.5 + pair, 0, -0.4)],
 } satisfies Record<string, [THREE.Vector3, THREE.Vector3]>;
 
 const [eye, target] = Object.entries(views).find(([k]) => k === q.get('cam'))?.[1] ?? views.persp;
@@ -154,26 +188,25 @@ controls.update();
 
 const rpm = num('rpm', 7.56);
 
-let angle = 0,
-  frames = 0,
+let frames = 0,
   last = performance.now();
 
 const fixed = q.has('frames') ? num('frames', 0) : -1,
   fdt = num('dt', 1 / 30);
 
-const dir = new THREE.Vector3(),
-  tip = new THREE.Vector3();
+const dir = new THREE.Vector3();
 
 function advance(dt: number): void {
-  angle -= (rpm / 60) * 2 * Math.PI * dt;
-  rotor.rotation.z = angle;
-  turbine.updateMatrixWorld(true);
-  // blade 0's direction from the hub to its tip
-  blade0.localToWorld(tip.set(0, 100, 0));
-  dir.copy(tip).sub(hubAt()).normalize();
-  const t = clock.blade(dir, flow);
+  for (const r of rigs) {
+    r.angle -= (r.speed * rpm * 2 * Math.PI * dt) / 60;
+    r.rotor.rotation.z = r.angle;
+    r.rotor.updateWorldMatrix(true, true);
+    // blade 0's direction from the hub to its tip
+    dir.set(0, 1, 0).transformDirection(r.blade0.matrixWorld);
+    const t = r.clock.blade(dir, flow);
 
-  for (const w of wakes) w.set(t, 1);
+    for (const w of r.wakes) w.set(t, 1);
+  }
 }
 
 function frame(): void {
@@ -191,7 +224,7 @@ function frame(): void {
   renderer.render(blitScene, blitCam);
 
   const h = films[0].header,
-    n = films.reduce((a, f) => a + f.header.np, 0);
+    n = rigs.reduce((a, r) => a + r.wakes.reduce((b, w) => b + w.film.header.np, 0), 0);
 
   hud.textContent = `${n} splats, loop ${h.loop} rev, C_T ${h.ct.toFixed(3)} · t ${clock.time.toFixed(3)} rev · ${(1000 * dt).toFixed(1)} ms`;
 

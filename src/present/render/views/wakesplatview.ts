@@ -55,6 +55,9 @@ export class WakeSplatView {
   private readonly wakes = new Map<string, Wake>();
   private readonly hub = new THREE.Vector3();
   private readonly blade = new THREE.Vector3();
+  /** What each wake drew last frame (for a look from outside: an agent, a test): its film time, how waked its
+   *  turbine is, the rotors downstream that take it in, its opacity. */
+  readonly drawn = new Map<string, { time: number; waked: number; discs: number; opacity: number }>();
 
   constructor(
     /** The rotor's radius (m). */
@@ -134,6 +137,7 @@ export class WakeSplatView {
         }
 
         this.wakes.delete(id);
+        this.drawn.delete(id);
         continue;
       }
 
@@ -146,7 +150,8 @@ export class WakeSplatView {
 
       const time = w.clock.blade(this.blade, flow),
         opacity = w.fade * THREE.MathUtils.clamp((s.ct ?? 0) / FILM_CT, 0.3, 1.1),
-        k = w.waked.length ? wakedness(s.u, wind.hub) : 0;
+        waked = wakedness(s.u, wind.hub),
+        k = w.waked.length ? waked : 0;
 
       // the running rotors downstream of this one, near enough its axis to take its wake in (the wake's frame)
       const discs = running
@@ -162,6 +167,8 @@ export class WakeSplatView {
         .slice(0, MAX_DISCS);
 
       const sea = -this.hub.y / this.radius;
+
+      this.drawn.set(id, { time, waked, discs: discs.length, opacity });
 
       for (const [set, o] of [
         [w.free, opacity * (1 - k)],
