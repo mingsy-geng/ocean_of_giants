@@ -44,7 +44,13 @@ pull request that touches this folder, or a manual run, does the same without pu
 `release-notes.md`.
 
 Neither the Windows nor the macOS build is signed with a paid certificate, so players allow each one once (the release
-notes say how): SmartScreen's **More info → Run anyway**, macOS's **Privacy & Security → Open Anyway**.
+notes say how): SmartScreen's **More info → Run anyway**, macOS's **Privacy & Security → Open Anyway**. The Windows
+build is to be signed through SignPath Foundation's free programme for open-source projects (applied for; the
+[code signing policy](../README.md#code-signing-policy)).
+
+Each published download is attested to the run that built it (build provenance, signed through Sigstore with the
+run's own identity): `gh attestation verify FILE --repo mingsy-geng/ocean_of_giants` says whether a file is the one
+this repository's workflow built, from which commit and tag.
 
 ## Building locally
 
