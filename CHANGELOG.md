@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Wakes in 3D under the wake lens (K).** The turbines nearest the view trail their wakes as Gaussian splats: a loop
+  of tracer particles that a lattice Boltzmann simulation of one 15 MW rotor released from its blades
+  (LatticeBoltzmann.jl, an actuator-line LES at 32 cells of radius over the sea, in sheared, turbulent inflow). The tip
+  vortices leave the blades as a helix that turns with the rotor, roll up and break into turbulent mist by about four
+  diameters. A wake that reaches a rotor downstream is taken in by it, and a turbine in another's wake trails a second
+  film, of a rotor 7.9 diameters behind another, whose helix breaks up within a few turns. The films load the first
+  time the lens is on (7.4 MB).
+
 ## 1.0.4
 
 The marshalling quay laid out for its transporters, and the chart readable in the dark skins.
