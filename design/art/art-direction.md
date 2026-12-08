@@ -42,7 +42,10 @@ short rotor-wide "near wake" joins each rotor to its true wake. The turbines nea
 in 3D: a loop of tracer particles that a lattice Boltzmann simulation of one rotor released from its blades, drawn as
 Gaussian splats, the tip vortices leaving the blades as a helix of white tubes that turns with the rotor and rolls up
 into mist downstream. A wake that reaches a rotor downstream is taken in by it, and a turbine standing in another's
-wake trails a second film, of a rotor behind another, whose wake is more turbulent and mixes out sooner.
+wake trails a second film, of a rotor behind another, whose wake is more turbulent and mixes out sooner. Each turbine
+model has its own films, simulated in a stable marine boundary layer (shear, veer and buoyancy), so the far wake
+flattens and spreads sideways as in the Horns Rev photographs. Shift+K switches them to the flow style, Lissaman's
+picture of a wake: coloured by how much it slows the wind, with its velocity profiles drawn at each diameter.
 
 ## The shading: three art styles
 

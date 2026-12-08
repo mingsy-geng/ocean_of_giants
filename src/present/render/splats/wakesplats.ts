@@ -66,9 +66,9 @@ export const WAKE_LOOK: WakeLook = {
   color: '#F4F7FA',
   reach: 13,
   mode: 'smoke',
-  flow: 0.007,
-  pale: '#8CDBE0',
-  deep: '#1F337A',
+  flow: 0.01,
+  pale: '#F2F6FF',
+  deep: '#16246A',
 };
 
 const vertexShader = /* glsl */ `

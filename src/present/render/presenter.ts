@@ -491,7 +491,15 @@ export class Presenter implements WorksHost {
     u.uWindDir.value.set(w.flow.x, w.flow.z);
     this.sky.uniforms.uTime.value = this.realT;
     this.sky.uniforms.uWind.value.set(w.flow.x, w.flow.z);
-    this.wake.update(dt, this.realT, sites, w, wakeOn, ctx.store.resource(FARM).ti);
+    this.wake.update(
+      dt,
+      this.realT,
+      sites,
+      w,
+      wakeOn,
+      ctx.store.resource(FARM).ti,
+      this.wakeSplats.style === 'flow' ? 0.4 : 1,
+    );
     this.wakeSplats.update(dt, this.turbines, sites, w, wakeOn && !this.underwater, this.focus, {
       sun: this.sun.position.clone().sub(this.sun.target.position).normalize(),
       day: this.env.day,

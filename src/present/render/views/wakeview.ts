@@ -12,7 +12,16 @@ import type { WindNow } from '../../../libs/maritime/context';
 
 export interface WakeView {
   mesh: THREE.Mesh;
-  update(dt: number, t: number, sites: readonly Site[], wind: WindNow, on: boolean, ti: number | undefined): void;
+  /** dim: how much of the sheet to draw (the 3D wakes' flow style dims it, as it draws the same deficit). */
+  update(
+    dt: number,
+    t: number,
+    sites: readonly Site[],
+    wind: WindNow,
+    on: boolean,
+    ti: number | undefined,
+    dim?: number,
+  ): void;
 }
 
 const MAXT = 48;
@@ -90,12 +99,12 @@ export function makeWakeView(center = { x: 0, z: 0 }, scale = 1900 / 420, T: Tur
   return {
     mesh,
     // sites: the farm after a solve (x, z, ct, u, live); on: the view wanted; wind: {flow, hub}; ti: ambient turbulence
-    update(dt, t, sites, wind, on, ti) {
+    update(dt, t, sites, wind, on, ti, dim = 1) {
       fade = THREE.MathUtils.clamp(fade + (on ? dt : -dt) * 2.5, 0, 1);
       mesh.visible = fade > 0.001;
 
       if (!mesh.visible) return;
-      uniforms.uFade.value = fade;
+      uniforms.uFade.value = fade * dim;
       uniforms.uTime.value = t;
       uniforms.uFlow.value.set(wind.flow.x, wind.flow.z);
       uniforms.uU.value = wind.hub;

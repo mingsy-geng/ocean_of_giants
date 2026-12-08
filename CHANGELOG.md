@@ -3,12 +3,18 @@
 ## Unreleased
 
 - **Wakes in 3D under the wake lens (K).** The turbines nearest the view trail their wakes as Gaussian splats: a loop
-  of tracer particles that a lattice Boltzmann simulation of one 15 MW rotor released from its blades
-  (LatticeBoltzmann.jl, an actuator-line LES at 32 cells of radius over the sea, in sheared, turbulent inflow). The tip
-  vortices leave the blades as a helix that turns with the rotor, roll up and break into turbulent mist by about four
-  diameters. A wake that reaches a rotor downstream is taken in by it, and a turbine in another's wake trails a second
-  film, of a rotor 7.9 diameters behind another, whose helix breaks up within a few turns. The films load the first
-  time the lens is on (7.4 MB).
+  of tracer particles that a lattice Boltzmann simulation released from the rotor's blades (LatticeBoltzmann.jl, an
+  actuator-line LES of two rotors in a row, the farm's 1900 m apart, over the sea). The tip vortices leave the blades
+  as a helix that turns with the rotor, roll up and break into turbulent mist. Each turbine model (12, 15 and 18 MW)
+  has its own films, simulated at its own proportions in a stable marine boundary layer - warm air over a cold sea,
+  the weather of the Horns Rev fog photographs - with wind shear, veer and buoyancy, so the far wake stays long and
+  spreads sideways rather than up. A wake that reaches a rotor downstream is taken in by it, and a turbine in
+  another's wake trails the second rotor's film, whose helix breaks up within a few turns.
+- **Two styles for the 3D wakes (Shift+K, or the Settings):** smoke, as condensation shows a wake, and flow, as
+  Lissaman's wake model draws one - the wake coloured by how much it slows the wind (a dark core behind the rotor
+  narrowing as the mixing layer grows in from the tips and out into the air it entrains), with the time-averaged
+  velocity profiles at each diameter downwind drawn over the nearest wake. The films load the first time the lens is
+  on (about 9 MB for the farm's model).
 
 ## 1.0.4
 
