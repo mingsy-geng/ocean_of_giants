@@ -1,0 +1,360 @@
+// A Gaussian-splat renderer for a wake film (film.ts), in three.js: one instanced quad per tracer particle, each an
+// anisotropic 3D Gaussian projected to the screen as 3D Gaussian splatting does (EWA: the covariance carried through
+// the view and the projection's Jacobian, its 2x2 image's eigenvectors spanning the quad). Everything happens on the
+// GPU: a particle's position at the loop time is read from the film (a half-float texture, Catmull-Rom between its
+// recorded ages), and its shape from its streak - each particle of a streak (the particles one blade point released
+// one after another) is stretched to reach the next, so a streak draws as one continuous tube: the tip vortices'
+// helix near the rotor, a tangle further down. Scattered (volume) particles are rounder, bigger and fainter: the
+// wake's mist. A tube thins as it is stretched and fades as it spreads (its smoke conserved, roughly), and fades out
+// at the end of its life.
+//
+// Blending is premultiplied alpha without sorting: the splats share one colour, for which compositing does not
+// depend on the order. The mesh is in the wake's own frame (rotor radii from the hub, x downwind, y to the left
+// looking downwind, z up); place() puts it in the world.
+import * as THREE from 'three';
+import type { WakeFilm } from './film';
+
+const MAX_SEEDS = 64;
+
+/** The most downstream rotors a wake can be taken in by. */
+export const MAX_DISCS = 8;
+
+/** The look: tube radius at release and its growth, the mist's size, opacities, the colour, how far it is drawn. */
+export interface WakeLook {
+  /** Tube radius at release (rotor radii) and its growth per square-root revolution. */
+  tube0: number;
+  tube1: number;
+  /** A volume particle's radius at release and its growth. */
+  mist0: number;
+  mist1: number;
+  /** Peak opacity of a streak splat, and of a mist splat when the film releases 48 a revolution (scaled by its own). */
+  streak: number;
+  mist: number;
+  /** How much of a streak's opacity the vortex cores carry (0: none, 1: only the cores show). */
+  cores: number;
+  /** Streaks released at this radius (rotor radii) or further out draw as tubes (the tip vortices); the rest as mist. */
+  tip: number;
+  color: THREE.ColorRepresentation;
+  /** The wake drawn to this many radii downwind, faded over the last two. */
+  reach: number;
+}
+
+export const WAKE_LOOK: WakeLook = {
+  tube0: 0.03,
+  tube1: 0.04,
+  mist0: 0.1,
+  mist1: 0.12,
+  streak: 0.35,
+  mist: 0.0025,
+  cores: 0.5,
+  tip: 0.9,
+  color: '#F4F7FA',
+  reach: 13,
+};
+
+const vertexShader = /* glsl */ `
+  #include <common>
+  #include <fog_pars_vertex>
+  #define MAX_SEEDS ${MAX_SEEDS}
+  #define MAX_DISCS ${MAX_DISCS}
+  uniform highp sampler2D uData;
+  uniform int uS, uPerRow, uNSeed, uNE;
+  uniform float uDe, uLoop, uLife, uD0, uG, uLnG;
+  uniform vec4 uSeeds[ MAX_SEEDS ];
+  uniform float uTime, uOpacity;
+  uniform float uTube0, uTube1, uMist0, uMist1, uStreakA, uMistA, uCores, uTip, uReach, uSea;
+  uniform vec2 uPx;          // one pixel in NDC (x, y)
+  uniform vec4 uDiscs[ MAX_DISCS ];   // downstream rotors: centre (wake frame) and radius
+  uniform int uNDisc;
+  uniform float uKeep;
+  varying vec2 vXY;
+  varying float vA;
+  varying float vShade;
+
+  vec4 texel( int p, int s ) {
+    return texelFetch( uData, ivec2( ( p % uPerRow ) * uS + s, p / uPerRow ), 0 );
+  }
+  // particle p at age a (revolutions): Catmull-Rom over its samples, uniform in the sample index
+  vec4 at( int p, float a ) {
+    float s = clamp( log( 1.0 + uG * a / uD0 ) / uLnG, 0.0, float( uS - 1 ) - 1e-4 );
+    int i = int( floor( s ) );
+    float f = s - float( i );
+    vec4 p0 = texel( p, max( i - 1, 0 ) ), p1 = texel( p, i ), p2 = texel( p, i + 1 ), p3 = texel( p, min( i + 2, uS - 1 ) );
+    return 0.5 * ( 2.0 * p1 + ( p2 - p0 ) * f + ( 2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3 ) * f * f
+                   + ( 3.0 * p1 - p0 - 3.0 * p2 + p3 ) * f * f * f );
+  }
+  // where seed sd is (turning with blade 1) at loop time t
+  vec3 seedAt( int sd, float t ) {
+    vec4 s = uSeeds[ sd ];
+    float psi = 6.28318530718 * t + s.y;
+    return vec3( s.z, s.x * sin( psi ), -s.x * cos( psi ) );
+  }
+  void cull() { gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 ); vA = 0.0; }
+
+  void main() {
+    int p = gl_InstanceID;
+    int e = p / uNSeed, sd = p - e * uNSeed;
+    float age = mod( uTime - float( e ) * uDe, uLoop );
+    if ( age > uLife ) { cull(); return; }
+    vec4 d = at( p, age );
+    vec3 c = d.xyz;
+    bool streak = uSeeds[ sd ].w > 0.5 && uSeeds[ sd ].x >= uTip;
+    // the next particle along the streak (or, for the youngest, its seed), else where this one was a moment ago
+    vec3 n;
+    if ( streak ) {
+      float an = age - uDe;
+      n = an >= 0.0 ? at( ( ( e + 1 ) % uNE ) * uNSeed + sd, an ).xyz : seedAt( sd, uTime );
+    } else n = at( p, max( age - 0.08, 0.0 ) ).xyz;
+    vec3 t = c - n;
+    float L = length( t );
+    vec3 dir = L > 1e-6 ? t / L : vec3( 1.0, 0.0, 0.0 );
+    float sq = sqrt( age );
+    float r = streak ? uTube0 + uTube1 * sq : uMist0 + uMist1 * sq;
+    float l = streak ? max( r, 0.55 * L ) : max( r, 0.5 * L + r );
+    vec3 ctr = streak ? c - 0.5 * t : c;
+    // opacity: the smoke a splat carries spread over its tube's section and length
+    float a = streak ? uStreakA * mix( 1.0, d.w, uCores ) * min( 1.0, uTube0 / r ) * min( 1.0, 2.0 * r / max( l, 1e-6 ) )
+                     : uMistA * 48.0 * uDe * min( 1.0, uMist0 / r );
+    a *= smoothstep( 0.0, 0.03, age ) * ( 1.0 - smoothstep( 0.7 * uLife, uLife, age ) );
+    a *= 1.0 - smoothstep( uReach - 2.0, uReach, ctr.x );
+    a *= smoothstep( uSea, uSea + 0.08, ctr.z );
+    // a rotor downstream takes the wake in: what has passed through its disc fades to uKeep (its own wake goes on)
+    for ( int k = 0; k < MAX_DISCS; k ++ ) {
+      if ( k >= uNDisc ) break;
+      vec4 dk = uDiscs[ k ];
+      float inside = 1.0 - smoothstep( 0.85 * dk.w, 1.2 * dk.w, length( ctr.yz - dk.yz ) );
+      a *= 1.0 - ( 1.0 - uKeep ) * inside * smoothstep( dk.x - 0.15, dk.x + 0.7, ctr.x );
+    }
+    a *= uOpacity;
+    if ( a < 0.002 ) { cull(); return; }
+
+    // the covariance, in the model frame, then the view's
+    mat3 S = r * r * mat3( 1.0 ) + ( l * l - r * r ) * outerProduct( dir, dir );
+    mat3 MV = mat3( modelViewMatrix );
+    mat3 V = MV * S * transpose( MV );
+    vec4 mv = modelViewMatrix * vec4( ctr, 1.0 );
+    vec4 clip = projectionMatrix * mv;
+    if ( clip.w <= 0.0 ) { cull(); return; }
+    // the projection's Jacobian (NDC per view unit) at the centre
+    float iz = 1.0 / mv.z;
+    float P0 = projectionMatrix[ 0 ][ 0 ], P1 = projectionMatrix[ 1 ][ 1 ];
+    vec3 j0 = vec3( -P0 * iz, 0.0, P0 * mv.x * iz * iz ), j1 = vec3( 0.0, -P1 * iz, P1 * mv.y * iz * iz );
+    float A = dot( j0, V * j0 ) + 0.3 * uPx.x * uPx.x;
+    float B = dot( j0, V * j1 );
+    float C = dot( j1, V * j1 ) + 0.3 * uPx.y * uPx.y;
+    float mid = 0.5 * ( A + C ), rad = length( vec2( 0.5 * ( A - C ), B ) );
+    float l1 = mid + rad, l2 = max( mid - rad, 1e-9 );
+    vec2 v1 = abs( B ) > 1e-12 ? normalize( vec2( B, l1 - A ) ) : ( A >= C ? vec2( 1.0, 0.0 ) : vec2( 0.0, 1.0 ) );
+    vec2 v2 = vec2( -v1.y, v1.x );
+    // 2.5 standard deviations; huge splats (the camera inside the wake) capped and faded
+    float s1 = min( sqrt( l1 ), 0.6 ), s2 = min( sqrt( l2 ), 0.6 );
+    a *= smoothstep( 0.6, 0.3, sqrt( l2 ) );
+    vec2 off = 2.5 * ( position.x * s1 * v1 + position.y * s2 * v2 );
+    gl_Position = clip + vec4( off * clip.w, 0.0, 0.0 );
+    vXY = 2.5 * position.xy;
+    vA = a;
+    // lit from above: the underside a little darker, the vortex cores a little brighter
+    vShade = mix( 0.8, 1.0, smoothstep( -1.2, 1.0, ctr.z ) ) * ( 1.0 + 0.08 * d.w );
+    vec4 mvPosition = mv;
+    #include <fog_vertex>
+  }`;
+
+const fragmentShader = /* glsl */ `
+  #include <common>
+  #include <fog_pars_fragment>
+  uniform vec3 uColor;
+  varying vec2 vXY;
+  varying float vA;
+  varying float vShade;
+  void main() {
+    float a = vA * exp( -0.5 * dot( vXY, vXY ) );
+    if ( a < 1.0 / 255.0 ) discard;
+    gl_FragColor = vec4( uColor * vShade, a );
+    #include <fog_fragment>
+    gl_FragColor.rgb *= gl_FragColor.a;
+  }`;
+
+/** One turbine's wake, drawn from a film. Several may share a film's texture (makeWakeTexture). */
+export class WakeSplats {
+  readonly mesh: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial>;
+  readonly uniforms;
+  private readonly look: WakeLook;
+
+  constructor(
+    readonly film: WakeFilm,
+    tex: THREE.DataTexture = makeWakeTexture(film),
+    look: Partial<WakeLook> = {},
+  ) {
+    const h = film.header;
+    this.look = { ...WAKE_LOOK, ...look };
+    const L = this.look;
+
+    const seeds = Array.from({ length: MAX_SEEDS }, (_, i) => {
+      const s = h.seeds[i] ?? [0, 0, 0, 0];
+
+      return new THREE.Vector4(s[0], s[1], s[2], s[3]);
+    });
+
+    this.uniforms = {
+      uData: { value: tex },
+      uS: { value: h.samples },
+      uPerRow: { value: perRow(h.samples) },
+      uNSeed: { value: h.nseed },
+      uNE: { value: h.ne },
+      uDe: { value: h.de },
+      uLoop: { value: h.loop },
+      uLife: { value: h.life },
+      uD0: { value: h.d0 },
+      uG: { value: h.g },
+      uLnG: { value: Math.log(1 + h.g) },
+      uSeeds: { value: seeds },
+      uTime: { value: 0 },
+      uOpacity: { value: 1 },
+      uTube0: { value: L.tube0 },
+      uTube1: { value: L.tube1 },
+      uMist0: { value: L.mist0 },
+      uMist1: { value: L.mist1 },
+      uStreakA: { value: L.streak },
+      uMistA: { value: L.mist },
+      uCores: { value: L.cores },
+      uTip: { value: L.tip },
+      uReach: { value: L.reach },
+      uSea: { value: -h.hub },
+      uPx: { value: new THREE.Vector2(1 / 800, 1 / 450) },
+      uDiscs: { value: Array.from({ length: MAX_DISCS }, () => new THREE.Vector4()) },
+      uNDisc: { value: 0 },
+      uKeep: { value: 0.15 },
+      uColor: { value: new THREE.Color(L.color) },
+    } satisfies Record<string, THREE.IUniform>;
+
+    const geo = new THREE.InstancedBufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0], 3));
+    geo.setIndex([0, 1, 2, 1, 3, 2]);
+    geo.instanceCount = h.np;
+    const [x0, y0, z0, x1, y1, z1] = h.bounds;
+    const box = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1)).expandByScalar(1);
+    geo.boundingBox = box;
+    geo.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...this.uniforms },
+      vertexShader,
+      fragmentShader,
+      transparent: true,
+      premultipliedAlpha: true,
+      blending: THREE.NormalBlending,
+      depthWrite: false,
+      fog: true,
+    });
+
+    this.mesh = new THREE.Mesh(geo, mat);
+    this.mesh.userData.noInk = true;
+    this.mesh.renderOrder = 4;
+    // one pixel in NDC for the render target being drawn (the pixel-art style draws at half resolution)
+    const size = new THREE.Vector2();
+    this.mesh.onBeforeRender = (renderer) => {
+      const rt = renderer.getRenderTarget();
+
+      if (rt) size.set(rt.width, rt.height);
+      else renderer.getDrawingBufferSize(size);
+      this.uniforms.uPx.value.set(2 / Math.max(1, size.x), 2 / Math.max(1, size.y));
+    };
+  }
+
+  /** At the rotor's centre, the wake along the wind (x, z: unit, world), the rotor's radius in metres. */
+  place(hub: THREE.Vector3, flow: { x: number; z: number }, radius: number): void {
+    const f = new THREE.Vector3(flow.x, 0, flow.z).normalize(),
+      up = new THREE.Vector3(0, 1, 0),
+      left = new THREE.Vector3().crossVectors(up, f);
+
+    this.mesh.matrixAutoUpdate = false;
+    this.mesh.matrix
+      .makeBasis(f, left, up)
+      .scale(new THREE.Vector3(radius, radius, radius))
+      .setPosition(hub);
+    this.mesh.matrixWorldNeedsUpdate = true;
+  }
+
+  /** The rotors downstream that take this wake in: each centre in the wake's frame and radius (rotor radii). */
+  setDiscs(discs: readonly { x: number; y: number; z: number; r: number }[]): void {
+    const n = Math.min(MAX_DISCS, discs.length);
+
+    for (let i = 0; i < n; i++) this.uniforms.uDiscs.value[i].set(discs[i].x, discs[i].y, discs[i].z, discs[i].r);
+    this.uniforms.uNDisc.value = n;
+  }
+
+  /** The loop time (revolutions; blade 1 at azimuth 2 pi t) and the overall opacity. */
+  set(time: number, opacity: number): void {
+    this.uniforms.uTime.value = ((time % this.film.header.loop) + this.film.header.loop) % this.film.header.loop;
+    this.uniforms.uOpacity.value = opacity;
+    this.mesh.visible = opacity > 0.002;
+  }
+
+  dispose(disposeTexture = false): void {
+    this.mesh.geometry.dispose();
+    this.mesh.material.dispose();
+
+    if (disposeTexture) this.uniforms.uData.value.dispose();
+  }
+}
+
+/**
+ * The loop time that keeps a film's tip vortices on a turning rotor's blades. A three-bladed rotor looks the same
+ * every third of a turn, so the film's time is held to the blades' azimuth modulo 1/3 and otherwise advances with
+ * the rotor's turning: blade(dir) each frame with a blade's world direction (from the hub to its tip); `time` is the
+ * film's loop time. A rotor that stops leaves the time where it is.
+ */
+export class WakeClock {
+  time = 0;
+  private last: number | null = null;
+
+  /** A blade's azimuth in the wake's frame (flow: the wind's direction, world xz): the film's convention. */
+  static azimuth(dir: THREE.Vector3, flow: { x: number; z: number }): number {
+    const n = Math.hypot(flow.x, flow.z) || 1,
+      fx = flow.x / n,
+      fz = flow.z / n;
+
+    // left of the wind looking downwind (up x flow) and up
+    const y = dir.x * fz - dir.z * fx,
+      z = dir.y;
+
+    return Math.atan2(y, -z);
+  }
+
+  blade(dir: THREE.Vector3, flow: { x: number; z: number }): number {
+    const psi = WakeClock.azimuth(dir, flow) / (2 * Math.PI); // revolutions
+
+    if (this.last === null) this.time = psi;
+    else {
+      const third = 1 / 3;
+      let d = (psi - this.last) % third;
+
+      if (d > third / 2) d -= third;
+      else if (d < -third / 2) d += third;
+      this.time += d;
+    }
+
+    this.last = psi;
+
+    return this.time;
+  }
+}
+
+const perRow = (samples: number) => Math.max(1, Math.floor(4096 / samples));
+
+/** The film's positions as a half-float RGBA texture, `perRow` particles to a row. */
+export function makeWakeTexture(film: WakeFilm): THREE.DataTexture {
+  const { np, samples } = film.header,
+    k = perRow(samples),
+    w = k * samples,
+    rows = Math.ceil(np / k),
+    data = new Uint16Array(w * rows * 4);
+
+  data.set(film.data);
+  const tex = new THREE.DataTexture(data, w, rows, THREE.RGBAFormat, THREE.HalfFloatType);
+  tex.minFilter = tex.magFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+
+  return tex;
+}

@@ -1,0 +1,175 @@
+// The turbines' wakes in 3D, under the wake lens: each running turbine near the view trails the wake a lattice
+// Boltzmann simulation of one rotor recorded (splats/film.ts), drawn as Gaussian splats (splats/wakesplats.ts): the
+// tip vortices leaving the blades as a helix of tubes, rolling up and dissolving into the wake's mist downstream.
+// The film is locked to each rotor's blades (its loop time follows the blades' azimuth), so the helix turns with the
+// rotor, and it streams along the wind; a turbine's thrust sets how dense its wake is drawn, so a stopped or derated
+// turbine's fades.
+// Turbine on turbine: a wake that reaches a rotor downstream is taken in by it (what passes through the disc fades;
+// that rotor's own wake goes on), and a turbine standing in another's wake (the solver's inflow below the free
+// stream) trails the waked film instead - a second simulation, of a rotor 7.9 diameters behind another, whose wake
+// is more turbulent and mixes out sooner - crossfaded by how deep in the wake it stands.
+// The films load the first time the lens is on. The nearest few turbines to the view's centre get a wake (each
+// is some ten thousand splats); the rest fade.
+import * as THREE from 'three';
+import { loadWakeFilm, type WakeFilm } from '../splats/film';
+import { WakeClock, WakeSplats, makeWakeTexture, MAX_DISCS } from '../splats/wakesplats';
+import type { Site } from '../../../libs/maritime/components';
+import type { WindNow } from '../../../libs/maritime/context';
+import type { TurbineView } from './turbine';
+
+/** The films a wake is drawn from (its tip vortices and its mist): in the free stream, and in another's wake. */
+export const WAKE_FILMS = {
+  free: ['wakes/iea15-tips.wsplat', 'wakes/iea15-mist.wsplat'],
+  waked: ['wakes/iea15-waked-tips.wsplat', 'wakes/iea15-waked-mist.wsplat'],
+};
+
+/** The most turbines given a wake at once (nearest the view's centre first). */
+const MAX_WAKES = 4;
+
+/** The thrust coefficient the films were made at (drawn at full density there). */
+const FILM_CT = 0.78;
+
+/** How far downstream (rotor radii) a wake is drawn, and so looks for rotors to be taken in by. */
+const REACH = 13;
+
+type Films = { film: WakeFilm; tex: THREE.DataTexture }[];
+
+interface Wake {
+  free: WakeSplats[];
+  waked: WakeSplats[];
+  clock: WakeClock;
+  fade: number;
+}
+
+/** How deep in another's wake a turbine stands (0..1), from its inflow against the free stream's. */
+export function wakedness(u: number | undefined, hub: number): number {
+  return hub > 0 && u != null ? THREE.MathUtils.clamp((1 - u / hub - 0.04) / 0.16, 0, 1) : 0;
+}
+
+export class WakeSplatView {
+  readonly group = new THREE.Group();
+  private free: Films | null = null;
+  private waked: Films | null = null;
+  private loading = false;
+  private readonly wakes = new Map<string, Wake>();
+  private readonly hub = new THREE.Vector3();
+  private readonly blade = new THREE.Vector3();
+
+  constructor(
+    /** The rotor's radius (m). */
+    private readonly radius: number,
+    private readonly urls = WAKE_FILMS,
+  ) {
+    this.group.name = 'wake-splats';
+  }
+
+  private load(): void {
+    if (this.loading) return;
+    this.loading = true;
+
+    const films = async (urls: string[]): Promise<Films> =>
+      (await Promise.all(urls.map(async (u) => loadWakeFilm(u)))).map((film) => ({ film, tex: makeWakeTexture(film) }));
+
+    films(this.urls.free)
+      .then((f) => {
+        this.free = f;
+      })
+      .catch(() => console.warn('the wake films did not load: the wake lens draws the wake field alone'));
+    // (a turbine in another's wake draws the free film if there is no waked one)
+    films(this.urls.waked)
+      .then((f) => {
+        this.waked = f;
+      })
+      .catch(() => console.warn('the waked wake films did not load: every wake is drawn as in the free stream'));
+  }
+
+  private make(films: Films | null): WakeSplats[] {
+    const out = (films ?? []).map(({ film, tex }) => new WakeSplats(film, tex));
+
+    for (const sp of out) this.group.add(sp.mesh);
+
+    return out;
+  }
+
+  /** sites: the farm now; on: the lens; focus: the view's centre (the nearest turbines get wakes). */
+  update(
+    dt: number,
+    turbines: ReadonlyMap<string, TurbineView>,
+    sites: readonly Site[],
+    wind: WindNow,
+    on: boolean,
+    focus: THREE.Vector3,
+  ): void {
+    if (on) this.load();
+
+    if (!this.free) return;
+    const d2 = (s: Site) => (s.x - focus.x) ** 2 + (s.z - focus.z) ** 2;
+    const running = sites.filter((s) => s.run && (s.ct ?? 0) > 0);
+    const want = on ? [...running].sort((a, b) => d2(a) - d2(b)).slice(0, MAX_WAKES) : [];
+    const wanted = new Map(want.map((s) => [s.id, s]));
+
+    for (const s of want)
+      if (!this.wakes.has(s.id))
+        this.wakes.set(s.id, { free: this.make(this.free), waked: [], clock: new WakeClock(), fade: 0 });
+
+    const flow = { x: wind.flow.x, z: wind.flow.z },
+      n = Math.hypot(flow.x, flow.z) || 1,
+      fx = flow.x / n,
+      fz = flow.z / n;
+
+    for (const [id, w] of this.wakes) {
+      const s = wanted.get(id),
+        t = turbines.get(id);
+
+      const posed = !!t && t.rotorPose(this.hub, this.blade);
+      w.fade = THREE.MathUtils.clamp(w.fade + (s && posed ? dt : -dt) * 0.8, 0, 1);
+
+      if (w.fade <= 0 && !s) {
+        for (const sp of [...w.free, ...w.waked]) {
+          sp.mesh.removeFromParent();
+          sp.dispose();
+        }
+
+        this.wakes.delete(id);
+        continue;
+      }
+
+      if (!posed || !s) {
+        for (const sp of [...w.free, ...w.waked]) sp.set(w.clock.time, 0);
+        continue;
+      }
+
+      if (this.waked && !w.waked.length) w.waked = this.make(this.waked);
+
+      const time = w.clock.blade(this.blade, flow),
+        opacity = w.fade * THREE.MathUtils.clamp((s.ct ?? 0) / FILM_CT, 0.3, 1.1),
+        k = w.waked.length ? wakedness(s.u, wind.hub) : 0;
+
+      // the running rotors downstream of this one, near enough its axis to take its wake in (the wake's frame)
+      const discs = running
+        .flatMap((o) => {
+          const dx = o.x - s.x,
+            dz = o.z - s.z,
+            x = (dx * fx + dz * fz) / this.radius,
+            y = (dx * fz - dz * fx) / this.radius;
+
+          return x > 0.5 && x < REACH && Math.abs(y) < 2.2 ? [{ x, y, z: 0, r: 1 }] : [];
+        })
+        .sort((a, b) => a.x - b.x)
+        .slice(0, MAX_DISCS);
+
+      const sea = -this.hub.y / this.radius;
+
+      for (const [set, o] of [
+        [w.free, opacity * (1 - k)],
+        [w.waked, opacity * k],
+      ] as const)
+        for (const sp of set) {
+          sp.place(this.hub, flow, this.radius);
+          sp.uniforms.uSea.value = sea;
+          sp.setDiscs(discs);
+          sp.set(time, o);
+        }
+    }
+  }
+}

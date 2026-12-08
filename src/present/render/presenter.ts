@@ -16,6 +16,7 @@ import { makeMainland, type MainlandView } from './views/region';
 import { makeSeabed, type SeabedView } from './views/seabed';
 import { makeCables, type CablesView } from './views/cables';
 import { makeWakeView, type WakeView } from './views/wakeview';
+import { WakeSplatView } from './views/wakesplatview';
 import { TurbineView, useTurbine } from './views/turbine';
 import { IEA15 } from '../../libs/maritime/env/wakes';
 import { StationView } from './views/station';
@@ -112,6 +113,8 @@ export class Presenter implements WorksHost {
   readonly views: Record<string, VesselView>;
   readonly models: Models;
   readonly wake: WakeView;
+  /** The running turbines' wakes in 3D, under the wake lens (the lattice Boltzmann films). */
+  readonly wakeSplats: WakeSplatView;
   readonly piling: PilingView;
   readonly marine: MarineView;
   readonly vegetation: VegetationView;
@@ -209,6 +212,8 @@ export class Presenter implements WorksHost {
     for (const a of ctx.store.all(VESSEL)) if (!a.onshore) this.addVessel(a, ctx.cls(a).model ?? '');
     this.wake = makeWakeView({ x: 0, z: 0 }, ctx.wakeOpts.scale, ctx.wakeOpts.turbine);
     this.scene.add(this.wake.mesh);
+    this.wakeSplats = new WakeSplatView((ctx.wakeOpts.turbine ?? IEA15).D / 2);
+    this.scene.add(this.wakeSplats.group);
     // Anvil's view as it is each frame (a view is made again when her class's model changes)
     this.piling = new PilingView(ctx, models, this.world, this.scene, () => this.vessels.find((v) => v.kind === 'fiv'));
     this.works = new Works(this, models, registries.work);
@@ -487,6 +492,7 @@ export class Presenter implements WorksHost {
     this.sky.uniforms.uTime.value = this.realT;
     this.sky.uniforms.uWind.value.set(w.flow.x, w.flow.z);
     this.wake.update(dt, this.realT, sites, w, wakeOn, ctx.store.resource(FARM).ti);
+    this.wakeSplats.update(dt, this.turbines, sites, w, wakeOn && !this.underwater, this.focus);
     this.piling.update(dt, this.realT, this.underwater, u, camDist);
     this.works.update(dt); // the cranes, cargo and gear (after the piling view: Anvil's hook follows it)
 
