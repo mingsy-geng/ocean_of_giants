@@ -203,4 +203,27 @@ window.addEventListener('resize', () => {
   fit();
 });
 
+// A clip for a video: `n` frames `dt` seconds apart, drawn and returned as JPEG data URLs (tools/snap.mjs's
+// --step with a .json target saves them), the camera turned `orbit` radians about its target over the clip.
+function capture(n: number, dt: number, orbit = 0): string[] {
+  const out: string[] = [],
+    pivot = controls.target.clone(),
+    start = camera.position.clone().sub(pivot);
+
+  for (let i = 0; i < n; i++) {
+    advance(dt);
+    camera.position.copy(pivot).add(start.clone().applyAxisAngle(up, (orbit * i) / Math.max(1, n - 1)));
+    camera.lookAt(pivot);
+    renderer.setRenderTarget(rt);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    renderer.render(blitScene, blitCam);
+    out.push(renderer.domElement.toDataURL('image/jpeg', 0.92));
+  }
+
+  return out;
+}
+
+Object.assign(globalThis, { wakeCapture: capture });
+
 frame();
