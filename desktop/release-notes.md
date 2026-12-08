@@ -24,5 +24,3 @@ Saves and volume settings are kept per launch and may not carry from one launch 
 
 **Check a download.** Each one is attested to the GitHub Actions run that built it from this tag:
 `gh attestation verify OceanOfGiants-@VERSION@-windows-x64.exe --repo @REPO@` (any of the three files).
-
-**Code signing policy**: https://github.com/@REPO@#code-signing-policy

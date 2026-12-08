@@ -26,7 +26,7 @@ _In the Instrument skin._
 ## Play
 
 Desktop builds for Windows, macOS and Linux are on the [releases](https://github.com/mingsy-geng/ocean_of_giants/releases) page (see
-[`desktop/README.md`](desktop/README.md), and the [code signing policy](#code-signing-policy)). To play from the source:
+[`desktop/README.md`](desktop/README.md), and [checking a download](#checking-a-download)). To play from the source:
 
 ```bash
 npm install
@@ -88,21 +88,18 @@ Imports point down the list; ESLint's zones enforce it (`eslint.config.js`).
 | [`docs/reference/`](docs/reference/README.md)  | Every registry, content key, command, query, call and event (generated: `node tools/oog.ts docs`) |
 | [`AGENTS.md`](AGENTS.md)                       | For AI agents: the protocol, the MCP server, its levels                                           |
 
-## Code signing policy
+## Checking a download
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
-[SignPath Foundation](https://signpath.org). (Applied for: until the project is accepted, the Windows build is
-unsigned and the release notes say how to run it.)
+The desktop builds are not code-signed yet, so SmartScreen on Windows and Gatekeeper on macOS ask the player to allow
+each one once (the release notes say how). Every download is attested to the GitHub Actions run that built it from its
+tag (build provenance, signed through Sigstore with the run's own identity):
 
-- **What is signed:** only the desktop builds that this repository's release workflow
-  ([`desktop-release.yml`](.github/workflows/desktop-release.yml)) makes from its own source at a version tag. Every
-  download is also attested to the run that built it: `gh attestation verify FILE --repo mingsy-geng/ocean_of_giants`.
-- **Committers and reviewers:** the members of [mingsy-geng](https://github.com/orgs/mingsy-geng/people). A change
-  from outside the team is reviewed by one of them before it is merged.
-- **Approvers:** the organisation's owners, who approve each signing request.
-- **Privacy:** this program will not transfer any information to other networked systems unless specifically
-  requested by the user or the person installing or operating it. (The game reads only its own files; mods load
-  only when the player asks for them.)
+```bash
+gh attestation verify FILE --repo mingsy-geng/ocean_of_giants
+```
+
+It says whether a file is the one this repository's [release workflow](.github/workflows/desktop-release.yml) built,
+and from which commit and tag. Each release also lists its files' checksums in `SHA256SUMS.txt`.
 
 ## Licence
 
