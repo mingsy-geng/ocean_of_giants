@@ -1,6 +1,8 @@
 # The desktop builds (Neutralinojs) for Windows, macOS and Linux.
 # - A tag v<version> (matching desktop/neutralino.config.json) builds them, tests the Linux and Windows ones and
 #   publishes all three as a GitHub release:  git tag v1.0.0 && git push origin v1.0.0
+#   Each download is attested to the run that built it (its build provenance, signed through Sigstore with the run's
+#   own identity, no key to keep): gh attestation verify FILE --repo OWNER/REPO
 # - A pull request that touches the desktop build, or a manual run, builds and tests only (the run's artifacts).
 name: Desktop release
 
@@ -168,6 +170,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write # the attestations are signed with this run's identity
+      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -179,10 +183,17 @@ jobs:
           pattern: release-*
           path: assets
           merge-multiple: true
+      - name: Provenance (each download attested to this run)
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            assets/*-linux-x64.tar.gz
+            assets/*-windows-x64.exe
+            assets/*-macos-universal.zip
       - name: Publish
         run: |
           (cd assets && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
-          sed "s/@VERSION@/$TAG/g" "$APP/desktop/release-notes.md" > notes.md
+          sed -e "s/@VERSION@/$TAG/g" -e "s|@REPO@|$GH_REPO|g" "$APP/desktop/release-notes.md" > notes.md
           gh release view "$TAG" > /dev/null 2>&1 ||
             gh release create "$TAG" --verify-tag --title "Ocean of Giants $TAG" --notes-file notes.md
           gh release upload "$TAG" assets/* --clobber
