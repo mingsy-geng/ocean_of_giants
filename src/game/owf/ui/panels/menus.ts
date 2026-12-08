@@ -43,6 +43,7 @@ export function makeSettings(hud: Hud): Panel & { open(): void } {
       <label>${check('hold', t.autoPause)} A call holds the clock</label>
       <label>${check('tempo', t.adaptive)} Adaptive tempo (slow for your lifts)</label>
       <label>${check('tags', !!tags?.on)} Tags on the sea (I)</label>
+      <div class="row">Wakes in 3D (Shift+K) ${(['smoke', 'flow'] as const).map((s) => html`<button data-wakestyle="${s}" class="${ctx.view.wakeStyle === s ? 'on' : ''}">${s === 'smoke' ? 'Smoke' : 'Flow'}</button>`)}</div>
       ${fs.available ? html`<label>${check('fullscreen', fs.on)} Full screen (F11)</label>` : nothing}
       <h3 style="margin-top:8px">Developer</h3>
       <label>Wind from <input type="range" data-set="wind" min="0" max="359" value="${wind}" .value=${String(wind)}> <span>${wind}°</span></label>
@@ -84,6 +85,13 @@ export function makeSettings(hud: Hud): Panel & { open(): void } {
       app.restart(app.seed + 1, app.rings, false);
 
       return;
+    }
+
+    const ws = closest(e, '[data-wakestyle]')?.dataset.wakestyle;
+
+    if (ws === 'smoke' || ws === 'flow') {
+      ctx.view.wakeStyle = ws;
+      fill();
     }
 
     const sk = closest(e, '[data-skin]')?.dataset.skin;

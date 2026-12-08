@@ -212,7 +212,7 @@ export class Presenter implements WorksHost {
     for (const a of ctx.store.all(VESSEL)) if (!a.onshore) this.addVessel(a, ctx.cls(a).model ?? '');
     this.wake = makeWakeView({ x: 0, z: 0 }, ctx.wakeOpts.scale, ctx.wakeOpts.turbine);
     this.scene.add(this.wake.mesh);
-    this.wakeSplats = new WakeSplatView((ctx.wakeOpts.turbine ?? IEA15).D / 2);
+    this.wakeSplats = new WakeSplatView((ctx.wakeOpts.turbine ?? IEA15).D / 2, (ctx.wakeOpts.turbine ?? IEA15).rated);
     this.scene.add(this.wakeSplats.group);
     // Anvil's view as it is each frame (a view is made again when her class's model changes)
     this.piling = new PilingView(ctx, models, this.world, this.scene, () => this.vessels.find((v) => v.kind === 'fiv'));

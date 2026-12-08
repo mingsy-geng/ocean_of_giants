@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { parseWakeFilm, type WakeFilmHeader } from '../../../src/present/render/splats/film';
 import { WakeClock } from '../../../src/present/render/splats/wakesplats';
-import { wakedness } from '../../../src/present/render/views/wakesplatview';
+import { wakedness, wakeFilms } from '../../../src/present/render/views/wakesplatview';
 
 /** A film of `np` particles (nseed x ne) and `samples` ages, its header as given (with the counts filled in). */
 function film(over: Partial<WakeFilmHeader> = {}, cut = 0): ArrayBuffer {
@@ -64,13 +64,38 @@ describe('a wake film', () => {
     expect(f.data.length).toBe(6 * 4 * 4);
   });
 
+  it('is read at version 2, with its inflow and its velocity profiles', () => {
+    const profiles = {
+      x: [2, 4],
+      y: [-1, 0, 1],
+      dy: [
+        [0, 0.4, 0],
+        [0.1, 0.3, 0.1],
+      ],
+      z: [-1, 0, 1],
+      dz: [
+        [0, 0.4, 0],
+        [0.1, 0.3, 0.1],
+      ],
+    };
+
+    const buf = film({ version: 2, veer: 12, froude: 2, shear: 0.14, profiles });
+
+    new DataView(buf).setUint32(4, 2, true);
+    const f = parseWakeFilm(buf);
+
+    expect(f.header.version).toBe(2);
+    expect(f.header.froude).toBe(2);
+    expect(f.header.profiles?.dy[1]).toEqual([0.1, 0.3, 0.1]);
+  });
+
   it('is refused without its mark, at another version, cut short or inconsistent', () => {
     const bad = film();
     new Uint8Array(bad)[0] = 'X'.charCodeAt(0);
     expect(() => parseWakeFilm(bad)).toThrow(/not a wake film/);
     const v2 = film();
-    new DataView(v2).setUint32(4, 2, true);
-    expect(() => parseWakeFilm(v2)).toThrow(/version 2/);
+    new DataView(v2).setUint32(4, 3, true);
+    expect(() => parseWakeFilm(v2)).toThrow(/version 3/);
     expect(() => parseWakeFilm(film({}, 8))).toThrow(/cut short/);
     expect(() => parseWakeFilm(film({ np: 7 }))).toThrow(/nseed x ne/);
     expect(() => parseWakeFilm(film({ seeds: [[1, 0, 0, 1]] }))).toThrow(/seeds/);
@@ -104,6 +129,14 @@ describe("the film's clock", () => {
     const t0 = c.blade(blade(1), east);
 
     expect(c.blade(blade(1), east)).toBe(t0);
+  });
+});
+
+describe("a farm's films", () => {
+  it("are its turbine model's, the nearest of the three simulated", () => {
+    expect(wakeFilms(18).free).toEqual(['wakes/t18-tips.wsplat', 'wakes/t18-mist.wsplat']);
+    expect(wakeFilms(14).waked[0]).toBe('wakes/t15-waked-tips.wsplat');
+    expect(wakeFilms(11).free[1]).toBe('wakes/t12-mist.wsplat');
   });
 });
 

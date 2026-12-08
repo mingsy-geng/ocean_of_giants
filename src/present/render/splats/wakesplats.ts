@@ -8,9 +8,17 @@
 // wake's mist. A tube thins as it is stretched and fades as it spreads (its smoke conserved, roughly), and fades out
 // at the end of its life.
 //
-// Blending is premultiplied alpha without sorting: the splats share one colour, for which compositing does not
-// depend on the order. The mesh is in the wake's own frame (rotor radii from the hub, x downwind, y to the left
-// looking downwind, z up); place() puts it in the world.
+// Two looks. `smoke` draws the wake as condensation shows it: the tip vortices' tubes and the wake's mist, white.
+// `flow` draws what the wind does, as Lissaman's wake model sketches it: every particle - the ones the blades shed and
+// the ambient air around the rotor - coloured and weighted by how much slower than the inflow it is moving (a version
+// 2 film carries each particle's deficit), so the near wake shows its dark core narrowing as the mixing layer grows
+// in from the tips and out into the ambient air it entrains, and the far wake a widening, fading cone; the
+// time-averaged deficit profiles at 1 .. 7 diameters may be drawn over it as lines (wakeProfiles).
+//
+// Blending is premultiplied alpha without sorting: in `smoke` the splats share one colour, for which compositing does
+// not depend on the order; in `flow` the colours are near enough for the error not to show. The mesh is in the
+// wake's own frame (rotor radii from the hub, x downwind, y to the left looking downwind, z up); place() puts it in
+// the world.
 import * as THREE from 'three';
 import type { WakeFilm } from './film';
 
@@ -37,6 +45,13 @@ export interface WakeLook {
   color: THREE.ColorRepresentation;
   /** The wake drawn to this many radii downwind, faded over the last two. */
   reach: number;
+  /** `smoke` (condensation, white) or `flow` (coloured by the velocity deficit; a version 2 film). */
+  mode: 'smoke' | 'flow';
+  /** In `flow`: a mist splat's opacity at full deficit (48 releases a revolution), and the colours from a little
+   *  slowed to much slowed (the wake lens's sheet's). */
+  flow: number;
+  pale: THREE.ColorRepresentation;
+  deep: THREE.ColorRepresentation;
 }
 
 export const WAKE_LOOK: WakeLook = {
@@ -50,6 +65,10 @@ export const WAKE_LOOK: WakeLook = {
   tip: 0.9,
   color: '#F4F7FA',
   reach: 13,
+  mode: 'smoke',
+  flow: 0.004,
+  pale: '#8CDBE0',
+  deep: '#1F337A',
 };
 
 const vertexShader = /* glsl */ `
@@ -68,21 +87,35 @@ const vertexShader = /* glsl */ `
   uniform vec4 uDiscs[ MAX_DISCS ];   // downstream rotors: centre (wake frame) and radius
   uniform int uNDisc;
   uniform float uKeep;
+  uniform float uPacked, uMode, uFlowA;
+  uniform vec3 uColor, uPale, uDeep;
   varying vec2 vXY;
   varying float vA;
-  varying float vShade;
+  varying vec3 vColor;
 
   vec4 texel( int p, int s ) {
     return texelFetch( uData, ivec2( ( p % uPerRow ) * uS + s, p / uPerRow ), 0 );
   }
-  // particle p at age a (revolutions): Catmull-Rom over its samples, uniform in the sample index
-  vec4 at( int p, float a ) {
+  vec4 cr( vec4 p0, vec4 p1, vec4 p2, vec4 p3, float f ) {
+    return 0.5 * ( 2.0 * p1 + ( p2 - p0 ) * f + ( 2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3 ) * f * f
+                   + ( 3.0 * p1 - p0 - 3.0 * p2 + p3 ) * f * f * f );
+  }
+  // a sample's fourth number: its core weight and deficit (version 2 packs both as 64 c + d; version 1 the weight)
+  vec2 attr( float w ) {
+    if ( uPacked < 0.5 ) return vec2( w, 0.0 );
+    float c = floor( w / 64.0 + 0.001 );
+    return vec2( c / 31.0, ( w - 64.0 * c ) / 63.0 * 1.25 - 0.25 );
+  }
+  // particle p at age a (revolutions): Catmull-Rom over its samples, uniform in the sample index; its core weight
+  // and deficit in q
+  vec3 at( int p, float a, out vec2 q ) {
     float s = clamp( log( 1.0 + uG * a / uD0 ) / uLnG, 0.0, float( uS - 1 ) - 1e-4 );
     int i = int( floor( s ) );
     float f = s - float( i );
     vec4 p0 = texel( p, max( i - 1, 0 ) ), p1 = texel( p, i ), p2 = texel( p, i + 1 ), p3 = texel( p, min( i + 2, uS - 1 ) );
-    return 0.5 * ( 2.0 * p1 + ( p2 - p0 ) * f + ( 2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3 ) * f * f
-                   + ( 3.0 * p1 - p0 - 3.0 * p2 + p3 ) * f * f * f );
+    vec2 q0 = attr( p0.w ), q1 = attr( p1.w ), q2 = attr( p2.w ), q3 = attr( p3.w );
+    q = cr( vec4( q0, 0.0, 0.0 ), vec4( q1, 0.0, 0.0 ), vec4( q2, 0.0, 0.0 ), vec4( q3, 0.0, 0.0 ), f ).xy;
+    return cr( p0, p1, p2, p3, f ).xyz;
   }
   // where seed sd is (turning with blade 1) at loop time t
   vec3 seedAt( int sd, float t ) {
@@ -97,15 +130,19 @@ const vertexShader = /* glsl */ `
     int e = p / uNSeed, sd = p - e * uNSeed;
     float age = mod( uTime - float( e ) * uDe, uLoop );
     if ( age > uLife ) { cull(); return; }
-    vec4 d = at( p, age );
-    vec3 c = d.xyz;
-    bool streak = uSeeds[ sd ].w > 0.5 && uSeeds[ sd ].x >= uTip;
+    vec2 q, qn;
+    vec3 c = at( p, age, q );
+    float kind = uSeeds[ sd ].w;
+    bool flow = uMode > 0.5;
+    // ambient air is clear: drawn only by what the wind does to it
+    if ( kind > 1.5 && !flow ) { cull(); return; }
+    bool streak = kind > 0.5 && kind < 1.5 && uSeeds[ sd ].x >= uTip;
     // the next particle along the streak (or, for the youngest, its seed), else where this one was a moment ago
     vec3 n;
     if ( streak ) {
       float an = age - uDe;
-      n = an >= 0.0 ? at( ( ( e + 1 ) % uNE ) * uNSeed + sd, an ).xyz : seedAt( sd, uTime );
-    } else n = at( p, max( age - 0.08, 0.0 ) ).xyz;
+      n = an >= 0.0 ? at( ( ( e + 1 ) % uNE ) * uNSeed + sd, an, qn ) : seedAt( sd, uTime );
+    } else n = at( p, max( age - 0.08, 0.0 ), qn );
     vec3 t = c - n;
     float L = length( t );
     vec3 dir = L > 1e-6 ? t / L : vec3( 1.0, 0.0, 0.0 );
@@ -114,8 +151,9 @@ const vertexShader = /* glsl */ `
     float l = streak ? max( r, 0.55 * L ) : max( r, 0.5 * L + r );
     vec3 ctr = streak ? c - 0.5 * t : c;
     // opacity: the smoke a splat carries spread over its tube's section and length
-    float a = streak ? uStreakA * mix( 1.0, d.w, uCores ) * min( 1.0, uTube0 / r ) * min( 1.0, 2.0 * r / max( l, 1e-6 ) )
-                     : uMistA * 48.0 * uDe * min( 1.0, uMist0 / r );
+    float spread = streak ? min( 1.0, uTube0 / r ) * min( 1.0, 2.0 * r / max( l, 1e-6 ) ) : 48.0 * uDe * min( 1.0, uMist0 / r );
+    float a = flow ? ( streak ? 0.5 * uStreakA : uFlowA ) * spread * smoothstep( 0.03, 0.3, q.y )
+                   : ( streak ? uStreakA * mix( 1.0, q.x, uCores ) : uMistA ) * spread;
     // a grain: each particle a little denser or thinner than the next, as condensation is
     float h = fract( sin( float( p ) * 12.9898 ) * 43758.5453 );
     a *= streak ? 0.8 + 0.4 * h : 0.5 + h;
@@ -157,11 +195,12 @@ const vertexShader = /* glsl */ `
     gl_Position = clip + vec4( off * clip.w, 0.0, 0.0 );
     vXY = 2.5 * position.xy;
     vA = a;
-    // lit from above: the underside a little darker, the vortex cores a little brighter
     // lit as a cloud is: the side toward the sun bright, the far side and the underside greyer, the cores brighter
     vec3 out_ = length( ctr.yz ) > 0.25 ? normalize( vec3( 0.0, ctr.yz ) ) : vec3( 0.0, 0.0, 1.0 );
     float lit = 0.5 + 0.5 * dot( out_, uSun );
-    vShade = mix( 0.66, 1.0, lit ) * mix( 0.85, 1.0, smoothstep( -1.2, 1.0, ctr.z ) ) * ( 1.0 + 0.08 * d.w );
+    float shade = mix( 0.66, 1.0, lit ) * mix( 0.85, 1.0, smoothstep( -1.2, 1.0, ctr.z ) );
+    vColor = flow ? mix( uPale, uDeep, smoothstep( 0.05, 0.55, q.y ) ) * mix( 0.85, 1.0, shade )
+                  : uColor * shade * ( 1.0 + 0.08 * q.x );
     vec4 mvPosition = mv;
     #include <fog_vertex>
   }`;
@@ -169,15 +208,14 @@ const vertexShader = /* glsl */ `
 const fragmentShader = /* glsl */ `
   #include <common>
   #include <fog_pars_fragment>
-  uniform vec3 uColor;
   uniform float uLight;
   varying vec2 vXY;
   varying float vA;
-  varying float vShade;
+  varying vec3 vColor;
   void main() {
     float a = vA * exp( -0.5 * dot( vXY, vXY ) );
     if ( a < 1.0 / 255.0 ) discard;
-    gl_FragColor = vec4( uColor * vShade * uLight, a );
+    gl_FragColor = vec4( vColor * uLight, a );
     #include <fog_fragment>
     gl_FragColor.rgb *= gl_FragColor.a;
   }`;
@@ -235,6 +273,11 @@ export class WakeSplats {
       uNDisc: { value: 0 },
       uKeep: { value: 0.15 },
       uColor: { value: new THREE.Color(L.color) },
+      uPale: { value: new THREE.Color(L.pale) },
+      uDeep: { value: new THREE.Color(L.deep) },
+      uPacked: { value: h.version >= 2 ? 1 : 0 },
+      uMode: { value: L.mode === 'flow' && h.version >= 2 ? 1 : 0 },
+      uFlowA: { value: L.flow },
     } satisfies Record<string, THREE.IUniform>;
 
     const geo = new THREE.InstancedBufferGeometry();
@@ -309,6 +352,11 @@ export class WakeSplats {
     this.uniforms.uLight.value = light;
   }
 
+  /** The look: condensation (`smoke`) or what the wind does (`flow`; a version 2 film, else smoke). */
+  setMode(mode: WakeLook['mode']): void {
+    this.uniforms.uMode.value = mode === 'flow' && this.film.header.version >= 2 ? 1 : 0;
+  }
+
   /** The loop time (revolutions; blade 1 at azimuth 2 pi t) and the overall opacity. */
   set(time: number, opacity: number): void {
     this.uniforms.uTime.value = ((time % this.film.header.loop) + this.film.header.loop) % this.film.header.loop;
@@ -364,6 +412,68 @@ export class WakeClock {
 
     return this.time;
   }
+}
+
+/**
+ * A version 2 film's time-averaged velocity profiles as lines in the wake's frame, drawn as Lissaman's wake model
+ * draws them: at each station 1 .. 7 diameters downwind a baseline, arrows from it as long as the wind there
+ * (`scale` rotor radii for the free stream) and the curve through their heads - across at hub height and up from
+ * the sea - so the wake is the indent, deep and narrow behind the rotor, shallow and wide downwind. Add it to a
+ * WakeSplats' mesh to place it with the wake. Null for a film without profiles.
+ */
+export function wakeProfiles(
+  film: WakeFilm,
+  scale = 1.3,
+  color: THREE.ColorRepresentation = '#FFFFFF',
+  reach = Infinity,
+) {
+  const pr = film.header.profiles;
+
+  if (!pr) return null;
+  const v: number[] = [];
+
+  const line = (ax: number, ay: number, az: number, bx: number, by: number, bz: number) => {
+    v.push(ax, ay, az, bx, by, bz);
+  };
+
+  pr.x.forEach((x, i) => {
+    if (x > reach) return;
+
+    const across = pr.dy[i] ?? [],
+      up = pr.dz[i] ?? [];
+
+    // across, at hub height: the baseline, every fourth arrow, the curve
+    line(x, pr.y[0], 0, x, pr.y[pr.y.length - 1], 0);
+    pr.y.forEach((y, k) => {
+      const u = scale * (1 - (across[k] ?? 0));
+
+      if (k % 4 === 0) line(x, y, 0, x + u, y, 0);
+
+      if (k > 0) line(x + scale * (1 - (across[k - 1] ?? 0)), pr.y[k - 1], 0, x + u, y, 0);
+    });
+    // up from the sea, through the hub
+    line(x, 0, pr.z[0], x, 0, pr.z[pr.z.length - 1]);
+    pr.z.forEach((z, k) => {
+      const u = scale * (1 - (up[k] ?? 0));
+
+      if (k % 4 === 0) line(x, 0, z, x + u, 0, z);
+
+      if (k > 0) line(x + scale * (1 - (up[k - 1] ?? 0)), 0, pr.z[k - 1], x + u, 0, z);
+    });
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+
+  const lines = new THREE.LineSegments(
+    g,
+    new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.85, depthWrite: false }),
+  );
+
+  lines.userData.noInk = true;
+  lines.renderOrder = 5;
+  lines.frustumCulled = false;
+
+  return lines;
 }
 
 const perRow = (samples: number) => Math.max(1, Math.floor(4096 / samples));

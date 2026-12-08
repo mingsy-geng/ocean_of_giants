@@ -4,11 +4,19 @@
 //   ?frames=N&dt=S              advance N frames of S seconds, then stop (deterministic: for screenshots)
 //   ?rpm=7.56  ?wind=0          the rotor's speed; the wind's bearing (degrees, the direction it blows to, from east)
 //   ?look=key:value,...         the look's overrides (WakeLook)
+//   ?mode=flow                  the wake coloured by its velocity deficit (a version 2 film); &profiles adds the
+//                               time-averaged velocity profiles at 1 .. 7 diameters
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadWakeFilm } from '../../src/present/render/splats/film';
-import { WakeSplats, WakeClock, makeWakeTexture, type WakeLook } from '../../src/present/render/splats/wakesplats';
+import {
+  WakeSplats,
+  WakeClock,
+  makeWakeTexture,
+  wakeProfiles,
+  type WakeLook,
+} from '../../src/present/render/splats/wakesplats';
 
 const q = new URLSearchParams(location.search);
 const num = (k: string, d: number) => (q.has(k) ? Number(q.get(k)) : d);
@@ -100,6 +108,8 @@ for (const kv of (q.get('look') ?? '').split(',').filter(Boolean)) {
   else if (key) look[key] = Number(v);
 }
 
+if (q.get('mode') === 'flow') look.mode = 'flow';
+
 /** One turbine: its model, its rotor and blade 0, its wake's films and clock, its speed (of the reference rpm). */
 interface Rig {
   rotor: THREE.Object3D;
@@ -156,6 +166,14 @@ if (pair > 0) {
   // the first wake is taken in by the second rotor (its centre in the first wake's frame, rotor radii)
   for (const w of rigs[0].wakes) w.setDiscs([{ x: 2 * pair, y: 2 * offset, z: 0, r: 1 }]);
 }
+
+// the velocity profiles, on each wake (a version 2 film's)
+if (q.has('profiles'))
+  for (const r of rigs) {
+    const lines = wakeProfiles(r.wakes[r.wakes.length - 1].film);
+
+    if (lines) r.wakes[0].mesh.add(lines);
+  }
 
 const hub = rigs[0].hub;
 const clock = rigs[0].clock;

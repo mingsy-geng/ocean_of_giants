@@ -65,6 +65,12 @@ export function makeUiContext(app: App): UiContext {
       set revealAll(on) {
         P.seabed.uniforms.uRevealAll.value = on ? 1 : 0;
       },
+      get wakeStyle() {
+        return P.wakeSplats.style;
+      },
+      set wakeStyle(s) {
+        P.wakeSplats.style = s;
+      },
     },
     audio,
     app,

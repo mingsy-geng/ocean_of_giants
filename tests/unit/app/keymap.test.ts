@@ -11,6 +11,8 @@ describe('the key map', () => {
     expect(actionOf({ key: 'r' })).toBe('report'); // (the report card)
     expect(actionOf({ key: 'q' })).toBeUndefined();
     expect(actionOf({ key: 'V', shiftKey: true })).toBe('prevVessel');
+    expect(actionOf({ key: 'K', shiftKey: true })).toBe('wakeStyle');
+    expect(actionOf({ key: 'k' })).toBe('wake');
     expect(actionOf({ key: 'G', shiftKey: true })).toBe('go');
     expect(actionOf({ key: 'w', ctrlKey: true })).toBeUndefined();
     expect(actionOf({ key: 'Tab' })).toBe('chart');

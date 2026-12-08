@@ -8,20 +8,40 @@
 // that rotor's own wake goes on), and a turbine standing in another's wake (the solver's inflow below the free
 // stream) trails the waked film instead - a second simulation, of a rotor 7.9 diameters behind another, whose wake
 // is more turbulent and mixes out sooner - crossfaded by how deep in the wake it stands.
+// Each turbine model (12, 15, 18 MW) has its films, simulated at its own proportions (hub height, the inflow's
+// turbulence length, stratification and veer per diameter) in a stable marine boundary layer - warm air over a cold
+// sea, the weather of the Horns Rev photographs - so the far wake flattens and spreads sideways.
+// Two styles (Shift+K, or the Settings): `smoke` (condensation) and `flow` (the wake coloured by how much it slows
+// the wind, with the time-averaged velocity profiles on the nearest wake, as Lissaman's wake model draws them).
 // The films load the first time the lens is on. The nearest few turbines to the view's centre get a wake (each
 // is some ten thousand splats); the rest fade.
 import * as THREE from 'three';
 import { loadWakeFilm, type WakeFilm } from '../splats/film';
-import { WakeClock, WakeSplats, makeWakeTexture, MAX_DISCS } from '../splats/wakesplats';
+import { WakeClock, WakeSplats, makeWakeTexture, wakeProfiles, MAX_DISCS, type WakeLook } from '../splats/wakesplats';
 import type { Site } from '../../../libs/maritime/components';
 import type { WindNow } from '../../../libs/maritime/context';
 import type { TurbineView } from './turbine';
 
-/** The films a wake is drawn from (its tip vortices and its mist): in the free stream, and in another's wake. */
-export const WAKE_FILMS = {
-  free: ['wakes/iea15-tips.wsplat', 'wakes/iea15-mist.wsplat'],
-  waked: ['wakes/iea15-waked-tips.wsplat', 'wakes/iea15-waked-mist.wsplat'],
-};
+/** The turbine models with films (rated MW), and the films a model's wake is drawn from (its tip vortices and its
+ *  mist): in the free stream, and in another's wake. */
+export const WAKE_MODELS = [12, 15, 18] as const;
+
+/** A model's films: its free-stream ones and its waked ones. */
+export interface WakeFilmUrls {
+  free: string[];
+  waked: string[];
+}
+
+export function wakeFilms(rated: number): WakeFilmUrls {
+  const m = WAKE_MODELS.reduce((a, b) => (Math.abs(b - rated) < Math.abs(a - rated) ? b : a));
+
+  return {
+    free: [`wakes/t${m}-tips.wsplat`, `wakes/t${m}-mist.wsplat`],
+    waked: [`wakes/t${m}-waked-tips.wsplat`, `wakes/t${m}-waked-mist.wsplat`],
+  };
+}
+
+export type WakeStyle = WakeLook['mode'];
 
 /** The most turbines given a wake at once (nearest the view's centre first). */
 const MAX_WAKES = 3;
@@ -40,6 +60,8 @@ interface Wake {
   waked: WakeSplats[];
   clock: WakeClock;
   fade: number;
+  /** The velocity profiles (the `flow` style, on the nearest wake). */
+  profiles: THREE.LineSegments | null;
 }
 
 /** How deep in another's wake a turbine stands (0..1), from its inflow against the free stream's. */
@@ -58,13 +80,24 @@ export class WakeSplatView {
   /** What each wake drew last frame (for a look from outside: an agent, a test): its film time, how waked its
    *  turbine is, the rotors downstream that take it in, its opacity. */
   readonly drawn = new Map<string, { time: number; waked: number; discs: number; opacity: number }>();
+  /** `smoke` (condensation) or `flow` (coloured by the velocity deficit, with the velocity profiles). */
+  style: WakeStyle = 'smoke';
 
   constructor(
     /** The rotor's radius (m). */
     private readonly radius: number,
-    private readonly urls = WAKE_FILMS,
+    /** The farm's turbine (rated MW): its model's films. */
+    rated = 15,
+    private readonly urls = wakeFilms(rated),
   ) {
     this.group.name = 'wake-splats';
+  }
+
+  /** The next style (Shift+K). */
+  cycleStyle(): WakeStyle {
+    this.style = this.style === 'smoke' ? 'flow' : 'smoke';
+
+    return this.style;
   }
 
   private load(): void {
@@ -116,7 +149,13 @@ export class WakeSplatView {
 
     for (const s of want)
       if (!this.wakes.has(s.id))
-        this.wakes.set(s.id, { free: this.make(this.free), waked: [], clock: new WakeClock(), fade: 0 });
+        this.wakes.set(s.id, {
+          free: this.make(this.free),
+          waked: [],
+          clock: new WakeClock(),
+          fade: 0,
+          profiles: null,
+        });
 
     const flow = { x: wind.flow.x, z: wind.flow.z },
       n = Math.hypot(flow.x, flow.z) || 1,
@@ -135,6 +174,8 @@ export class WakeSplatView {
           sp.mesh.removeFromParent();
           sp.dispose();
         }
+
+        w.profiles?.geometry.dispose();
 
         this.wakes.delete(id);
         this.drawn.delete(id);
@@ -184,8 +225,20 @@ export class WakeSplatView {
           sp.setDiscs(discs);
           sp.uniforms.uReach.value = REACH;
           sp.setLight(light.sun, 0.22 + 0.78 * light.day);
+          sp.setMode(this.style);
           sp.set(time, o);
         }
+
+      // the velocity profiles, on the nearest wake in the `flow` style
+      const show = this.style === 'flow' && want[0]?.id === id;
+
+      if (show && !w.profiles && w.free.length) {
+        w.profiles = wakeProfiles(w.free[w.free.length - 1].film, 1.3, '#FFFFFF', REACH);
+
+        if (w.profiles) w.free[0].mesh.add(w.profiles);
+      }
+
+      if (w.profiles) w.profiles.visible = show && w.free[0].mesh.visible;
     }
   }
 }

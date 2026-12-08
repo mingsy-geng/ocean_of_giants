@@ -185,6 +185,8 @@ export interface UiView {
   roll(id: string): number;
   /** Show the whole seabed (dev). */
   revealAll: boolean;
+  /** How the wake lens draws the turbines' wakes in 3D: as condensation (smoke) or by how they slow the wind (flow). */
+  wakeStyle: 'smoke' | 'flow';
 }
 
 /** The sound, as the UI sees it. */
