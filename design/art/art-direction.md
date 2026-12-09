@@ -45,7 +45,10 @@ into mist downstream. A wake that reaches a rotor downstream is taken in by it, 
 wake trails a second film, of a rotor behind another, whose wake is more turbulent and mixes out sooner. Each turbine
 model has its own films, simulated in a stable marine boundary layer (shear, veer and buoyancy), so the far wake
 flattens and spreads sideways as in the Horns Rev photographs. Shift+K switches them to the flow style, Lissaman's
-picture of a wake: coloured by how much it slows the wind, with its velocity profiles drawn at each diameter.
+picture of a wake: coloured by how much it slows the wind, with its velocity profiles drawn at each diameter. The
+Wakes panel sets their colours and opacity. Without the lens, the weather shows the wakes it condenses, white as in
+the photographs and only as strong as the moisture makes them: the tip vortices' helix first, then the whole wake
+as a low mist trailing downwind; on most days, none.
 
 ## The shading: three art styles
 

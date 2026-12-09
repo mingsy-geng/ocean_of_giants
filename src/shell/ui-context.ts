@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import type { UiCamera, UiContext } from '../game/owf/ui';
 import type { App } from './app';
+import { readWakePrefs, wakePrefsText, WAKE_PREFS_KEY } from '../present/theme/wakes';
 
 const V = new THREE.Vector3();
 
@@ -10,6 +11,9 @@ export function makeUiContext(app: App): UiContext {
   const cam = app.camera,
     P = app.presenter,
     audio = app.audio;
+
+  // the wakes' settings, as the player left them (kept between games)
+  P.wakeSplats.prefs = readWakePrefs(app.settings.get(WAKE_PREFS_KEY));
 
   const camera: UiCamera = {
     get mode() {
@@ -65,11 +69,15 @@ export function makeUiContext(app: App): UiContext {
       set revealAll(on) {
         P.seabed.uniforms.uRevealAll.value = on ? 1 : 0;
       },
-      get wakeStyle() {
-        return P.wakeSplats.style;
+      get wakePrefs() {
+        return { ...P.wakeSplats.prefs };
       },
-      set wakeStyle(s) {
-        P.wakeSplats.style = s;
+      set wakePrefs(p) {
+        P.wakeSplats.prefs = { ...p };
+        app.settings.set(WAKE_PREFS_KEY, wakePrefsText(p));
+      },
+      get wakeAir() {
+        return { moisture: P.wakeSplats.moisture, seen: P.wakeSplats.seen };
       },
     },
     audio,

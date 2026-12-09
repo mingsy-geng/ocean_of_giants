@@ -55,7 +55,7 @@ export function panelDef<K extends keyof HudPanels>(id: K, make: (hud: Hud) => H
 export type PanelRegistry = Registry<PanelDef>;
 
 /** The pop-ups only one of which is open at a time. */
-const POPS = ['settings', 'audioMenu', 'log', 'why', 'saves'];
+const POPS = ['settings', 'wakeMenu', 'audioMenu', 'log', 'why', 'saves'];
 
 export class Hud {
   readonly root: HTMLElement;

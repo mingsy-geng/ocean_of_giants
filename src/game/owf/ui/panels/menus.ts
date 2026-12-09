@@ -1,5 +1,5 @@
-// The ribbon's pop-ups: settings (the art style, how calls work, tags, full screen; developer: the wind, the whole
-// seabed), save and load (the autosave, a quick save and three slots in this browser; files to keep or share), and the
+// The ribbon's pop-ups: settings (the art style, how calls work, tags, the wakes' panel, full screen; developer: the
+// wind, the whole seabed), save and load (the autosave, a quick save and three slots in this browser; files to keep or share), and the
 // sound menu (a volume per channel, mute, music).
 import './saves.css';
 import { JOBS, WIND } from '../../queries';
@@ -43,7 +43,7 @@ export function makeSettings(hud: Hud): Panel & { open(): void } {
       <label>${check('hold', t.autoPause)} A call holds the clock</label>
       <label>${check('tempo', t.adaptive)} Adaptive tempo (slow for your lifts)</label>
       <label>${check('tags', !!tags?.on)} Tags on the sea (I)</label>
-      <div class="row">Wakes in 3D (Shift+K) ${(['smoke', 'flow'] as const).map((s) => html`<button data-wakestyle="${s}" class="${ctx.view.wakeStyle === s ? 'on' : ''}">${s === 'smoke' ? 'Smoke' : 'Flow'}</button>`)}</div>
+      <div class="row">Wakes in 3D <button data-wakes title="The wake lens's style, colours and opacity; the wakes the weather shows">Wakes…</button></div>
       ${fs.available ? html`<label>${check('fullscreen', fs.on)} Full screen (F11)</label>` : nothing}
       <h3 style="margin-top:8px">Developer</h3>
       <label>Wind from <input type="range" data-set="wind" min="0" max="359" value="${wind}" .value=${String(wind)}> <span>${wind}°</span></label>
@@ -87,11 +87,10 @@ export function makeSettings(hud: Hud): Panel & { open(): void } {
       return;
     }
 
-    const ws = closest(e, '[data-wakestyle]')?.dataset.wakestyle;
+    if (closest(e, '[data-wakes]')) {
+      hud.get('wakeMenu')?.open();
 
-    if (ws === 'smoke' || ws === 'flow') {
-      ctx.view.wakeStyle = ws;
-      fill();
+      return;
     }
 
     const sk = closest(e, '[data-skin]')?.dataset.skin;

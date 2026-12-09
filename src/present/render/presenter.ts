@@ -33,7 +33,8 @@ import { RainView } from './views/rain';
 import { NPR, type StyleDef } from './npr/materials';
 import { SHORE, updateShore } from './views/shore';
 import { Works, type WorksHost, scaleBlades } from './works';
-import { tideState } from '../../libs/maritime/env/conditions';
+import { rainIntensity, tideState } from '../../libs/maritime/env/conditions';
+import { moisture, SUMMER_DOY } from '../../libs/maritime/env/moisture';
 import { allCables, books, clock, crewByRole, piling, site, tow, turbineSites } from '../../game/owf/queries';
 import { FARM, VESSEL, type P2, type Site, type Vessel } from '../../libs/maritime/components';
 import type { SimContext } from '../../libs/maritime/context';
@@ -212,7 +213,8 @@ export class Presenter implements WorksHost {
     for (const a of ctx.store.all(VESSEL)) if (!a.onshore) this.addVessel(a, ctx.cls(a).model ?? '');
     this.wake = makeWakeView({ x: 0, z: 0 }, ctx.wakeOpts.scale, ctx.wakeOpts.turbine);
     this.scene.add(this.wake.mesh);
-    this.wakeSplats = new WakeSplatView((ctx.wakeOpts.turbine ?? IEA15).D / 2, (ctx.wakeOpts.turbine ?? IEA15).rated);
+    const tm = ctx.wakeOpts.turbine ?? IEA15;
+    this.wakeSplats = new WakeSplatView(tm.D / 2, tm.rated, tm.hub);
     this.scene.add(this.wakeSplats.group);
     // Anvil's view as it is each frame (a view is made again when her class's model changes)
     this.piling = new PilingView(ctx, models, this.world, this.scene, () => this.vessels.find((v) => v.kind === 'fiv'));
@@ -500,10 +502,28 @@ export class Presenter implements WorksHost {
       ctx.store.resource(FARM).ti,
       this.wakeSplats.style === 'flow' ? 0.4 : 1,
     );
-    this.wakeSplats.update(dt, this.turbines, sites, w, wakeOn && !this.underwater, this.focus, {
-      sun: this.sun.position.clone().sub(this.sun.target.position).normalize(),
-      day: this.env.day,
-    });
+    // the air's moisture now (the season's, the air mass's, the hour's and the weather's): the wakes it condenses
+    const hour = this.fixedHour ?? clock(ctx).hour;
+
+    const air = moisture(
+      ctx.seed,
+      ctx.t,
+      ctx.calendar?.date(ctx.t).doy ?? SUMMER_DOY,
+      hour,
+      w.u10,
+      rainIntensity(w.u10, w.hs),
+    );
+
+    this.wakeSplats.update(
+      dt,
+      this.turbines,
+      sites,
+      w,
+      wakeOn && !this.underwater,
+      this.focus,
+      { sun: this.sun.position.clone().sub(this.sun.target.position).normalize(), day: this.env.day },
+      this.underwater ? null : air,
+    );
     this.piling.update(dt, this.realT, this.underwater, u, camDist);
     this.works.update(dt); // the cranes, cargo and gear (after the piling view: Anvil's hook follows it)
 

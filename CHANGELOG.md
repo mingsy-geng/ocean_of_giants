@@ -10,11 +10,21 @@
   the weather of the Horns Rev fog photographs - with wind shear, veer and buoyancy, so the far wake stays long and
   spreads sideways rather than up. A wake that reaches a rotor downstream is taken in by it, and a turbine in
   another's wake trails the second rotor's film, whose helix breaks up within a few turns.
-- **Two styles for the 3D wakes (Shift+K, or the Settings):** smoke, as condensation shows a wake, and flow, as
+- **Two styles for the 3D wakes (Shift+K, or the Wakes panel):** smoke, as condensation shows a wake, and flow, as
   Lissaman's wake model draws one - the wake coloured by how much it slows the wind (a dark core behind the rotor
   narrowing as the mixing layer grows in from the tips and out into the air it entrains), with the time-averaged
-  velocity profiles at each diameter downwind drawn over the nearest wake. The films load the first time the lens is
-  on (about 9 MB for the farm's model).
+  velocity profiles at each diameter downwind drawn over the nearest wake. The films load the first time a wake is
+  drawn (about 9 MB for the farm's model).
+- **The Wakes panel (Settings > Wakes…):** the lens's style, the smoke's colour (or the flow style's two), and the
+  opacity; each change shows at once and is kept between games.
+- **Wakes the weather makes visible.** Without the lens, when moist air lifted off a colder sea condenses in a
+  turbine's wake (warm, humid, stable air in moderate winds, as in the Horns Rev photographs), the wake shows white:
+  the tip vortices first (the low pressure in their cores condenses them from about 93% humidity), the whole wake when
+  the cloud base of air lifted off the sea drops under the hub. The weather has no humidity of its own, so the air's
+  humidity and its excess over the sea come from the season (stable in spring and early summer) and a slow drift of
+  their own from the seed, with the wind, the rain and the hour acting on them: about one hour in thirty shows a
+  wake's mist over a year, one in eleven in June, rarely in winter. The panel reads the air now and says why no wake
+  shows (too dry, unstable, rain, wind). On by default; off, or as strong as you like, in the panel.
 
 ## 1.0.4
 

@@ -357,6 +357,13 @@ export class WakeSplats {
     this.uniforms.uMode.value = mode === 'flow' && this.film.header.version >= 2 ? 1 : 0;
   }
 
+  /** The colours: the smoke's, and the flow style's from a little slowed to much slowed. */
+  setColors(color: THREE.ColorRepresentation, pale: THREE.ColorRepresentation, deep: THREE.ColorRepresentation): void {
+    this.uniforms.uColor.value.set(color);
+    this.uniforms.uPale.value.set(pale);
+    this.uniforms.uDeep.value.set(deep);
+  }
+
   /** The loop time (revolutions; blade 1 at azimuth 2 pi t) and the overall opacity. */
   set(time: number, opacity: number): void {
     this.uniforms.uTime.value = ((time % this.film.header.loop) + this.film.header.loop) % this.film.header.loop;

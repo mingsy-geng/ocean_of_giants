@@ -29,6 +29,7 @@ const ALSO = ['present/render/chart.ts', 'game/owf/content/palette.ts'];
 const EXCEPT = {
   'present/theme/palette.ts': 'reads token values (hex patterns)',
   'game/owf/ui/wheelhouse.ts': "the wheelhouse's portrait scene: the sky and the sea by the hour are the world's",
+  'present/theme/wakes.ts': "the 3D wakes' default colours and the weather's white: the world's, which the player sets",
 } satisfies Record<string, string>;
 
 const walk = (dir: string): string[] =>
