@@ -9,7 +9,10 @@
   has its own films, simulated at its own proportions in a stable marine boundary layer - warm air over a cold sea,
   the weather of the Horns Rev fog photographs - with wind shear, veer and buoyancy, so the far wake stays long and
   spreads sideways rather than up. A wake that reaches a rotor downstream is taken in by it, and a turbine in
-  another's wake trails the second rotor's film, whose helix breaks up within a few turns.
+  another's wake trails the second rotor's film, whose helix breaks up within a few turns. The Harmony farm's
+  Tempest 18-260 has films of its own, simulated on its 180 m hub at its 2.1 km spacing (8.2 D: the rotor in its
+  wake sees 0.76 of the wind and makes 0.51 of the power, against 0.72 and 0.48 at the catalogue 18 MW's 7.3 D);
+  a farm takes its model's films at the nearest hub height.
 - **Two styles for the 3D wakes (Shift+K, or the Wakes panel):** smoke, as condensation shows a wake, and flow, as
   Lissaman's wake model draws one - the wake coloured by how much it slows the wind (a dark core behind the rotor
   narrowing as the mixing layer grows in from the tips and out into the air it entrains), with the time-averaged

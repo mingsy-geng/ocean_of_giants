@@ -72,14 +72,14 @@ fit();
 const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 5, 60000);
 const controls = new OrbitControls(camera, renderer.domElement);
 
-const urls = (q.get('films') ?? '/wakes/iea15-tips.wsplat,/wakes/iea15-mist.wsplat').split(',');
+const urls = (q.get('films') ?? '/wakes/t15-tips.wsplat,/wakes/t15-mist.wsplat').split(',');
 
 // a second turbine `pair` diameters downwind (`offset` across): it takes the first one's wake in and trails the
 // waked films (`waked`), turning at 7/8 of its speed, as the game's rotor-speed law has a turbine in a wake
 const pair = num('pair', 0),
   offset = num('offset', 0);
 
-const wakedUrls = (q.get('waked') ?? '/wakes/iea15-waked-tips.wsplat,/wakes/iea15-waked-mist.wsplat').split(',');
+const wakedUrls = (q.get('waked') ?? '/wakes/t15-waked-tips.wsplat,/wakes/t15-waked-mist.wsplat').split(',');
 
 const [gltf, ...films] = await Promise.all([
   new GLTFLoader().loadAsync('/models/turbine-15mw.glb'),

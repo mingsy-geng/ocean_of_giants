@@ -138,6 +138,13 @@ describe("a farm's films", () => {
     expect(wakeFilms(14).waked[0]).toBe('wakes/t15-waked-tips.wsplat');
     expect(wakeFilms(11).free[1]).toBe('wakes/t12-mist.wsplat');
   });
+
+  it("are its hub height's where a model has films at two (Harmony's 18 MW on 180 m)", () => {
+    expect(wakeFilms(18, 162).free[0]).toBe('wakes/t18-tips.wsplat');
+    expect(wakeFilms(18, 180).free).toEqual(['wakes/t18-h180-tips.wsplat', 'wakes/t18-h180-mist.wsplat']);
+    expect(wakeFilms(18, 175).waked[1]).toBe('wakes/t18-h180-waked-mist.wsplat');
+    expect(wakeFilms(15, 180).free[0]).toBe('wakes/t15-tips.wsplat');
+  });
 });
 
 describe('wakedness', () => {

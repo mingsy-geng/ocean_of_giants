@@ -10,7 +10,8 @@
 // is more turbulent and mixes out sooner - crossfaded by how deep in the wake it stands.
 // Each turbine model (12, 15, 18 MW) has its films, simulated at its own proportions (hub height, the inflow's
 // turbulence length, stratification and veer per diameter) in a stable marine boundary layer - warm air over a cold
-// sea, the weather of the Horns Rev photographs - so the far wake flattens and spreads sideways.
+// sea, the weather of the Horns Rev photographs - so the far wake flattens and spreads sideways; the Harmony farm's
+// 18 MW on its 180 m hub has its own (WAKE_FILMS: a farm takes its rating's films at the nearest hub height).
 // Two styles (Shift+K, or the Wakes panel): `smoke` (condensation) and `flow` (the wake coloured by how much it slows
 // the wind, with the time-averaged velocity profiles on the nearest wake, as Lissaman's wake model draws them); the
 // panel sets their colours and opacity (theme/wakes.ts, kept between games).
@@ -28,9 +29,15 @@ import type { Site } from '../../../libs/maritime/components';
 import type { WindNow } from '../../../libs/maritime/context';
 import type { TurbineView } from './turbine';
 
-/** The turbine models with films (rated MW), and the films a model's wake is drawn from (its tip vortices and its
- *  mist): in the free stream, and in another's wake. */
-export const WAKE_MODELS = [12, 15, 18] as const;
+/** The turbines with films: each simulated as a pair at its own proportions (rated MW, hub height m) and drawn from
+ *  `wakes/<name>-*.wsplat` - its tip vortices and its mist, in the free stream and in another's wake. The catalogue's
+ *  three, and the Harmony farm's Tempest 18-260 on its 180 m hub (8.2 D apart). */
+export const WAKE_FILMS = [
+  { rated: 12, hub: 138, name: 't12' },
+  { rated: 15, hub: 150, name: 't15' },
+  { rated: 18, hub: 162, name: 't18' },
+  { rated: 18, hub: 180, name: 't18-h180' },
+] as const;
 
 /** A model's films: its free-stream ones and its waked ones. */
 export interface WakeFilmUrls {
@@ -38,12 +45,20 @@ export interface WakeFilmUrls {
   waked: string[];
 }
 
-export function wakeFilms(rated: number): WakeFilmUrls {
-  const m = WAKE_MODELS.reduce((a, b) => (Math.abs(b - rated) < Math.abs(a - rated) ? b : a));
+/** A turbine's films: the nearest rating's, and of those the nearest hub height's (the first if not given). */
+export function wakeFilms(rated: number, hub?: number): WakeFilmUrls {
+  const near = <T>(xs: readonly T[], f: (x: T) => number) =>
+    xs.reduce((a, b) => (Math.abs(f(b)) < Math.abs(f(a)) ? b : a));
+
+  const r = near(WAKE_FILMS, (f) => f.rated - rated).rated,
+    m = near(
+      WAKE_FILMS.filter((f) => f.rated === r),
+      (f) => (hub == null ? 0 : f.hub - hub),
+    ).name;
 
   return {
-    free: [`wakes/t${m}-tips.wsplat`, `wakes/t${m}-mist.wsplat`],
-    waked: [`wakes/t${m}-waked-tips.wsplat`, `wakes/t${m}-waked-mist.wsplat`],
+    free: [`wakes/${m}-tips.wsplat`, `wakes/${m}-mist.wsplat`],
+    waked: [`wakes/${m}-waked-tips.wsplat`, `wakes/${m}-waked-mist.wsplat`],
   };
 }
 
@@ -117,7 +132,7 @@ export class WakeSplatView {
     rated = 15,
     /** Its hub's height (m): how high the wake lifts the sea's air. */
     private readonly hubHeight = 150,
-    private readonly urls = wakeFilms(rated),
+    private readonly urls = wakeFilms(rated, hubHeight),
   ) {
     this.group.name = 'wake-splats';
   }
