@@ -210,7 +210,19 @@ export function bindInput(app: App, canvas: HTMLCanvasElement): void {
     if (e.button === 0) {
       siteMenu()?.close?.();
       const id = P.pickVessel(ndc(e), cam.active, cam.mode === 'chart' ? app.chart : null);
-      app.select(id ?? null, !!id);
+
+      // a vessel first; else a turbine (its SCADA card, and its wake alone under the lens); else open water lets
+      // either go
+      if (id) {
+        app.select(id, true);
+
+        return;
+      }
+
+      const t = cam.mode === 'chart' ? null : P.pickTurbine(ndc(e), cam.active);
+
+      if (!t) app.select(null, false);
+      app.ui.view.selectedSite = t;
 
       return;
     }

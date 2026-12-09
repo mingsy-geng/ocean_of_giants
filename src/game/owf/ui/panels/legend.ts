@@ -31,22 +31,36 @@ export function makeLegend(hud: Hud): Panel {
           ],
         ]);
 
-      if (L.wake && !L.under)
+      if (L.wake && !L.under) {
+        const one = ctx.view.selectedSite,
+          sheet: View[] = ctx.view.wakePrefs.sheet
+            ? [
+                it(
+                  'at hub height, the wind deficit: none to deep',
+                  'height:10px;background:linear-gradient(90deg,var(--x-bfe3df),var(--x-24386e))',
+                ),
+                it(
+                  'streaks drift at the local wind speed; slow streaks are waked air',
+                  'border-top:2px solid var(--x-e8f2f2)',
+                ),
+              ]
+            : [];
+
         secs.push([
           'Wake lens',
-          '· hub height',
+          one ? '· one turbine' : '· every turbine',
           [
+            it('each turbine’s wake in 3D (Shift+K: smoke or flow)', 'border-top:3px solid var(--x-e8f2f2)'),
+            it('a stopped rotor: the wind streaming past its still blades', 'border-top:2px dashed var(--x-e8f2f2)'),
             it(
-              'wind deficit behind each rotor: none to deep',
-              'height:10px;background:linear-gradient(90deg,var(--x-bfe3df),var(--x-24386e))',
+              one ? 'click open water for every wake again' : 'click a turbine: its SCADA reading, its wake alone',
+              '',
             ),
-            it(
-              'streaks drift at the local wind speed; slow streaks are waked air',
-              'border-top:2px solid var(--x-e8f2f2)',
-            ),
+            ...sheet,
             it('the farm’s wake loss is in the ribbon', ''),
           ],
         ]);
+      }
 
       if (L.noise)
         secs.push([
@@ -99,7 +113,7 @@ export function makeLegend(hud: Hud): Panel {
         ]);
       }
 
-      const k = secs.map((s) => s[0]).join();
+      const k = `${secs.map((s) => s[0]).join()}:${ctx.view.wakePrefs.sheet}:${ctx.view.selectedSite}`;
       el.classList.toggle('hidden', !secs.length);
       const board = hud.get('board');
       const boardH = !board || board.folded() ? 62 : board.el.offsetHeight || 302;

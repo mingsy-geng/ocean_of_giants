@@ -59,6 +59,7 @@ describe('queries by name', () => {
       'time maritime.core',
       'weather maritime.core',
       'crews maritime.core',
+      'scada maritime.core',
       'summary owf.construct',
       'books owf.construct',
       'sites owf.construct',

@@ -13,6 +13,7 @@ describe('the wakes settings', () => {
       style: 'flow' as const,
       color: '#FF8800',
       opacity: 1.5,
+      sheet: true,
       natural: false,
       naturalOpacity: 0.25,
     };
@@ -34,6 +35,13 @@ describe('the wakes settings', () => {
 
   it('show the weather’s wakes by default', () => {
     expect(WAKE_PREFS.natural).toBe(true);
+  });
+
+  it('hide the 2D wake field at hub height by default, and keep it shown when asked', () => {
+    expect(WAKE_PREFS.sheet).toBe(false);
+    // (a file kept before the setting existed reads it off)
+    expect(readWakePrefs('{"style": "flow"}').sheet).toBe(false);
+    expect(readWakePrefs('{"sheet": true}').sheet).toBe(true);
   });
 });
 

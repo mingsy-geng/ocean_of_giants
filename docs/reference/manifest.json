@@ -1121,7 +1121,7 @@
   {
    "name": "ui.pick",
    "level": "play",
-   "doc": "Pick an entity (a vessel), as a click would; null to drop the pick.",
+   "doc": "Pick an entity (a vessel, or a turbine by its site id: its SCADA card, and its wake alone under the wake lens), as a click would; null to drop the pick.",
    "args": {
     "type": "object",
     "required": [
@@ -1582,6 +1582,7 @@
   "time",
   "weather",
   "crews",
+  "scada",
   "summary",
   "books",
   "sites",

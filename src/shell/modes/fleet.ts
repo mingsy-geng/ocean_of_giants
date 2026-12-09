@@ -389,7 +389,13 @@ export class FleetControl implements UiFleet {
           e.shiftKey,
         );
       } else if (id && id !== 'tow') this.select([id], e.shiftKey);
-      else if (!e.shiftKey) this.select([]);
+      else if (!e.shiftKey) {
+        // no vessel: a turbine (its SCADA card, its wake alone under the lens), or open water letting both go
+        const t = cam.mode === 'chart' ? null : P.pickTurbine(ndc(e), cam.active);
+
+        this.select([]);
+        app.ui.view.selectedSite = t;
+      }
     };
 
     cam.leftTool = (phase, e) => {

@@ -79,6 +79,16 @@ export function makeUiContext(app: App): UiContext {
       get wakeAir() {
         return { moisture: P.wakeSplats.moisture, seen: P.wakeSplats.seen };
       },
+      get selectedSite() {
+        return P.selectedSite;
+      },
+      // (one card at a time: a turbine selected lets a vessel go)
+      set selectedSite(id) {
+        P.selectedSite = id;
+
+        if (id && app.sel) app.select(null);
+        app.hud.get('turbineCard')?.select(id);
+      },
     },
     audio,
     app,

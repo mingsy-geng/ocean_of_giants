@@ -193,6 +193,9 @@ export interface UiView {
   /** The air's moisture now and how visible it makes the farm's wakes (no moisture under the sea, or before the
    *  first frame; nothing seen while the weather's wakes are off). */
   readonly wakeAir: { moisture: Moisture | null; seen: WakeVisibility };
+  /** The turbine selected by its site id (its SCADA card open; under the wake lens its wake drawn alone), or null;
+   *  set to select one (a vessel's selection goes) or none. */
+  selectedSite: string | null;
 }
 
 /** The sound, as the UI sees it. */

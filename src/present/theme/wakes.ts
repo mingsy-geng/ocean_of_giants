@@ -1,5 +1,5 @@
 // The player's settings for the turbines' 3D wakes (the Wakes panel), kept between sessions: how the wake lens draws
-// them (its style, colours and opacity), and whether the wakes the weather makes visible are drawn without the lens
+// them (its style, colours and opacity, and whether the 2D wake field at hub height shows under them), and whether the wakes the weather makes visible are drawn without the lens
 // (white condensation, as strong as the moisture makes it, times their own opacity). A kept file from an older
 // build, or one spoiled, reads as the defaults; each setting that is missing too.
 import { Type, type Static } from '@sinclair/typebox';
@@ -16,6 +16,7 @@ export const WakePrefsFile = Type.Partial(
     pale: Hex,
     deep: Hex,
     opacity: Opacity,
+    sheet: Type.Boolean(),
     natural: Type.Boolean(),
     naturalOpacity: Opacity,
   }),
@@ -31,6 +32,9 @@ export interface WakePrefs {
   deep: string;
   /** The lens's wakes' opacity, times the film's (0..2). */
   opacity: number;
+  /** Under the lens, the 2D wake field too: a sheet at hub height coloured by the wake model's deficit (off: the
+   *  3D wakes alone). */
+  sheet: boolean;
   /** Draw the wakes the weather makes visible without the lens. */
   natural: boolean;
   /** Their opacity, times the moisture's (0..2). */
@@ -43,6 +47,7 @@ export const WAKE_PREFS: Readonly<WakePrefs> = {
   pale: '#F2F6FF',
   deep: '#16246A',
   opacity: 1,
+  sheet: false,
   natural: true,
   naturalOpacity: 1,
 };

@@ -1,5 +1,6 @@
 // The Wakes panel (from the Settings): how the turbines' 3D wakes are drawn. Under the wake lens (K): the style
-// (Shift+K: condensation, or coloured by how the wake slows the wind), its colours and its opacity. In the weather:
+// (Shift+K: condensation, or coloured by how the wake slows the wind), its colours and its opacity, and whether the
+// 2D wake field at hub height shows under the 3D wakes (off unless asked for). In the weather:
 // whether the wakes the moisture makes visible show without the lens (white, as strong as the moisture makes them,
 // times their own opacity), with what the air is doing now. Each change shows at once and is kept between games.
 import './wakes.css';
@@ -51,6 +52,8 @@ export function makeWakeMenu(hud: Hud): Panel & { open(): void } {
       <div class="row">Style ${(['smoke', 'flow'] as const).map((s) => html`<button data-wakestyle="${s}" class="${p.style === s ? 'on' : ''}">${s === 'smoke' ? 'Smoke' : 'Flow'}</button>`)} <small>Shift+K</small></div>
       ${p.style === 'smoke' ? colour('color', 'Colour', p.color) : html`<div class="row">${colour('pale', 'Little slowed', p.pale)} ${colour('deep', 'Much slowed', p.deep)}</div>`}
       ${opacity('opacity', p.opacity)}
+      <label><input type="checkbox" data-wake="sheet" ?checked=${p.sheet} .checked=${p.sheet}> Show the 2D wake field at hub height</label>
+      <small>Every turbine's wake, and a stopped one's (the wind past its still blades); click a turbine to see its wake alone.</small>
       <h4>In the weather</h4>
       <label><input type="checkbox" data-wake="natural" ?checked=${p.natural} .checked=${p.natural}> Show the wakes the weather makes visible</label>
       <small>Moist air lifted off a colder sea condenses in a turbine's wake: white, without the lens, as strong as the moisture makes it.</small>
@@ -79,7 +82,11 @@ export function makeWakeMenu(hud: Hud): Panel & { open(): void } {
   el.addEventListener('change', (e) => {
     const inp = e.target;
 
-    if (inp instanceof HTMLInputElement && inp.dataset.wake === 'natural') set({ natural: inp.checked });
+    if (!(inp instanceof HTMLInputElement)) return;
+
+    if (inp.dataset.wake === 'natural') set({ natural: inp.checked });
+
+    if (inp.dataset.wake === 'sheet') set({ sheet: inp.checked });
   });
   el.addEventListener('click', (e) => {
     const ws = closest(e, '[data-wakestyle]')?.dataset.wakestyle;

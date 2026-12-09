@@ -89,6 +89,9 @@ export { MONTHS, WEEKDAYS } from '../../../libs/maritime/env/calendar';
 
 export * from '../operate/queries';
 
+// a turbine's SCADA reading (its card)
+export * from './scada';
+
 export { ops, yearEnd } from '../operate/books';
 
 // the morning plan, the warnings, the stores
