@@ -10,6 +10,7 @@ import { makeChartPanel } from './chartpanel';
 import { makeStorm } from './panels/storm';
 import { makeHelp, makeReport } from './panels/help';
 import { makeSaves, makeSettings, makeSoundMenu } from './panels/menus';
+import { makeWakeMenu } from './panels/wakes';
 import { makeWhy } from './panels/why';
 import { makeSiteMenu } from './panels/sitemenu';
 import { makeOpsReport } from './panels/opsreport';
@@ -27,6 +28,7 @@ const BUILTIN = {
   report: makeReport,
   log: makeLog,
   settings: makeSettings,
+  wakeMenu: makeWakeMenu,
   saves: makeSaves,
   audioMenu: makeSoundMenu,
   help: makeHelp,

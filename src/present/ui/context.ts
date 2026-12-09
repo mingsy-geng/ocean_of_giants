@@ -9,6 +9,8 @@ import type { SimCommandResults, SimCommands } from '../../game/owf/session/comm
 import type { SimContext } from '../../libs/maritime/context';
 import type { Bar, BoatPlan, MorningView } from '../../game/owf/queries';
 import type { View } from './kit';
+import type { WakePrefs } from '../theme/wakes';
+import type { Moisture, WakeVisibility } from '../../libs/maritime/env/moisture';
 
 export const ART_STYLES = ['A', 'B', 'C'] as const;
 
@@ -185,6 +187,12 @@ export interface UiView {
   roll(id: string): number;
   /** Show the whole seabed (dev). */
   revealAll: boolean;
+  /** The turbines' 3D wakes: how the wake lens draws them (its style, colours, opacity) and whether the weather's
+   *  show without it; set whole, kept between games. */
+  wakePrefs: WakePrefs;
+  /** The air's moisture now and how visible it makes the farm's wakes (no moisture under the sea, or before the
+   *  first frame; nothing seen while the weather's wakes are off). */
+  readonly wakeAir: { moisture: Moisture | null; seen: WakeVisibility };
 }
 
 /** The sound, as the UI sees it. */

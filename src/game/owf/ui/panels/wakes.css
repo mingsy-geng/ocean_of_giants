@@ -1,0 +1,40 @@
+/* the Wakes panel */
+#wakeMenu {
+  width: 320px;
+}
+#wakeMenu h4 {
+  margin: 10px 0 2px;
+  font-size: 12.5px;
+}
+#wakeMenu label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0;
+  font-size: 12.5px;
+}
+#wakeMenu .row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 6px 0;
+}
+#wakeMenu input[type='range'] {
+  flex: 1;
+}
+#wakeMenu input[type='color'] {
+  width: 34px;
+  height: 22px;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: none;
+}
+#wakeMenu small {
+  display: block;
+  color: var(--ink-2);
+  line-height: 1.35;
+}
+#wakeMenu .air {
+  margin-top: 6px;
+}

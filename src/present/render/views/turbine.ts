@@ -96,6 +96,17 @@ export class TurbineView {
     return this.head.getWorldPosition(v);
   }
 
+  /** The rotor's centre and blade 0's direction (hub to tip), world, for its wake (wakesplatview.ts); false while
+   *  there is no whole rotor to show (going up, or drawn as a chart token). */
+  rotorPose(hub: THREE.Vector3, blade: THREE.Vector3): boolean {
+    if (this.token || !this.head.visible || (this.site.stage ?? 0) < 5) return false;
+    this.blades[0].updateWorldMatrix(true, false);
+    this.rotor.getWorldPosition(hub);
+    blade.set(0, 1, 0).transformDirection(this.blades[0].matrixWorld);
+
+    return true;
+  }
+
   /** A jacket's pin pile, by leg (1 to 4), if this foundation is a jacket. */
   pinOf(leg: number): THREE.Object3D | undefined {
     return this.pins[leg - 1];

@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased
+
+- **Wakes in 3D under the wake lens (K).** The turbines nearest the view trail their wakes as Gaussian splats: a loop
+  of tracer particles that a lattice Boltzmann simulation released from the rotor's blades (LatticeBoltzmann.jl, an
+  actuator-line LES of two rotors in a row, the farm's 1900 m apart, over the sea). The tip vortices leave the blades
+  as a helix that turns with the rotor, roll up and break into turbulent mist. Each turbine model (12, 15 and 18 MW)
+  has its own films, simulated at its own proportions in a stable marine boundary layer - warm air over a cold sea,
+  the weather of the Horns Rev fog photographs - with wind shear, veer and buoyancy, so the far wake stays long and
+  spreads sideways rather than up. A wake that reaches a rotor downstream is taken in by it, and a turbine in
+  another's wake trails the second rotor's film, whose helix breaks up within a few turns. The Harmony farm's
+  Tempest 18-260 has films of its own, simulated on its 180 m hub at its 2.1 km spacing (8.2 D: the rotor in its
+  wake sees 0.76 of the wind and makes 0.51 of the power, against 0.72 and 0.48 at the catalogue 18 MW's 7.3 D);
+  a farm takes its model's films at the nearest hub height.
+- **Two styles for the 3D wakes (Shift+K, or the Wakes panel):** smoke, as condensation shows a wake, and flow, as
+  Lissaman's wake model draws one - the wake coloured by how much it slows the wind (a dark core behind the rotor
+  narrowing as the mixing layer grows in from the tips and out into the air it entrains), with the time-averaged
+  velocity profiles at each diameter downwind drawn over the nearest wake. The films load the first time a wake is
+  drawn (about 9 MB for the farm's model).
+- **The Wakes panel (Settings > Wakes…):** the lens's style, the smoke's colour (or the flow style's two), and the
+  opacity; each change shows at once and is kept between games.
+- **Wakes the weather makes visible.** Without the lens, when moist air lifted off a colder sea condenses in a
+  turbine's wake (warm, humid, stable air in moderate winds, as in the Horns Rev photographs), the wake shows white:
+  the tip vortices first (the low pressure in their cores condenses them from about 93% humidity), the whole wake when
+  the cloud base of air lifted off the sea drops under the hub. The weather has no humidity of its own, so the air's
+  humidity and its excess over the sea come from the season (stable in spring and early summer) and a slow drift of
+  their own from the seed, with the wind, the rain and the hour acting on them: about one hour in thirty shows a
+  wake's mist over a year, one in eleven in June, rarely in winter. The panel reads the air now and says why no wake
+  shows (too dry, unstable, rain, wind). On by default; off, or as strong as you like, in the panel.
+
 ## 1.0.4
 
 The marshalling quay laid out for its transporters, and the chart readable in the dark skins.

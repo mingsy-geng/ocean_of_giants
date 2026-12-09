@@ -31,6 +31,7 @@ export const KEYMAP = {
   l: 'look',
   u: 'under',
   k: 'wake',
+  'shift+k': 'wakeStyle',
   n: 'noise',
   y: 'survey',
   b: 'board',
@@ -267,6 +268,13 @@ export function bindInput(app: App, canvas: HTMLCanvasElement): void {
     look: () => app.lookAt(),
     under: lens('under'),
     wake: lens('wake'),
+    wakeStyle: () => {
+      // the wake lens's 3D wakes: condensation, or coloured by how they slow the wind (and the lens on, to see it)
+      const v = app.ui.view;
+      v.wakePrefs = { ...v.wakePrefs, style: v.wakePrefs.style === 'smoke' ? 'flow' : 'smoke' };
+
+      if (!app.lens.wake) app.setLens('wake');
+    },
     noise: lens('noise'),
     survey: lens('survey'),
     // (the Watch's table; operating, the Control Room)
