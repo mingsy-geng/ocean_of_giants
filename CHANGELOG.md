@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
+
+Turbine wakes in 3D, from a lattice Boltzmann simulation of each turbine model, and the wakes the weather makes visible.
 
 - **Wakes in 3D under the wake lens (K).** The turbines nearest the view trail their wakes as Gaussian splats: a loop
   of tracer particles that a lattice Boltzmann simulation released from the rotor's blades (LatticeBoltzmann.jl, an
@@ -28,6 +30,9 @@
   their own from the seed, with the wind, the rain and the hour acting on them: about one hour in thirty shows a
   wake's mist over a year, one in eleven in June, rarely in winter. The panel reads the air now and says why no wake
   shows (too dry, unstable, rain, wind). On by default; off, or as strong as you like, in the panel.
+- **Each download can be checked:** the desktop builds are attested to the GitHub Actions run that built them from
+  the release's tag: `gh attestation verify FILE --repo mingsy-geng/ocean_of_giants` (the README's
+  [Checking a download](README.md#checking-a-download)). They are not code-signed yet.
 
 ## 1.0.4
 

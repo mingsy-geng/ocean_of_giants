@@ -5,7 +5,7 @@
   "author": "Ocean of Giants",
   "description": "Ocean of Giants: an offshore wind farm from the seabed to its first years of power",
   "copyright": "Copyright 2026 the Ocean of Giants authors. MIT License.",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "defaultMode": "window",
   "port": 0,
   "documentRoot": "/resources/",
