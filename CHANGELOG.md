@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.1.1
+
+Every standing turbine's wake under the wake lens, a stopped rotor's wake of its own, and a turbine's SCADA reading
+when it is clicked.
 
 - **Every turbine's wake under the wake lens (K).** The lens draws the 3D wake of every turbine standing in the farm,
   not the few nearest the view (each is culled off screen); the weather's visible wakes stay with the nearest few.
