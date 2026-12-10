@@ -81,6 +81,8 @@ const vertexShader = /* glsl */ `
   uniform float uDe, uLoop, uLife, uD0, uG, uLnG;
   uniform vec4 uSeeds[ MAX_SEEDS ];
   uniform float uTime, uOpacity;
+  uniform float uSpin, uRoll;         // the blades turn with the loop time (1) or stand still (0); the film rolled
+                                      // about the rotor's axis by uRoll (a parked rotor's blades where they stopped)
   uniform float uTube0, uTube1, uMist0, uMist1, uStreakA, uMistA, uCores, uTip, uReach, uSea;
   uniform vec2 uPx;          // one pixel in NDC (x, y)
   uniform vec3 uSun;                  // toward the sun, in the wake's frame
@@ -93,6 +95,10 @@ const vertexShader = /* glsl */ `
   varying float vA;
   varying vec3 vColor;
 
+  vec3 roll( vec3 v ) {
+    float c = cos( uRoll ), s = sin( uRoll );
+    return vec3( v.x, c * v.y - s * v.z, s * v.y + c * v.z );
+  }
   vec4 texel( int p, int s ) {
     return texelFetch( uData, ivec2( ( p % uPerRow ) * uS + s, p / uPerRow ), 0 );
   }
@@ -115,12 +121,12 @@ const vertexShader = /* glsl */ `
     vec4 p0 = texel( p, max( i - 1, 0 ) ), p1 = texel( p, i ), p2 = texel( p, i + 1 ), p3 = texel( p, min( i + 2, uS - 1 ) );
     vec2 q0 = attr( p0.w ), q1 = attr( p1.w ), q2 = attr( p2.w ), q3 = attr( p3.w );
     q = cr( vec4( q0, 0.0, 0.0 ), vec4( q1, 0.0, 0.0 ), vec4( q2, 0.0, 0.0 ), vec4( q3, 0.0, 0.0 ), f ).xy;
-    return cr( p0, p1, p2, p3, f ).xyz;
+    return roll( cr( p0, p1, p2, p3, f ).xyz );
   }
-  // where seed sd is (turning with blade 1) at loop time t
+  // where seed sd is (turning with blade 1, or still with it) at loop time t
   vec3 seedAt( int sd, float t ) {
     vec4 s = uSeeds[ sd ];
-    float psi = 6.28318530718 * t + s.y;
+    float psi = 6.28318530718 * t * uSpin + s.y + uRoll;
     return vec3( s.z, s.x * sin( psi ), -s.x * cos( psi ) );
   }
   void cull() { gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 ); vA = 0.0; }
@@ -256,6 +262,8 @@ export class WakeSplats {
       uSeeds: { value: seeds },
       uTime: { value: 0 },
       uOpacity: { value: 1 },
+      uSpin: { value: h.spin ?? 1 },
+      uRoll: { value: 0 },
       uTube0: { value: L.tube0 },
       uTube1: { value: L.tube1 },
       uMist0: { value: L.mist0 },
@@ -284,8 +292,12 @@ export class WakeSplats {
     geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0], 3));
     geo.setIndex([0, 1, 2, 1, 3, 2]);
     geo.instanceCount = h.np;
-    const [x0, y0, z0, x1, y1, z1] = h.bounds;
-    const box = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1)).expandByScalar(1);
+
+    // (round the rotor's axis: a parked film is turned about it to where its blades stopped)
+    const [x0, y0, z0, x1, y1, z1] = h.bounds,
+      m = Math.max(-y0, y1, -z0, z1),
+      box = new THREE.Box3(new THREE.Vector3(x0, -m, -m), new THREE.Vector3(x1, m, m)).expandByScalar(1);
+
     geo.boundingBox = box;
     geo.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
 
@@ -326,6 +338,17 @@ export class WakeSplats {
       .scale(new THREE.Vector3(radius, radius, radius))
       .setPosition(hub);
     this.mesh.matrixWorldNeedsUpdate = true;
+  }
+
+  /** Turn the film about the rotor's axis (rad, in the azimuth's sense): a parked rotor's film to where its blades
+   *  stopped. */
+  setRoll(rad: number): void {
+    this.uniforms.uRoll.value = rad;
+  }
+
+  /** Whether the film's blades turn with its loop time (a parked rotor's do not). */
+  get spins(): boolean {
+    return (this.film.header.spin ?? 1) === 1;
   }
 
   /** The rotors downstream that take this wake in: each centre in the wake's frame and radius (rotor radii). */

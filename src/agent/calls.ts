@@ -436,7 +436,7 @@ export function addCalls(host: EngineHost, w: World): void {
     call(
       'ui.pick',
       'play',
-      'Pick an entity (a vessel), as a click would; null to drop the pick.',
+      'Pick an entity (a vessel, or a turbine by its site id: its SCADA card, and its wake alone under the wake lens), as a click would; null to drop the pick.',
       Type.Object({ entity: Type.Union([Type.String(), Type.Null()]) }),
       (a) => {
         page().pick(str(objectOf(a).entity) ?? null);

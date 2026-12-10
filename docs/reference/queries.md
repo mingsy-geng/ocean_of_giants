@@ -36,6 +36,25 @@ It answers:
 
 array of object
 
+### `scada` (maritime.core)
+
+A turbine's SCADA reading now: its state and why, power against its rating, the wind at its hub against the free stream, rotor speed, pitch, thrust, turbulence, yaw error, its alarms.
+
+It answers:
+
+object
+- `id`: string
+- `name`: string
+- `state`: string
+- `status`: string
+- `turning`: boolean
+- `power`: number
+- `wind`: number
+- `free`: number
+- `rpm`: number
+- `ct`: number
+- `alarms`: array of string
+
 ### `summary` (owf.construct)
 
 The campaign so far: days, cost, storms, faults, first power.

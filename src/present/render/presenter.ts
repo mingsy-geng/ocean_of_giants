@@ -128,6 +128,8 @@ export class Presenter implements WorksHost {
     return this.rainLevel;
   }
   private selRing: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
+  /** The selected turbine's ring, round its foot on the water. */
+  private siteRing: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
   private route: THREE.Line;
   private area: THREE.LineLoop;
   private areaRect: AreaRect | null = null;
@@ -139,6 +141,8 @@ export class Presenter implements WorksHost {
   night = 0;
   underwater = false;
   selected: string | null = null;
+  /** The turbine selected (its SCADA card open; under the wake lens its wake is drawn alone), or null. */
+  selectedSite: string | null = null;
   env2: { t: number; wind: number } | null = null;
   /** Set by the app: the camera, the view's height (px), a fixed hour of day (?noon). */
   cam?: THREE.PerspectiveCamera;
@@ -240,7 +244,13 @@ export class Presenter implements WorksHost {
       new THREE.LineBasicMaterial({ color: '#9FE3D2', fog: false }),
     );
 
-    for (const o of [this.selRing, this.route, this.area]) {
+    // the selected turbine: a ring round its foot (its own colour, beside a vessel's)
+    this.siteRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.9, 1, 72).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: '#A8E6FF', transparent: true, opacity: 0.8, depthWrite: false, fog: false }),
+    );
+
+    for (const o of [this.selRing, this.siteRing, this.route, this.area]) {
       o.userData.noInk = true;
       o.renderOrder = 2;
       o.visible = false;
@@ -498,7 +508,7 @@ export class Presenter implements WorksHost {
       this.realT,
       sites,
       w,
-      wakeOn,
+      wakeOn && this.wakeSplats.prefs.sheet,
       ctx.store.resource(FARM).ti,
       this.wakeSplats.style === 'flow' ? 0.4 : 1,
     );
@@ -523,6 +533,7 @@ export class Presenter implements WorksHost {
       this.focus,
       { sun: this.sun.position.clone().sub(this.sun.target.position).normalize(), day: this.env.day },
       this.underwater ? null : air,
+      this.selectedSite,
     );
     this.piling.update(dt, this.realT, this.underwater, u, camDist);
     this.works.update(dt); // the cranes, cargo and gear (after the piling view: Anvil's hook follows it)
@@ -564,6 +575,20 @@ export class Presenter implements WorksHost {
   }
 
   private updateSelection(): void {
+    // the selected turbine's ring, at the water round its foundation, breathing as the vessel's does
+    const s = this.selectedSite ? turbineSites(this.ctx).find((x) => x.id === this.selectedSite) : undefined,
+      sr = this.siteRing;
+
+    sr.visible = !!s;
+
+    if (s) {
+      const R = (this.ctx.wakeOpts.turbine ?? IEA15).D / 2;
+
+      sr.position.set(s.x, this.underwater ? -0.6 : 1.2, s.z);
+      sr.scale.setScalar(0.32 * R * (1 + 0.03 * Math.sin(this.realT * 4)));
+      sr.material.opacity = 0.55 + 0.3 * Math.sin(this.realT * 4);
+    }
+
     const v = this.vessels.find((x) => x.id === this.selected && !x.vessel.hidden),
       r = this.selRing;
 
@@ -616,6 +641,45 @@ export class Presenter implements WorksHost {
     )[0];
 
     return hit && isString(hit.object.userData.vessel) ? hit.object.userData.vessel : null;
+  }
+
+  /** The turbine under the cursor - its tower, or its rotor - nearest the eye, or null: one with a tower up
+   *  (a foundation alone is picked on the water, by pickSite). */
+  pickTurbine(ndc: THREE.Vector2, camera: THREE.Camera): string | null {
+    const caster = new THREE.Raycaster();
+    caster.setFromCamera(ndc, camera);
+
+    const ray = caster.ray,
+      tm = this.ctx.wakeOpts.turbine ?? IEA15,
+      R = tm.D / 2,
+      foot = new THREE.Vector3(),
+      hub = new THREE.Vector3(),
+      at = new THREE.Vector3();
+
+    let best: string | null = null,
+      bd = Infinity;
+
+    for (const s of turbineSites(this.ctx)) {
+      if ((s.stage ?? 0) < 1 || !this.turbines.has(s.id)) continue;
+
+      foot.set(s.x, 0, s.z);
+      hub.set(s.x, tm.hub, s.z);
+
+      // the tower (a generous 0.12 R round it), and the rotor's disc as a ball round the hub
+      const tower = ray.distanceSqToSegment(foot, hub, at) < (0.12 * R) ** 2 ? at.distanceTo(ray.origin) : Infinity,
+        rotor =
+          (s.stage ?? 0) >= 3 && ray.distanceSqToPoint(hub) < R * R
+            ? ray.closestPointToPoint(hub, at).distanceTo(ray.origin)
+            : Infinity,
+        d = Math.min(tower, rotor);
+
+      if (d < bd) {
+        bd = d;
+        best = s.id;
+      }
+    }
+
+    return best;
   }
 
   /** The farm site under the cursor: the nearest turbine within a hex's reach of the point on the sea, or null. (By

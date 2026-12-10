@@ -420,7 +420,7 @@ Arguments: object
 
 ### `ui.pick` (play)
 
-Pick an entity (a vessel), as a click would; null to drop the pick.
+Pick an entity (a vessel, or a turbine by its site id: its SCADA card, and its wake alone under the wake lens), as a click would; null to drop the pick.
 
 Arguments: object
 - `entity`: string | null

@@ -54,6 +54,9 @@ const Header = Type.Object({
   veer: Type.Optional(Type.Number()),
   froude: Type.Optional(Type.Number()),
   shear: Type.Optional(Type.Number()),
+  /** 0: a parked rotor's film - its blades held still (blade 1 at azimuth 0), the loop time only streaming the
+   *  wind past them; 1 (or left out): a turning rotor's, blade 1 at azimuth 2 pi t. */
+  spin: Type.Optional(Type.Union([Type.Literal(0), Type.Literal(1)])),
   profiles: Type.Optional(Profiles),
   /** min x, y, z, max x, y, z of every recorded position (rotor radii). */
   bounds: Type.Tuple([Type.Number(), Type.Number(), Type.Number(), Type.Number(), Type.Number(), Type.Number()]),

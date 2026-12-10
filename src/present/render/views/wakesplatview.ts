@@ -1,6 +1,10 @@
-// The turbines' wakes in 3D, under the wake lens: each running turbine near the view trails the wake a lattice
-// Boltzmann simulation of one rotor recorded (splats/film.ts), drawn as Gaussian splats (splats/wakesplats.ts): the
-// tip vortices leaving the blades as a helix of tubes, rolling up and dissolving into the wake's mist downstream.
+// The turbines' wakes in 3D, under the wake lens: every turbine of the farm trails the wake a lattice Boltzmann
+// simulation of one rotor recorded (splats/film.ts), drawn as Gaussian splats (splats/wakesplats.ts): the tip
+// vortices leaving the blades as a helix of tubes, rolling up and dissolving into the wake's mist downstream. A
+// turbine that is not turning (stopped, faulted, parked out of its wind range) trails the parked film instead - the
+// same rotor simulated still, its blades feathered, the wind streaming past them (a thrust coefficient of about
+// 0.002: the air goes on almost as it came) - turned about its axis to where its blades stopped. A turbine selected
+// (clicked) is drawn alone.
 // The film is locked to each rotor's blades (its loop time follows the blades' azimuth), so the helix turns with the
 // rotor, and it streams along the wind; a turbine's thrust sets how dense its wake is drawn, so a stopped or derated
 // turbine's fades.
@@ -18,8 +22,8 @@
 // Without the lens, the wakes the weather makes visible: when moist air lifted off a colder sea condenses in them
 // (libs/maritime/env/moisture.ts), each turbine's wake is drawn white, its tip vortices and its mist each as strong
 // as the moisture makes them.
-// The films load the first time a wake is drawn. The nearest few turbines to the view's centre get a wake (each
-// is some ten thousand splats); the rest fade.
+// The films load the first time a wake is drawn. Under the lens every turbine gets its wake (each some twenty-five
+// thousand splats, culled with its box off screen); the weather's go to the nearest few to the view's centre.
 import * as THREE from 'three';
 import { loadWakeFilm, type WakeFilm } from '../splats/film';
 import { WakeClock, WakeSplats, makeWakeTexture, wakeProfiles, MAX_DISCS, type WakeLook } from '../splats/wakesplats';
@@ -39,10 +43,11 @@ export const WAKE_FILMS = [
   { rated: 18, hub: 180, name: 't18-h180' },
 ] as const;
 
-/** A model's films: its free-stream ones and its waked ones. */
+/** A model's films: its free-stream ones, its waked ones and its parked rotor's (still, feathered). */
 export interface WakeFilmUrls {
   free: string[];
   waked: string[];
+  parked: string[];
 }
 
 /** A turbine's films: the nearest rating's, and of those the nearest hub height's (the first if not given). */
@@ -59,13 +64,17 @@ export function wakeFilms(rated: number, hub?: number): WakeFilmUrls {
   return {
     free: [`wakes/${m}-tips.wsplat`, `wakes/${m}-mist.wsplat`],
     waked: [`wakes/${m}-waked-tips.wsplat`, `wakes/${m}-waked-mist.wsplat`],
+    parked: [`wakes/${m}-parked-tips.wsplat`, `wakes/${m}-parked-mist.wsplat`],
   };
 }
 
 export type WakeStyle = WakeLook['mode'];
 
-/** The most turbines given a wake at once (nearest the view's centre first). */
+/** The most turbines the weather gives a wake at once (nearest the view's centre first); the lens gives every one. */
 const MAX_WAKES = 3;
+
+/** A parked rotor's wake's opacity against a turning one's at full thrust (its film draws what little it does). */
+const PARKED_OPACITY = 0.9;
 
 /** The thrust coefficient the films were made at (drawn at full density there). */
 const FILM_CT = 0.78;
@@ -76,10 +85,18 @@ const REACH = 9;
 
 type Films = { film: WakeFilm; tex: THREE.DataTexture }[];
 
+/** A turbine's wake: its turning rotor's, or its still one's. */
+export type WakeKind = 'run' | 'parked';
+
 interface Wake {
+  id: string;
+  kind: WakeKind;
+  /** A turning rotor's free-stream films (a parked one's: its parked films). */
   free: WakeSplats[];
   waked: WakeSplats[];
   clock: WakeClock;
+  /** A parked rotor's film time (revolutions of the turning rotor's film: it streams at the wind's speed). */
+  still: number;
   fade: number;
   /** The velocity profiles (the `flow` style, on the nearest wake). */
   profiles: THREE.LineSegments | null;
@@ -103,6 +120,41 @@ function downstream(running: readonly Site[], site: Site, fx: number, fz: number
     .slice(0, MAX_DISCS);
 }
 
+/** Whether a turbine's rotor is turning (making thrust), or still: stopped, faulted, parked out of its wind range. */
+export const turning = (s: Site): boolean => !!s.run && (s.ct ?? 0) > 0;
+
+/** The turbines that trail a wake: under the lens every one standing whole - live, or installed and waiting to be
+ *  commissioned - or the selected one alone, if it is one of them; the turning ones by their running wake and the
+ *  still ones by their parked wake. The weather's: the few turning nearest the focus (a still rotor lifts no air to
+ *  condense). Each with its kind. */
+export function wakesWanted(
+  sites: readonly Site[],
+  o: { lens: boolean; natural: boolean; selected: string | null; focus: { x: number; z: number } },
+): { site: Site; kind: WakeKind }[] {
+  const standing = sites.filter((s) => !s.station && (s.live || (s.stage ?? 0) >= 6)),
+    kind = (s: Site): WakeKind => (turning(s) ? 'run' : 'parked');
+
+  if (o.lens) {
+    const one = standing.find((s) => s.id === o.selected);
+
+    return (one ? [one] : standing).map((s) => ({ site: s, kind: kind(s) }));
+  }
+
+  if (!o.natural) return [];
+  const d2 = (s: Site) => (s.x - o.focus.x) ** 2 + (s.z - o.focus.z) ** 2;
+
+  return standing
+    .filter(turning)
+    .sort((a, b) => d2(a) - d2(b))
+    .slice(0, MAX_WAKES)
+    .map((s) => ({ site: s, kind: 'run' as const }));
+}
+
+/** A parked rotor's film's speed (its revolutions a second): the wind's at its hub over the length the turning
+ *  rotor's film streams in a revolution (2 pi R / its tip speed ratio). */
+export const stillRate = (u: number, radius: number, tsr = 9): number =>
+  (Math.max(0, u) * tsr) / (2 * Math.PI * radius);
+
 /** How deep in another's wake a turbine stands (0..1), from its inflow against the free stream's. */
 export function wakedness(u: number | undefined, hub: number): number {
   return hub > 0 && u != null ? THREE.MathUtils.clamp((1 - u / hub - 0.04) / 0.16, 0, 1) : 0;
@@ -112,13 +164,17 @@ export class WakeSplatView {
   readonly group = new THREE.Group();
   private free: Films | null = null;
   private waked: Films | null = null;
+  private parked: Films | null = null;
   private loading = false;
   private readonly wakes = new Map<string, Wake>();
   private readonly hub = new THREE.Vector3();
   private readonly blade = new THREE.Vector3();
   /** What each wake drew last frame (for a look from outside: an agent, a test): its film time, how waked its
    *  turbine is, the rotors downstream that take it in, its opacity, and whether it is the weather's (no lens). */
-  readonly drawn = new Map<string, { time: number; waked: number; discs: number; opacity: number; natural: boolean }>();
+  readonly drawn = new Map<
+    string,
+    { time: number; waked: number; discs: number; opacity: number; natural: boolean; kind: WakeKind }
+  >();
   /** The player's settings (the Wakes panel): the lens's style, colours and opacity, and the weather's wakes. */
   prefs: WakePrefs = { ...WAKE_PREFS };
   /** The moisture last frame, and how visible it made the farm's wakes (nothing while the weather's are off). */
@@ -164,6 +220,11 @@ export class WakeSplatView {
         this.waked = f;
       })
       .catch(() => console.warn('the waked wake films did not load: every wake is drawn as in the free stream'));
+    films(this.urls.parked)
+      .then((f) => {
+        this.parked = f;
+      })
+      .catch(() => console.warn("the parked wake films did not load: a still rotor's wake is not drawn"));
   }
 
   private make(films: Films | null): WakeSplats[] {
@@ -217,8 +278,61 @@ export class WakeSplatView {
     return [this.seen.tips, this.seen.mist].map((v) => (shows ? v * P.naturalOpacity * dusk : 0));
   }
 
-  /** sites: the farm now; on: the lens; focus: the view's centre (the nearest turbines get wakes); moisture: the
-   *  air's now (null: no wakes but the lens's). */
+  /** A wake for each turbine wanted that has none yet (its running films, or its parked ones), fading in. */
+  private spawn(want: readonly { site: Site; kind: WakeKind }[], levels: number[]): void {
+    for (const { site: s, kind } of want) {
+      const key = `${kind}:${s.id}`;
+
+      if (this.wakes.has(key)) continue;
+      this.wakes.set(key, {
+        id: s.id,
+        kind,
+        free: this.make(kind === 'run' ? this.free : this.parked),
+        waked: [],
+        clock: new WakeClock(),
+        still: 0,
+        fade: 0,
+        profiles: null,
+        level: [...levels],
+      });
+    }
+  }
+
+  /** A still rotor's wake: the wind streams past its blades - the film's time runs at the wind's speed at its hub
+   *  (u) - and the film is turned to where its blades stopped (a third of a turn looks the same). */
+  private drawParked(
+    key: string,
+    w: Wake,
+    dt: number,
+    u: number,
+    o: {
+      flow: { x: number; z: number };
+      discs: ReturnType<typeof downstream>;
+      lens: boolean;
+      light: { sun: THREE.Vector3; day: number };
+      natural: boolean;
+    },
+  ): void {
+    w.still += dt * stillRate(u, this.radius, w.free[0]?.film.header.tsr ?? 9);
+
+    const roll = WakeClock.azimuth(this.blade, o.flow),
+      opacity = w.fade * PARKED_OPACITY;
+
+    for (const sp of w.free) sp.setRoll(roll);
+    this.drawn.set(key, {
+      time: w.still,
+      waked: 0,
+      discs: o.discs.length,
+      opacity: opacity * Math.max(...w.level),
+      natural: o.natural,
+      kind: 'parked',
+    });
+    this.drawFilms(w.free, w.level, { time: w.still, opacity, ...o });
+  }
+
+  /** sites: the farm now; on: the lens; focus: the view's centre (the weather's wakes go to the nearest turbines);
+   *  moisture: the air's now (null: no wakes but the lens's); selected: a turbine picked (under the lens its wake is
+   *  drawn alone). */
   update(
     dt: number,
     turbines: ReadonlyMap<string, TurbineView>,
@@ -229,6 +343,7 @@ export class WakeSplatView {
     /** Toward the sun (world, unit) and the day's light (0 night .. 1 day). */
     light: { sun: THREE.Vector3; day: number } = { sun: new THREE.Vector3(0, 1, 0), day: 1 },
     moisture: Moisture | null = null,
+    selected: string | null = null,
   ): void {
     const P = this.prefs,
       levels = this.levels(on, moisture, light.day),
@@ -237,30 +352,30 @@ export class WakeSplatView {
     if (on || natural) this.load();
 
     if (!this.free) return;
-    const d2 = (s: Site) => (s.x - focus.x) ** 2 + (s.z - focus.z) ** 2;
-    const running = sites.filter((s) => s.run && (s.ct ?? 0) > 0);
-    const want = on || natural ? [...running].sort((a, b) => d2(a) - d2(b)).slice(0, MAX_WAKES) : [];
-    const wanted = new Map(want.map((s) => [s.id, s]));
+    const running = sites.filter(turning);
 
-    for (const s of want)
-      if (!this.wakes.has(s.id))
-        this.wakes.set(s.id, {
-          free: this.make(this.free),
-          waked: [],
-          clock: new WakeClock(),
-          fade: 0,
-          profiles: null,
-          level: [...levels],
-        });
+    // (a still rotor's wake waits for its films)
+    const want = wakesWanted(sites, { lens: on, natural, selected, focus }).filter(
+        (w) => w.kind === 'run' || this.parked,
+      ),
+      wanted = new Map(want.map((w) => [`${w.kind}:${w.site.id}`, w.site]));
+
+    this.spawn(want, levels);
 
     const flow = { x: wind.flow.x, z: wind.flow.z },
       n = Math.hypot(flow.x, flow.z) || 1,
       fx = flow.x / n,
       fz = flow.z / n;
 
-    for (const [id, w] of this.wakes) {
-      const s = wanted.get(id),
-        t = turbines.get(id);
+    // (the nearest turning wake carries the flow style's velocity profiles)
+    const d2 = (s: Site) => (s.x - focus.x) ** 2 + (s.z - focus.z) ** 2,
+      nearest = want
+        .filter((w) => w.kind === 'run')
+        .reduce<Site | null>((a, w) => (!a || d2(w.site) < d2(a) ? w.site : a), null);
+
+    for (const [key, w] of this.wakes) {
+      const s = wanted.get(key),
+        t = turbines.get(w.id);
 
       const posed = !!t && t.rotorPose(this.hub, this.blade);
       w.fade = THREE.MathUtils.clamp(w.fade + (s && posed ? dt : -dt) * 0.8, 0, 1);
@@ -275,17 +390,25 @@ export class WakeSplatView {
 
         w.profiles?.geometry.dispose();
 
-        this.wakes.delete(id);
-        this.drawn.delete(id);
+        this.wakes.delete(key);
+        this.drawn.delete(key);
         continue;
       }
 
-      // (a wake no longer wanted - the view moved on, the turbine stopped - fades out as it is drawn)
-      const site = s ?? sites.find((o) => o.id === id);
+      // (a wake no longer wanted - the view moved on, the turbine stopped or started, another selected - fades out
+      // as it is drawn)
+      const site = s ?? sites.find((o) => o.id === w.id);
 
       if (!posed || !site) {
-        for (const sp of [...w.free, ...w.waked]) sp.set(w.clock.time, 0);
-        this.drawn.set(id, { time: w.clock.time, waked: 0, discs: 0, opacity: 0, natural });
+        for (const sp of [...w.free, ...w.waked]) sp.set(sp.spins ? w.clock.time : w.still, 0);
+        this.drawn.set(key, { time: w.clock.time, waked: 0, discs: 0, opacity: 0, natural, kind: w.kind });
+        continue;
+      }
+
+      const discs = downstream(running, site, fx, fz, this.radius);
+
+      if (w.kind === 'parked') {
+        this.drawParked(key, w, dt, site.u ?? wind.hub, { flow, discs, lens: on, light, natural });
         continue;
       }
 
@@ -296,9 +419,14 @@ export class WakeSplatView {
         waked = wakedness(site.u, wind.hub),
         k = w.waked.length ? waked : 0;
 
-      const discs = downstream(running, site, fx, fz, this.radius);
-
-      this.drawn.set(id, { time, waked, discs: discs.length, opacity: opacity * Math.max(...w.level), natural });
+      this.drawn.set(key, {
+        time,
+        waked,
+        discs: discs.length,
+        opacity: opacity * Math.max(...w.level),
+        natural,
+        kind: 'run',
+      });
 
       for (const [set, o] of [
         [w.free, opacity * (1 - k)],
@@ -307,7 +435,7 @@ export class WakeSplatView {
         this.drawFilms(set, w.level, { time, opacity: o, flow, discs, lens: on, light });
 
       // the velocity profiles, on the nearest wake in the lens's `flow` style
-      const show = on && P.style === 'flow' && want[0]?.id === id;
+      const show = on && P.style === 'flow' && nearest?.id === w.id;
 
       if (show && !w.profiles && w.free.length) {
         w.profiles = wakeProfiles(w.free[w.free.length - 1].film, 1.3, '#FFFFFF', REACH);

@@ -136,6 +136,7 @@ What the plugins registered: each entry's key, its owner (the plugin that regist
 - `time` (maritime.core): The game time: hours from the start, the day and the clock.
 - `weather` (maritime.core): The weather at a time: the sea, the wind at the hook and at 10 m, the visibility.
 - `crews` (maritime.core): Every crew: her vessel, her role, her state and the step in hand.
+- `scada` (maritime.core): A turbine's SCADA reading now: its state and why, power against its rating, the wind at its hub against the free stream, rotor speed, pitch, thrust, turbulence, yaw error, its alarms.
 - `summary` (owf.construct): The campaign so far: days, cost, storms, faults, first power.
 - `books` (owf.construct): The construction books: the ledger, the energy, the calls.
 - `sites` (owf.construct): Every turbine site and its stage.

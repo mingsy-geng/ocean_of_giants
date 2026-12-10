@@ -10,6 +10,7 @@ import { summary } from '../construct/summary';
 import { books, turbineSites } from '../construct/helpers';
 import { reportCard } from '../operate/queries';
 import { operating } from './phase';
+import { scadaOf } from '../queries/scada';
 
 type Q = QueryDef<SimContext>;
 
@@ -44,6 +45,25 @@ export const MARITIME_QUERIES = {
     'Every crew: her vessel, her role, her state and the step in hand.',
     (g: SimContext) => crews(g).map((c) => ({ id: c.id, role: c.role, state: c.state, step: c.plan[c.i]?.id ?? null })),
     Type.Array(Type.Object({ id: S, role: S, state: S, step: orNull(S) })),
+  ),
+  scada: defineQuery(
+    'scada',
+    Type.Object({ site: Type.String({ description: "The turbine's site id (T1, T2…)." }) }),
+    "A turbine's SCADA reading now: its state and why, power against its rating, the wind at its hub against the free stream, rotor speed, pitch, thrust, turbulence, yaw error, its alarms.",
+    (g: SimContext, a) => scadaOf(g, a.site),
+    Type.Object({
+      id: S,
+      name: S,
+      state: S,
+      status: S,
+      turning: B,
+      power: N,
+      wind: N,
+      free: N,
+      rpm: N,
+      ct: N,
+      alarms: Type.Array(S),
+    }),
   ),
 } satisfies Record<string, Q>;
 

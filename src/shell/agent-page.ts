@@ -30,7 +30,7 @@ import { viewShare } from './view-share';
 import { SKINS, wornSkin } from '../present/theme/skin';
 import { CREW, VESSEL } from '../libs/maritime/components';
 import { LENS_NAMES } from '../present/ui/context';
-import { books } from '../game/owf/construct/helpers';
+import { books, turbineSites } from '../game/owf/construct/helpers';
 
 declare global {
   interface Window {
@@ -289,6 +289,7 @@ export class PageWorld implements World {
               mode: c.mode,
             },
             selected: a.sel,
+            selectedSite: a.ui.view.selectedSite,
             panels: open,
             // what plays on the page: a director's beats (director.play), an experience (experience.launch)
             director: this.directing?.state() ?? null,
@@ -375,6 +376,14 @@ export class PageWorld implements World {
       pick: (entity) => {
         const a = this.app();
 
+        // a turbine by its site id (its SCADA card); else a vessel
+        if (entity !== null && turbineSites(a.game).some((s) => s.id === entity)) {
+          a.ui.view.selectedSite = entity;
+
+          return;
+        }
+
+        a.ui.view.selectedSite = null;
         a.select(entity === null ? null : vesselId(a, entity), false);
       },
       experience: async (m) => {

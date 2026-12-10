@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+- **Every turbine's wake under the wake lens (K).** The lens draws the 3D wake of every turbine standing in the farm,
+  not the few nearest the view (each is culled off screen); the weather's visible wakes stay with the nearest few.
+- **A stopped rotor's wake.** A turbine that is not turning - tripped, down for a fault, stopped for the price, a
+  migration night or a team's work, parked out of its wind range, or up and waiting to be commissioned - trails a
+  wake of its own: the wind streaming past its still, feathered blades, from a new lattice Boltzmann simulation of
+  each turbine model with its rotor held still and its blades pitched to feather (a thrust coefficient of about
+  0.001: the air goes on almost as it came), drawn as a streak from each still blade's tip, swaying in the turbulence
+  as it goes downwind. It streams at the wind's speed at the hub and is turned to where the blades stopped.
+- **Click a turbine for its SCADA reading.** A card where a vessel's goes: its state and why (running, idling under
+  cut-in, parked over cut-out or for the price, tripped, down and what is being done, stopped for a team), its power
+  against its rating, the wind at its hub against the free stream (what the wakes upwind take), the rotor's speed,
+  the blades' pitch, its thrust, its yaw against the wind, its turbulence and its alarms (a fault, a warned part, a
+  derate, a team on it). Under the wake lens the selected turbine's wake is drawn alone; Esc or a click on open water
+  lets it go. Agents read the same with the `scada` query, and `ui.pick` takes a turbine's site id.
+- **The 2D wake field at hub height is off by default.** The Wakes panel (Settings > Wakes…) has a box to show it
+  under the 3D wakes again; the lens's legend follows.
+
 ## 1.1.0
 
 Turbine wakes in 3D, from a lattice Boltzmann simulation of each turbine model, and the wakes the weather makes visible.

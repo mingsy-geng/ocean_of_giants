@@ -4,6 +4,7 @@ import { makeTags } from './tags';
 import { makeRibbon } from './panels/ribbon';
 import { makeLog, makeRadio } from './panels/radio';
 import { makeCard } from './card';
+import { makeTurbineCard } from './panels/turbinecard';
 import { makeBoard } from './board';
 import { makeLegend } from './panels/legend';
 import { makeChartPanel } from './chartpanel';
@@ -21,6 +22,7 @@ const BUILTIN = {
   ribbon: makeRibbon,
   radio: makeRadio,
   card: makeCard,
+  turbineCard: makeTurbineCard,
   board: makeBoard,
   legend: makeLegend,
   chart: makeChartPanel,
@@ -83,6 +85,8 @@ export type { MorningPanel } from './panels/morning';
 export type { SeasonBoard } from './panels/season';
 
 export type { UnitCard } from './card';
+
+export type { TurbineCard } from './panels/turbinecard';
 
 export type { Tags } from './tags';
 
